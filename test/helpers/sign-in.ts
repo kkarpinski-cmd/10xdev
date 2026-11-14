@@ -37,6 +37,8 @@ export async function signInFreshUser(
   if (signedIn.error) {
     throw new Error(signedIn.error.message);
   }
+  // Local GoTrue can issue JWTs whose `iat` is ahead of Postgres clock by a tick.
+  await new Promise((resolve) => setTimeout(resolve, 1_100));
   const signedInUserId = signedIn.data.user.id;
   if (signedInUserId && signedInUserId !== signedUpUserId) {
     createdUserIds.push(signedInUserId);

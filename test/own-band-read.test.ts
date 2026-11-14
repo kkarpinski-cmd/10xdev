@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { createBand, getMyBand, listMyBands } from "@/lib/services/bands";
+import { withJwtSkewRetry } from "./helpers/jwt-skew-retry";
 import { removeRowsThisRunCreated } from "./helpers/remove-created-rows";
 import { signInFreshUser } from "./helpers/sign-in";
 
@@ -17,11 +18,11 @@ afterEach(async () => {
 describe("own-band read", () => {
   it("does not return another user's band id", async () => {
     const userA = await signInFreshUser(EMAIL_PREFIX, PASSWORD, createdUserIds);
-    const bandAId = await createBand(userA, "Read A");
+    const bandAId = await withJwtSkewRetry(() => createBand(userA, "Read A"));
     createdBandIds.push(bandAId);
 
     const userB = await signInFreshUser(EMAIL_PREFIX, PASSWORD, createdUserIds);
-    const bandBId = await createBand(userB, "Read B");
+    const bandBId = await withJwtSkewRetry(() => createBand(userB, "Read B"));
     createdBandIds.push(bandBId);
 
     const listedIds = (await listMyBands(userB)).map((band) => band.id);
