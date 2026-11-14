@@ -1,59 +1,37 @@
 <!-- BEGIN @przeprogramowani/10x-cli -->
 
-## Zestaw narzędzi AI 10xDevs — Moduł 3, Lekcja 3 (Hooki 10xDevs 4.0)
+## Zestaw narzędzi AI 10xDevs — Moduł 3, Lekcja 4 (testy E2E)
 
-Traktuj hook jako **bramkę jakości uruchamianą przez harness dla agenta**, a nie skrypt, który agent może zauważyć. Hooki działają poza modelem, więc przetrwają kompresję kontekstu i zapomniane instrukcje — ale pętlę zamyka tylko hook, którego sygnał faktycznie dociera do agenta:
+**W przypadku testów E2E użyj dwóch umiejętności M3L4 w tej kolejności:**
 
-```
-test-plan.md "Quality Gates" -> pick the moment per gate -> /10x-configure-hook -> prove with sample JSON -> watch the agent fix a deliberate error
-```
+1. **`/10x-e2e-setup`** — jednorazowa konfiguracja: konfiguracja Playwright (`webServer`,
+   projekt `setup` autoryzacji, `storageState`), zielony test seed oraz `context/foundation/test-stack.md`.
+2. **`/10x-e2e`** — pętla dla każdego ryzyka: ryzyko → eksploracja działającej aplikacji za pomocą
+   `playwright-cli` → generowanie → przegląd względem pięciu antywzorców →
+   ponowne wywołanie promptu po nazwie → weryfikacja przez celowe zepsucie.
 
-### Router zadań — od czego zacząć
+Katalogi `references/` umiejętności zawierają pełne reguły, antywzorce, wzorzec seed oraz
+szablon promptu.
 
-| Umiejętność | Użyj jej, gdy |
-| --- | --- |
-| `/10x-configure-hook` | Przekształcasz bramki z `context/foundation/test-plan.md` w hooki agenta, naprawiasz hooki, które się uruchamiają, ale agent nigdy nie reaguje, albo audytujesz istniejącą konfigurację hooków. Wykrywa harness na podstawie repozytorium i zawiera opatrzone datą referencje dla poszczególnych harnessów. |
-| `/10x-test-plan --status` | Odczytujesz aktualne bramki i stan wdrożenia. Zmiana tego, które bramki istnieją, należy do Lekcji 1, a nie tutaj. |
-| `/10x-new` -> `/10x-research` -> `/10x-plan` -> `/10x-implement` | Hook wykrył awarię, której agent nie może naprawić prostą korektą (błędna logika biznesowa, niestabilna integracja). Otwórz zmianę zamiast zapętlać hook. |
+Kilka twardych zasad obowiązujących jeszcze przed wywołaniem umiejętności:
 
-### Cykl życia hooka
+- **Lokatory:** najpierw `getByRole` / `getByLabel` / `getByText`; `getByTestId`
+  tylko wtedy, gdy atrybuty dostępności są niejednoznaczne. Nigdy selektory CSS, XPath
+  ani struktura DOM.
+- **Nigdy `page.waitForTimeout()`.** Czekaj na stan: `toBeVisible()`,
+  `waitForURL()`, `waitForResponse()`.
+- **Niezależność testów + sprzątanie.** Każdy test uruchamia się samodzielnie — ma własną konfigurację,
+  akcję, asercję i sprzątanie; unikalne id (sufiks timestamp), aby uruchomienia równoległe
+  i ponowne uruchomienia nie kolidowały.
 
-1. **Wyzwalacz** — zdarzenie w harnessie: narzędzie zakończyło edycję pliku, agent ma zamiar zakończyć swoją turę.
-2. **Matcher** — zawęża, na które wywołania narzędzi lub pliki hook reaguje. Nie każdy harness obsługuje matchery w ten sam sposób.
-3. **Handler** — zwykle polecenie powłoki lub skrypt, który odczytuje dane zdarzenia jako JSON ze standardowego wejścia.
-4. **Sygnał** — to, co zwraca hook. Kod wyjścia, stderr, stdout i pola JSON oznaczają różne rzeczy w różnych harnessach, a tylko jeden kanał na zdarzenie faktycznie dociera do agenta. **Kanał sygnału różni się w zależności od harnessa — przed napisaniem lub przeglądem hooka sprawdź referencje umiejętności.**
+Dwie granice, które należy wyraźnie rozróżniać:
 
-Hook, który się uruchamia, ale wysyła komunikat niewłaściwym kanałem, to najczęstsza awaria: użytkownik widzi „błąd hooka”, agent nie widzi nic i kontynuuje.
-
-### Momenty i warstwy
-
-Im wolniejsze sprawdzenie, tym rzadszy moment:
-
-| Moment | Typowe sprawdzenia | Dociera do agenta? |
-| --- | --- | --- |
-| Przy każdej edycji | Lint/formatowanie **tylko edytowanego pliku**; powiązane testy, jeśli są szybkie | Tak, w trakcie pracy |
-| Koniec tury (Stop lub jego odpowiednik) | Lint + testy dla każdego pliku zmienionego w tej turze, typecheck całego projektu | Tak, zanim agent przekaże odpowiedź |
-| Pre-commit (git) | Lint + testy na plikach przygotowanych do commita; wyłapuje edycje wykonane bez agenta | Nie — blokuje commit |
-| Pre-push (git) | Cięższe zestawy testów, e2e uruchamiane lokalnie | Nie — blokuje push |
-| CI | Integracja, współdzielony stan, infrastruktura niedostępna lokalnie | Nie — feedback dla PR |
-
-Lokalne warstwy nie zastępują CI; każda z nich oszczędza jedną rundę CI. Zacznij od jednego hooka lint uruchamianego przy każdej edycji i jednego typechecka na koniec tury, a następnie dodawaj warstwy, gdy zobaczysz, co się przedostaje.
-
-### Kontrakt
-
-- Odczytaj bramki z sekcji „Quality Gates” w `context/foundation/test-plan.md` (według tytułu, nie numeru sekcji). Bramka, którą plan wyraźnie odkłada, pozostaje odłożona, chyba że użytkownik ją nadpisze — zacytuj odroczenie, gdy pytasz.
-- Hooki uruchamiane przy każdej edycji sprawdzają tylko plik, który został edytowany. Nigdy nie uruchamiaj `--fix` ani lintera dla całego projektu przy każdej edycji.
-- Hooki na koniec tury, które mogą odesłać agenta z powrotem, muszą zatrzymać się po jednej ponownej próbie (flaga harnessa „already continued” lub odpowiednik), aby nienaprawialny błąd nie tworzył pętli.
-- Hooki uruchamiane przy każdej edycji widzą tylko narzędzia edycji harnessa; plik przepisany przez polecenie powłoki je omija. Hook na koniec tury ponownie sprawdza każdy plik zmieniony w tej turze (`git diff`), więc stanowi siatkę bezpieczeństwa dla tych edycji.
-- Limity czasu są zwykle podawane w **sekundach**. Sprawdź jednostkę przed skopiowaniem liczby.
-- Udowodnij działanie każdego hooka, zanim mu zaufasz: uruchom skrypt z przykładowym payloadem na celowo uszkodzonym pliku i na poprawnym, a następnie cofnij błąd.
-- Nigdy nie nadpisuj istniejącej konfiguracji hooków bez ostrzeżenia. Przeprowadź audyt, nazwij wady, scal i pokaż diff.
-
-### Granice lekcji
-
-- Nie zmieniaj strategii ryzyka ani definicji bramek — to należy do Lekcji 1 (`/10x-test-plan`).
-- Nie pisz tutaj nowych testów — hooki jedynie uruchamiają testy utworzone w Lekcji 2.
-- Nie pisz scenariuszy E2E ani weryfikacji w przeglądarce — to należy do Lekcji 4.
-- Nie twórz potoków CI ani nie instaluj bez pytania menedżerów git-hooków; rekomenduj bramki pre-commit/pre-push i pozwól użytkownikowi zdecydować.
+- **DOM (snapshot) jest domyślny.** Wizja (`--caps=vision`) jest uzupełnieniem dla
+  ryzyk wyłącznie wizualnych (układ, z-index, animacja); w przypadku regresji pikselowych preferuj
+  deterministyczne narzędzia (`toHaveScreenshot`, Argos, Lost Pixel). Wybór/koszt modelu VLM
+  to temat debugowania (Lekcja 5), nie testowania.
+- **Czerwony test to sygnał, a nie obowiązek do odhaczenia.** Zmieniony selektor → zaktualizuj
+  lokator w sprawdzonym diffie. Zmienione zachowanie biznesowe → test wykrył
+  błąd; nigdy nie edytuj asercji, aby je dopasować. Naprawianie nieudanych testów to Lekcja 5.
 
 <!-- END @przeprogramowani/10x-cli -->
