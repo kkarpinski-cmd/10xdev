@@ -18,6 +18,7 @@ pnpm-debug.log*
 .env.production
 # cloudflare
 .dev.vars
+.env.sentry-build-plugin
 .wrangler/
 worker-configuration.d.ts
 # macOS-specific files
