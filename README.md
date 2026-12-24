@@ -169,6 +169,31 @@ npx wrangler deploy
 
 Set `SUPABASE_URL` and `SUPABASE_KEY` as secrets in your Cloudflare dashboard or via `npx wrangler secret put`.
 
+### Sentry
+
+JamSet reports errors and traces to the [jamset](https://kamil-karpinski.sentry.io/settings/projects/jamset/) project. Local dev reads `SENTRY_DSN` and `PUBLIC_SENTRY_DSN` from `.env` / `.dev.vars` (see `.env.example`).
+
+**Build (client DSN)** — `PUBLIC_SENTRY_DSN` is baked into the client bundle at `npm run build`. Set it in the environment that runs the build (local `.env`, or a GitHub Actions secret if you build in CI before deploy).
+
+**Cloudflare Workers (runtime)** — set worker secrets for server-side SDK init in `sentry.server.config.ts`:
+
+```bash
+npx wrangler secret put SENTRY_DSN
+npx wrangler secret put SENTRY_ENVIRONMENT   # e.g. production
+npx wrangler secret put SENTRY_TRACES_SAMPLE_RATE  # e.g. 0.2 (optional; default in code is 1.0)
+```
+
+**Source maps** — add a Sentry [auth token](https://sentry.io/settings/account/api/auth-tokens/) with `project:releases` and `org:read` as the GitHub secret `SENTRY_AUTH_TOKEN` (CI `build` jobs already pass it through). The `@sentry/astro` plugin uploads maps when that variable is set. For local uploads, use `.env.sentry-build-plugin` (gitignored).
+
+**Release (source map matching)** — Sentry links stack traces to uploaded maps by *release* name. CI sets `SENTRY_RELEASE` to `${{ github.sha }}` during `npm run build`. After deploy, set the same value on the Worker so runtime events match that build:
+
+```bash
+export SENTRY_RELEASE="$(git rev-parse HEAD)"   # or the SHA you deployed
+npx wrangler secret put SENTRY_RELEASE
+```
+
+Local check: `SENTRY_RELEASE="$(git rev-parse HEAD)" SENTRY_AUTH_TOKEN=… npm run build` → `npm run preview` with the same `SENTRY_RELEASE` in `.dev.vars` / worker secrets. Without a matching release, maps upload but events still show `dist/.../chunks/...`.
+
 ## Smoke test
 
 `scripts/smoke.mjs` is a dependency-free Node script that walks the whole auth flow (sign-up, sign-in, protected page, sign-out) over HTTP. Run it against the dev server or the production preview after dependency upgrades:
@@ -186,7 +211,7 @@ It needs a reachable Supabase instance (local or cloud) with email confirmation 
 
 GitHub Actions runs two jobs on every push and PR to `master`:
 
-- **ci** — lint, `astro check` and build. Configure `SUPABASE_URL` and `SUPABASE_KEY` as repository secrets for the build step.
+- **ci** — lint, `astro check` and build. Configure `SUPABASE_URL`, `SUPABASE_KEY`, and `SENTRY_AUTH_TOKEN` (optional, for source map upload) as repository secrets for the build step.
 - **smoke** — starts a local Supabase via the Supabase CLI, builds, serves the production preview on the Cloudflare runtime and runs `npm run smoke` against it. No secrets required.
 
 ## License

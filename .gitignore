@@ -18,6 +18,7 @@ pnpm-debug.log*
 .env.production
 # cloudflare
 .dev.vars
+.env.sentry-build-plugin
 .wrangler/
 worker-configuration.d.ts
 # macOS-specific files
@@ -27,3 +28,11 @@ worker-configuration.d.ts
 
 # stryker temp files
 .stryker-tmp
+
+# Playwright
+playwright/.auth/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+.playwright-cli/

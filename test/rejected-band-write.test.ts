@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { createBand, getMyBand, listMyBands } from "@/lib/services/bands";
+import { withJwtSkewRetry } from "./helpers/jwt-skew-retry";
 import { removeRowsThisRunCreated } from "./helpers/remove-created-rows";
 import { signInFreshUser } from "./helpers/sign-in";
 
@@ -30,7 +31,7 @@ async function expectNameRejected(client: SignedInClient, name: string): Promise
 
   let thrown: unknown = undefined;
   try {
-    const bandId = await createBand(client, name);
+    const bandId = await withJwtSkewRetry(() => createBand(client, name));
     createdBandIds.push(bandId);
   } catch (error: unknown) {
     thrown = error;
@@ -50,7 +51,7 @@ async function expectNameRejected(client: SignedInClient, name: string): Promise
 describe("rejected band write", () => {
   it("does not keep an owner membership written by another user", async () => {
     const userA = await signInFreshUser(EMAIL_PREFIX, PASSWORD, createdUserIds);
-    const bandAId = await createBand(userA, "Write A");
+    const bandAId = await withJwtSkewRetry(() => createBand(userA, "Write A"));
     createdBandIds.push(bandAId);
 
     const userB = await signInFreshUser(EMAIL_PREFIX, PASSWORD, createdUserIds);
@@ -75,11 +76,11 @@ describe("rejected band write", () => {
     await expectNameRejected(user, "   ");
     await expectNameRejected(user, "a".repeat(81));
 
-    const shortId = await createBand(user, "A");
+    const shortId = await withJwtSkewRetry(() => createBand(user, "A"));
     createdBandIds.push(shortId);
     expect((await getMyBand(user, shortId))?.id).toBe(shortId);
 
-    const longId = await createBand(user, "b".repeat(80));
+    const longId = await withJwtSkewRetry(() => createBand(user, "b".repeat(80)));
     createdBandIds.push(longId);
     expect((await getMyBand(user, longId))?.id).toBe(longId);
   });

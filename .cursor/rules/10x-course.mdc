@@ -1,59 +1,33 @@
 <!-- BEGIN @przeprogramowani/10x-cli -->
 
-## Zestaw narzędzi AI 10xDevs — Moduł 3, Lekcja 3 (Hooki 10xDevs 4.0)
+## Zestaw narzędzi AI 10xDevs — Moduł 3, Lekcja 5 (Debugowanie)
 
-Traktuj hook jako **bramkę jakości uruchamianą przez harness dla agenta**, a nie skrypt, który agent może zauważyć. Hooki działają poza modelem, więc przetrwają kompresję kontekstu i zapomniane instrukcje — ale pętlę zamyka tylko hook, którego sygnał faktycznie dociera do agenta:
+Zmień awarię w poprawkę, której agent może bronić: najpierw dowody, potem nieudany test, a następnie poprawka.
 
 ```
-test-plan.md "Quality Gates" -> pick the moment per gate -> /10x-configure-hook -> prove with sample JSON -> watch the agent fix a deliberate error
+signal (monitoring | log | flaky E2E | stack trace) -> gather evidence -> reproduce -> failing test -> fix -> verify
 ```
 
 ### Router zadań — od czego zacząć
 
 | Umiejętność | Użyj jej, gdy |
 | --- | --- |
-| `/10x-configure-hook` | Przekształcasz bramki z `context/foundation/test-plan.md` w hooki agenta, naprawiasz hooki, które się uruchamiają, ale agent nigdy nie reaguje, albo audytujesz istniejącą konfigurację hooków. Wykrywa harness na podstawie repozytorium i zawiera opatrzone datą referencje dla poszczególnych harnessów. |
-| `/10x-test-plan --status` | Odczytujesz aktualne bramki i stan wdrożenia. Zmiana tego, które bramki istnieją, należy do Lekcji 1, a nie tutaj. |
-| `/10x-new` -> `/10x-research` -> `/10x-plan` -> `/10x-implement` | Hook wykrył awarię, której agent nie może naprawić prostą korektą (błędna logika biznesowa, niestabilna integracja). Otwórz zmianę zamiast zapętlać hook. |
+| `/10x-frame` | Zgłoszenie dociera jako „bug + proposed fix”. Sprawdź, czy zaobserwowany symptom i podana przyczyna faktycznie się zgadzają, zanim ktokolwiek zacznie cokolwiek naprawiać. |
+| `/10x-new` -> `/10x-research` -> `/10x-plan` -> `/10x-implement` | Poprawka to więcej niż jednolinijkowa zmiana. Research zbiera dowody; plan zaczyna się od nieudanego testu regresji. |
+| `/10x-tdd` | Pisanie testu regresji, który odtwarza błąd przed wprowadzeniem poprawki. |
+| `/10x-e2e` | Błąd pojawia się tylko w działającej aplikacji. Odtwórz go w przeglądarce i zachowaj ten test. |
+| `/10x-observability-audit` | Błędy są nieobecne, zaszumione lub niemożliwe do zdiagnozowania na produkcji. Audytuje krytyczne przepływy pod kątem kodu ukrywającego awarie i zapisuje raport z datą w `context/audits/observability/`. Użyj `--verify <report>`, aby ponownie sprawdzić wcześniejszy raport po poprawkach. |
 
-### Cykl życia hooka
+### Twarde zasady
 
-1. **Wyzwalacz** — zdarzenie w harnessie: narzędzie zakończyło edycję pliku, agent ma zamiar zakończyć swoją turę.
-2. **Matcher** — zawęża, na które wywołania narzędzi lub pliki hook reaguje. Nie każdy harness obsługuje matchery w ten sam sposób.
-3. **Handler** — zwykle polecenie powłoki lub skrypt, który odczytuje dane zdarzenia jako JSON ze standardowego wejścia.
-4. **Sygnał** — to, co zwraca hook. Kod wyjścia, stderr, stdout i pola JSON oznaczają różne rzeczy w różnych harnessach, a tylko jeden kanał na zdarzenie faktycznie dociera do agenta. **Kanał sygnału różni się w zależności od harnessa — przed napisaniem lub przeglądem hooka sprawdź referencje umiejętności.**
-
-Hook, który się uruchamia, ale wysyła komunikat niewłaściwym kanałem, to najczęstsza awaria: użytkownik widzi „błąd hooka”, agent nie widzi nic i kontynuuje.
-
-### Momenty i warstwy
-
-Im wolniejsze sprawdzenie, tym rzadszy moment:
-
-| Moment | Typowe sprawdzenia | Dociera do agenta? |
-| --- | --- | --- |
-| Przy każdej edycji | Lint/formatowanie **tylko edytowanego pliku**; powiązane testy, jeśli są szybkie | Tak, w trakcie pracy |
-| Koniec tury (Stop lub jego odpowiednik) | Lint + testy dla każdego pliku zmienionego w tej turze, typecheck całego projektu | Tak, zanim agent przekaże odpowiedź |
-| Pre-commit (git) | Lint + testy na plikach przygotowanych do commita; wyłapuje edycje wykonane bez agenta | Nie — blokuje commit |
-| Pre-push (git) | Cięższe zestawy testów, e2e uruchamiane lokalnie | Nie — blokuje push |
-| CI | Integracja, współdzielony stan, infrastruktura niedostępna lokalnie | Nie — feedback dla PR |
-
-Lokalne warstwy nie zastępują CI; każda z nich oszczędza jedną rundę CI. Zacznij od jednego hooka lint uruchamianego przy każdej edycji i jednego typechecka na koniec tury, a następnie dodawaj warstwy, gdy zobaczysz, co się przedostaje.
-
-### Kontrakt
-
-- Odczytaj bramki z sekcji „Quality Gates” w `context/foundation/test-plan.md` (według tytułu, nie numeru sekcji). Bramka, którą plan wyraźnie odkłada, pozostaje odłożona, chyba że użytkownik ją nadpisze — zacytuj odroczenie, gdy pytasz.
-- Hooki uruchamiane przy każdej edycji sprawdzają tylko plik, który został edytowany. Nigdy nie uruchamiaj `--fix` ani lintera dla całego projektu przy każdej edycji.
-- Hooki na koniec tury, które mogą odesłać agenta z powrotem, muszą zatrzymać się po jednej ponownej próbie (flaga harnessa „already continued” lub odpowiednik), aby nienaprawialny błąd nie tworzył pętli.
-- Hooki uruchamiane przy każdej edycji widzą tylko narzędzia edycji harnessa; plik przepisany przez polecenie powłoki je omija. Hook na koniec tury ponownie sprawdza każdy plik zmieniony w tej turze (`git diff`), więc stanowi siatkę bezpieczeństwa dla tych edycji.
-- Limity czasu są zwykle podawane w **sekundach**. Sprawdź jednostkę przed skopiowaniem liczby.
-- Udowodnij działanie każdego hooka, zanim mu zaufasz: uruchom skrypt z przykładowym payloadem na celowo uszkodzonym pliku i na poprawnym, a następnie cofnij błąd.
-- Nigdy nie nadpisuj istniejącej konfiguracji hooków bez ostrzeżenia. Przeprowadź audyt, nazwij wady, scal i pokaż diff.
+- **Dowody przed hipotezą.** Korzystaj z tego, co pokazują tracker błędów, logi, odtworzenie problemu i kod. Nigdy nie zgaduj przyczyny wyłącznie na podstawie stack trace.
+- **Błąd najpierw staje się nieudanym testem.** Poprawka jest gotowa, gdy ten test zmienia status z czerwonego na zielony i pozostaje w zestawie testów.
+- **Nigdy nie ukrywaj dowodów.** Żadnych pustych `catch`, żadnych ignorowanych odrzuceń promise, żadnych awarii zamienianych w przekierowania lub `200`s, żadnych pominiętych przyczyn błędów. Jeśli poprawka wymaga `catch`, loguje lub raportuje błąd wraz z jego przyczyną.
+- **Napraw przyczynę, nie test.** Nie edytuj asercji, aby pasowała do nowego zachowania, chyba że zmieniło się samo wymaganie.
 
 ### Granice lekcji
 
-- Nie zmieniaj strategii ryzyka ani definicji bramek — to należy do Lekcji 1 (`/10x-test-plan`).
-- Nie pisz tutaj nowych testów — hooki jedynie uruchamiają testy utworzone w Lekcji 2.
-- Nie pisz scenariuszy E2E ani weryfikacji w przeglądarce — to należy do Lekcji 4.
-- Nie twórz potoków CI ani nie instaluj bez pytania menedżerów git-hooków; rekomenduj bramki pre-commit/pre-push i pozwól użytkownikowi zdecydować.
+- `/10x-observability-audit` czyta kod i zapisuje raport. Nigdy nie zmienia audytowanego kodu. Naprawianie tego, co znajdzie, przechodzi przez łańcuch zmian.
+- Wybór dostawcy monitoringu należy do `/10x-infra-research`, a nie do tej lekcji.
 
 <!-- END @przeprogramowani/10x-cli -->

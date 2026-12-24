@@ -67,7 +67,8 @@ function writeUnder(root: string, rel: string, body: string): string {
   return filePath;
 }
 
-describe("agent hooks", () => {
+// Real ESLint via the hook often needs >5s (worktree + cold tooling).
+describe("agent hooks", { timeout: 20_000 }, () => {
   let worktree: string;
 
   beforeEach(() => {

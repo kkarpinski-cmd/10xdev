@@ -38,7 +38,17 @@ if ! command -v npx >/dev/null 2>&1; then
   exit 0
 fi
 
-if ! OUTPUT=$(npx --no-install eslint --quiet "$REL" 2>&1); then
+run_eslint() {
+  if [ -x "$ROOT/node_modules/.bin/eslint" ]; then
+    "$ROOT/node_modules/.bin/eslint" --quiet "$REL"
+  elif command -v npx >/dev/null 2>&1; then
+    npx --no-install eslint --quiet "$REL"
+  else
+    eslint --quiet "$REL"
+  fi
+}
+
+if ! OUTPUT=$(run_eslint 2>&1); then
   jq -n --arg msg "ESLint reported errors in $REL:
 $OUTPUT" '{additional_context: $msg}'
 fi
