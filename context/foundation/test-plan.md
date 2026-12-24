@@ -6,7 +6,7 @@
 >
 > Refresh: re-run `/10x-test-plan --refresh` when stale (see §8).
 >
-> Last updated: 2026-10-19
+> Last updated: 2026-12-24
 
 ## 1. Strategy
 
@@ -73,13 +73,13 @@ orchestrator updates Status as artifacts appear on disk.
 
 | # | Phase name | Goal (one line) | Risks covered | Test types | Status | Change folder |
 |---|------------|-----------------|---------------|------------|--------|---------------|
-| 1 | Runner and own-band boundary | Boot the runner and prove a signed-in user sees only their bands and cannot self-assign owner or store a rejected entry, on an internal fixture | #2, #3 | unit + integration | change opened | context/changes/testing-runner-own-band-boundary/ |
+| 1 | Runner and own-band boundary | Boot the runner and prove a signed-in user sees only their bands and cannot self-assign owner or store a rejected entry, on an internal fixture | #2, #3 | unit + integration | complete | context/archive/2026-10-18-testing-runner-own-band-boundary/ |
 | 2 | Current-round view | Prove Risk #1. This phase does not build the round. If research finds no round view, it returns a correction | #1 | integration | not started | — |
 | 3 | Vote and setlist rules | Prove a single vote, owner-only start, setlist only after every member voted, draw size, top N, and leftovers staying in the pool | #4, #5, #6 | unit + integration | not started | — |
 | 4 | Invite boundary | Prove an invite joins only the invited band | #7 | integration | not started | — |
 | 5 | CI floor | Run the new tests in CI beside lint, typecheck, build, and the existing auth-redirect smoke | cross-cutting | gates | not started | — |
 
-Phase 1 is first because it is the shipped surface (roadmap S-01) and it pays for the runner. Phase 2 is the interview's top fear; the archived product has bands on the dashboard, and rounds are still proposed (S-05–S-07). No browser phase: interview Q5 dropped visual snapshots, and a browser run does not catch a mixed song list more cheaply than an assertion on the view's data.
+Phase 1 is first because it is the shipped surface (roadmap S-01) and it pays for the runner. Phase 2 is the interview's top fear; the archived product has bands on the dashboard, and rounds are still proposed (S-05–S-07). No browser phase: interview Q5 dropped visual snapshots, and a browser run does not catch a mixed song list more cheaply than an assertion on the view's data. Playwright was added later, outside this rollout, with one browser check of Risk #2 (§6.3); it does not add a phase.
 
 ## 4. Stack
 
@@ -90,13 +90,14 @@ plus the MCP/tools actually exposed in the current session. If a useful docs
 or search MCP such as Context7 or Exa.ai is not available, say that instead
 of assuming access.
 
-Test-base profile: `vitest-local-supabase`. Vitest 5 via Astro `getViteConfig()` (`vitest.config.ts`, `npm test`); HTTP mapping uses `npm run test:http` against preview. `scripts/smoke.mjs` checks the sign-in redirect. CI runs smoke on `master`; Vitest in CI is planned in §3 Phase 5.
+Test-base profile: `vitest-local-supabase`. Vitest 5 via Astro `getViteConfig()` (`vitest.config.ts`, `npm test`); HTTP mapping uses `npm run test:http` against preview. `scripts/smoke.mjs` checks the sign-in redirect. Playwright runs locally (`npx playwright test`). CI runs smoke on `main`; Vitest in CI is planned in §3 Phase 5, and Playwright is not wired into CI.
 
 | Layer | Tool | Version | Notes |
 |-------|------|---------|-------|
 | unit + integration | Vitest via Astro `getViteConfig()` | 5.x (see package.json) | `test/own-band-read.test.ts`, `test/rejected-band-write.test.ts`; local Supabase only. Cloudflare Vite plugins stripped so tests run in Node. `@cloudflare/vitest-plugin` only if a future test needs the Workers runtime. checked: 2026-10-19 |
 | API mocking | none | — | Real local Supabase sessions; do not assert hosted Supabase. See §6 |
-| e2e | none | — | No rollout phase |
+| e2e | Playwright Test | 1.65.1 | `tests/e2e/seed.spec.ts` (auth redirect), `tests/e2e/own-band-boundary.spec.ts` (Risk #2); local only, no rollout phase. Setup details in `context/foundation/test-stack.md`. checked: 2026-12-24 |
+| mutation | Stryker with the Vitest runner | 10.x (see package.json) | Selective, on risk-critical modules; not a gate. Rules in `AGENTS.md`. checked: 2026-12-24 |
 | accessibility | none | — | No rollout phase |
 | AI-native | none — checked: 2026-10-18 | n/a | Not used. Interview Q5 excluded visual snapshots |
 
@@ -115,8 +116,9 @@ phase lands; before that, the gate is `planned`.
 | Gate | Where | Required? | Catches |
 |------|-------|-----------|---------|
 | lint + typecheck | local + CI | required | syntactic / type drift |
-| auth-redirect smoke | CI on `master` | required | sign-in redirect regression |
+| auth-redirect smoke | CI on `main` | required | sign-in redirect regression |
 | unit + integration | local + CI | required after §3 Phase 1; CI wiring lands in §3 Phase 5 | logic regressions on §2 |
+| e2e | local | optional; not in CI | browser-level regression of the auth redirect and the Risk #2 boundary |
 
 ## 6. Cookbook Patterns
 
@@ -140,7 +142,12 @@ the relevant rollout phase ships; before that, the sub-section reads
 
 ### 6.3 Adding an e2e test
 
-- Not in this rollout. Interview Q5 and cost × signal left the browser layer out.
+- **When:** only when the risk needs a browser. §1 cost × signal still applies; prefer §6.1, §6.2, or §6.4 when they give the same signal.
+- **Example:** `tests/e2e/own-band-boundary.spec.ts` — another user's band is absent from the dashboard, and `/bands/{id}` shows "Not found".
+- **Command:** `npx playwright test tests/e2e/<name>.spec.ts`; the full suite is `npx playwright test`. Playwright builds and starts preview itself, or reuses a local server already on port 4321.
+- **Prerequisite:** local Supabase, and `.env` with `E2E_USERNAME` and `E2E_PASSWORD` of an existing user plus `SUPABASE_SERVICE_ROLE_KEY` for teardown.
+- **Session:** specs start signed in through `tests/e2e/auth.setup.ts`. For a signed-out path, clear `storageState` as in `tests/e2e/seed.spec.ts`.
+- **Data:** create another user's data over HTTP (`tests/e2e/helpers/http-band-fixture.ts`) and delete it in `afterEach` (`tests/e2e/helpers/e2e-teardown.ts`, local Supabase only).
 
 ### 6.4 Adding a test for a new API endpoint
 
@@ -169,8 +176,8 @@ contributors should respect these unless the underlying assumption changes.
 
 ## 8. Freshness Ledger
 
-- Strategy (§1–§5) last reviewed: 2026-10-18
-- Stack versions last verified: 2026-10-18
+- Strategy (§1–§5) last reviewed: 2026-10-18 (2026-12-24: only status, stack, and gate facts in §3–§5 synced with the repo; risks not re-reviewed)
+- Stack versions last verified: 2026-12-24 (Vitest, Playwright, Stryker, from installed packages)
 - AI-native tool references last verified: 2026-10-18
 
 Refresh (`/10x-test-plan --refresh`) when:
