@@ -245,10 +245,10 @@ Migracja tylko dodaje obiekty, więc obecna wersja aplikacji działa po jej zast
 
 #### Automated
 
-- [ ] 1.1 Migracje stosują się od zera: `npx supabase db reset`
-- [ ] 1.2 Testy danych przechodzą: `npm test`
-- [ ] 1.3 Lint przechodzi: `npm run lint`
-- [ ] 1.4 Kontrola typów przechodzi: `npx astro check`
+- [x] 1.1 Migracje stosują się od zera: `npx supabase db reset`
+- [x] 1.2 Testy danych przechodzą: `npm test`
+- [x] 1.3 Lint przechodzi: `npm run lint`
+- [x] 1.4 Kontrola typów przechodzi: `npx astro check`
 
 ### Phase 2: Link u ownera
 

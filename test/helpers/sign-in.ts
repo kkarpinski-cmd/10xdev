@@ -10,18 +10,23 @@ function requiredEnv(name: "SUPABASE_URL" | "SUPABASE_KEY"): string {
   return value;
 }
 
-export async function signInFreshUser(
-  emailPrefix: string,
-  password: string,
-  createdUserIds: string[],
-): Promise<Parameters<typeof listMyBands>[0]> {
-  const client = createClient(requiredEnv("SUPABASE_URL"), requiredEnv("SUPABASE_KEY"), {
+/** Anon-key client without a session. */
+export function signedOutClient() {
+  return createClient(requiredEnv("SUPABASE_URL"), requiredEnv("SUPABASE_KEY"), {
     auth: {
       persistSession: false,
       autoRefreshToken: false,
       detectSessionInUrl: false,
     },
   });
+}
+
+export async function signInFreshUser(
+  emailPrefix: string,
+  password: string,
+  createdUserIds: string[],
+): Promise<Parameters<typeof listMyBands>[0]> {
+  const client = signedOutClient();
   const email = `${emailPrefix}${randomUUID()}@example.com`;
 
   const signedUp = await client.auth.signUp({ email, password });

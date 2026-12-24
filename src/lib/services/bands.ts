@@ -54,6 +54,32 @@ interface Database {
           },
         ];
       };
+      band_invites: {
+        Row: {
+          band_id: string;
+          token: string;
+          created_at: string;
+        };
+        Insert: {
+          band_id: string;
+          token?: string;
+          created_at?: string;
+        };
+        Update: {
+          band_id?: string;
+          token?: string;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "band_invites_band_id_fkey";
+            columns: ["band_id"];
+            isOneToOne: true;
+            referencedRelation: "bands";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: Record<string, never>;
     Functions: {
@@ -61,13 +87,25 @@ interface Database {
         Args: { band_name: string };
         Returns: string;
       };
+      rotate_band_invite: {
+        Args: { target_band_id: string };
+        Returns: string;
+      };
+      get_invited_band: {
+        Args: { invite_token: string };
+        Returns: { band_id: string; band_name: string }[];
+      };
+      join_band_by_invite: {
+        Args: { invite_token: string };
+        Returns: string | null;
+      };
     };
   };
 }
 
-type ServerSupabase = NonNullable<ReturnType<typeof createClient>>;
+export type ServerSupabase = NonNullable<ReturnType<typeof createClient>>;
 
-function databaseClient(supabase: ServerSupabase): SupabaseClient<Database> {
+export function databaseClient(supabase: ServerSupabase): SupabaseClient<Database> {
   return supabase as SupabaseClient<Database>;
 }
 
