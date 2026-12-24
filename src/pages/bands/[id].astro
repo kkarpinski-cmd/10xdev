@@ -1,9 +1,13 @@
 ---
+import InviteLink from "@/components/bands/InviteLink";
+import { Card } from "@/components/ui/card";
 import Layout from "@/layouts/Layout.astro";
 import { getMyBand } from "@/lib/services/bands";
+import { getBandInviteToken } from "@/lib/services/invites";
 import { createClient } from "@/lib/supabase";
 
 const bandId = Astro.params.id;
+const error = Astro.url.searchParams.get("error");
 const supabase = createClient(Astro.request.headers, Astro.cookies);
 
 let band: Awaited<ReturnType<typeof getMyBand>> = null;
@@ -13,6 +17,12 @@ if (bandId && supabase) {
 
 if (!band) {
   Astro.response.status = 404;
+}
+
+let inviteUrl: string | null = null;
+if (supabase && band?.role === "owner") {
+  const token = await getBandInviteToken(supabase, band.id);
+  inviteUrl = token ? new URL(`/invite/${token}`, Astro.url.origin).href : null;
 }
 
 const createdAt = band
@@ -30,7 +40,7 @@ const roleLabel = band?.role === "owner" ? "Owner" : "Member";
 ---
 
 <Layout title={band ? band.name : "Not found"}>
-  <div class="bg-cosmic flex min-h-screen items-center justify-center p-4">
+  <div class="bg-cosmic flex min-h-screen flex-col items-center justify-center gap-6 p-4">
     {band ? (
       <div class="w-full max-w-sm rounded-2xl border border-white/10 bg-white/10 p-8 text-center text-white backdrop-blur-xl">
         <h1 class="mb-2 bg-gradient-to-r from-blue-200 to-purple-200 bg-clip-text text-3xl font-bold text-transparent">
@@ -49,6 +59,14 @@ const roleLabel = band?.role === "owner" ? "Owner" : "Member";
       </div>
     ) : (
       <p class="text-white">Not found</p>
+    )}
+    {band?.role === "owner" && (
+      <div class="dark w-full max-w-sm">
+        <Card className="px-6">
+          <h2 class="text-lg font-semibold">Invite link</h2>
+          <InviteLink bandId={band.id} inviteUrl={inviteUrl} serverError={error} client:load />
+        </Card>
+      </div>
     )}
   </div>
 </Layout>

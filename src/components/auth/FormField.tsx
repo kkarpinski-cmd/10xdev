@@ -11,7 +11,8 @@ interface FormFieldProps {
   label: string;
   type?: string;
   value: string;
-  onChange: (value: string) => void;
+  onChange?: (value: string) => void;
+  readOnly?: boolean;
   placeholder?: string;
   error?: string;
   hint?: ReactNode;
@@ -26,6 +27,7 @@ export function FormField({
   type = "text",
   value,
   onChange,
+  readOnly = false,
   placeholder,
   error,
   hint,
@@ -52,8 +54,9 @@ export function FormField({
           type={type}
           value={value}
           onChange={(e) => {
-            onChange(e.target.value);
+            onChange?.(e.target.value);
           }}
+          readOnly={readOnly}
           placeholder={placeholder}
           className={cn(
             inputBase,

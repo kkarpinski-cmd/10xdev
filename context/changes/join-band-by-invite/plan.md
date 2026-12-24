@@ -245,24 +245,24 @@ Migracja tylko dodaje obiekty, więc obecna wersja aplikacji działa po jej zast
 
 #### Automated
 
-- [x] 1.1 Migracje stosują się od zera: `npx supabase db reset`
-- [x] 1.2 Testy danych przechodzą: `npm test`
-- [x] 1.3 Lint przechodzi: `npm run lint`
-- [x] 1.4 Kontrola typów przechodzi: `npx astro check`
+- [x] 1.1 Migracje stosują się od zera: `npx supabase db reset` — 0120223
+- [x] 1.2 Testy danych przechodzą: `npm test` — 0120223
+- [x] 1.3 Lint przechodzi: `npm run lint` — 0120223
+- [x] 1.4 Kontrola typów przechodzi: `npx astro check` — 0120223
 
 ### Phase 2: Link u ownera
 
 #### Automated
 
-- [ ] 2.1 Testy danych nadal przechodzą: `npm test`
-- [ ] 2.2 Build przechodzi: `npm run build`
-- [ ] 2.3 Testy HTTP przechodzą na preview: `npm run test:http`
-- [ ] 2.4 Lint przechodzi: `npm run lint`
+- [x] 2.1 Testy danych nadal przechodzą: `npm test`
+- [x] 2.2 Build przechodzi: `npm run build`
+- [x] 2.3 Testy HTTP przechodzą na preview: `npm run test:http`
+- [x] 2.4 Lint przechodzi: `npm run lint`
 
 #### Manual
 
-- [ ] 2.5 Owner tworzy, kopiuje i wymienia link, a anulowanie wymiany zachowuje stary
-- [ ] 2.6 Sekcja linku wygląda poprawnie na zrzutach przy 1440 px i 375 px
+- [x] 2.5 Owner tworzy, kopiuje i wymienia link, a anulowanie wymiany zachowuje stary
+- [x] 2.6 Sekcja linku wygląda poprawnie na zrzutach przy 1440 px i 375 px
 
 ### Phase 3: Dołączanie i powrót po logowaniu
 
