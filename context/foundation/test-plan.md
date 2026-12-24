@@ -77,7 +77,7 @@ orchestrator updates Status as artifacts appear on disk.
 | 2 | Current-round view | Prove Risk #1. This phase does not build the round. If research finds no round view, it returns a correction | #1 | integration | not started | — |
 | 3 | Vote and setlist rules | Prove a single vote, owner-only start, setlist only after every member voted, draw size, top N, and leftovers staying in the pool | #4, #5, #6 | unit + integration | not started | — |
 | 4 | Invite boundary | Prove an invite joins only the invited band | #7 | integration | not started | — |
-| 5 | CI floor | Run the new tests in CI beside lint, typecheck, build, and the existing auth-redirect smoke | cross-cutting | gates | complete | context/changes/testing-ci-floor/ |
+| 5 | CI floor | Run the new tests in CI beside lint, typecheck, build, and the existing auth-redirect smoke | cross-cutting | gates | complete | context/archive/2026-12-24-testing-ci-floor/ |
 
 Phase 1 is first because it is the shipped surface (roadmap S-01) and it pays for the runner. Phase 2 is the interview's top fear; the archived product has bands on the dashboard, and rounds are still proposed (S-05–S-07). No browser phase: interview Q5 dropped visual snapshots, and a browser run does not catch a mixed song list more cheaply than an assertion on the view's data. Playwright was added later, outside this rollout, with one browser check of Risk #2 (§6.3); it does not add a phase.
 
