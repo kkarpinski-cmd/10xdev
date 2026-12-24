@@ -1,7 +1,8 @@
 import { defineMiddleware } from "astro:middleware";
+import { inviteTokenFromPath, rememberInvite } from "@/lib/invite-cookie";
 import { createClient } from "@/lib/supabase";
 
-const PROTECTED_ROUTES = ["/dashboard", "/bands"];
+const PROTECTED_ROUTES = ["/dashboard", "/bands", "/invite"];
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const supabase = createClient(context.request.headers, context.cookies);
@@ -17,6 +18,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   if (PROTECTED_ROUTES.some((route) => context.url.pathname.startsWith(route))) {
     if (!context.locals.user) {
+      rememberInvite(context.cookies, context.url, inviteTokenFromPath(context.url.pathname));
       return context.redirect("/auth/signin");
     }
   }

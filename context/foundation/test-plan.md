@@ -76,7 +76,7 @@ orchestrator updates Status as artifacts appear on disk.
 | 1 | Runner and own-band boundary | Boot the runner and prove a signed-in user sees only their bands and cannot self-assign owner or store a rejected entry, on an internal fixture | #2, #3 | unit + integration | complete | context/archive/2026-10-18-testing-runner-own-band-boundary/ |
 | 2 | Current-round view | Prove Risk #1. This phase does not build the round. If research finds no round view, it returns a correction | #1 | integration | not started | — |
 | 3 | Vote and setlist rules | Prove a single vote, owner-only start, setlist only after every member voted, draw size, top N, and leftovers staying in the pool | #4, #5, #6 | unit + integration | not started | — |
-| 4 | Invite boundary | Prove an invite joins only the invited band | #7 | integration | not started | — |
+| 4 | Invite boundary | Prove an invite joins only the invited band | #7 | integration | complete | context/changes/join-band-by-invite/ |
 | 5 | CI floor | Run the new tests in CI beside lint, typecheck, build, and the existing auth-redirect smoke | cross-cutting | gates | complete | context/archive/2026-12-24-testing-ci-floor/ |
 
 Phase 1 is first because it is the shipped surface (roadmap S-01) and it pays for the runner. Phase 2 is the interview's top fear; the archived product has bands on the dashboard, and rounds are still proposed (S-05–S-07). No browser phase: interview Q5 dropped visual snapshots, and a browser run does not catch a mixed song list more cheaply than an assertion on the view's data. Playwright was added later, outside this rollout, with one browser check of Risk #2 (§6.3); it does not add a phase.
@@ -90,11 +90,11 @@ plus the MCP/tools actually exposed in the current session. If a useful docs
 or search MCP such as Context7 or Exa.ai is not available, say that instead
 of assuming access.
 
-Test-base profile: `vitest-local-supabase`. Vitest 5 via Astro `getViteConfig()` (`vitest.config.ts`, `npm test`); HTTP mapping uses `npm run test:http` against preview. `scripts/smoke.mjs` checks the sign-in redirect. Playwright runs locally (`npx playwright test`). CI on `main` runs the data tests, smoke, and the HTTP test in the `smoke` job. `test/agent-hooks.test.ts` and Playwright stay local.
+Test-base profile: `vitest-local-supabase`. Vitest 5 via Astro `getViteConfig()` (`vitest.config.ts`, `npm test`); HTTP mapping uses `npm run test:http` against preview (`test/band-http.test.ts` and `test/band-invite-http.test.ts`). `scripts/smoke.mjs` checks the sign-in redirect. Playwright runs locally (`npx playwright test`). CI on `main` runs the data tests, smoke, and the HTTP tests in the `smoke` job. `test/agent-hooks.test.ts` and Playwright stay local.
 
 | Layer | Tool | Version | Notes |
 |-------|------|---------|-------|
-| unit + integration | Vitest via Astro `getViteConfig()` | 5.x (see package.json) | `test/own-band-read.test.ts`, `test/rejected-band-write.test.ts`; local Supabase only. Cloudflare Vite plugins stripped so tests run in Node. `@cloudflare/vitest-plugin` only if a future test needs the Workers runtime. checked: 2026-10-19 |
+| unit + integration | Vitest via Astro `getViteConfig()` | 5.x (see package.json) | `test/own-band-read.test.ts`, `test/rejected-band-write.test.ts`, `test/band-invite.test.ts`; over HTTP: `test/band-http.test.ts`, `test/band-invite-http.test.ts`; local Supabase only. Cloudflare Vite plugins stripped so tests run in Node. `@cloudflare/vitest-plugin` only if a future test needs the Workers runtime. checked: 2026-10-19 |
 | API mocking | none | — | Real local Supabase sessions; do not assert hosted Supabase. See §6 |
 | e2e | Playwright Test | 1.65.1 | `tests/e2e/seed.spec.ts` (auth redirect), `tests/e2e/own-band-boundary.spec.ts` (Risk #2); local only, no rollout phase. Setup details in `context/foundation/test-stack.md`. checked: 2026-12-24 |
 | mutation | Stryker with the Vitest runner | 10.x (see package.json) | Selective, on risk-critical modules; not a gate. Rules in `AGENTS.md`. checked: 2026-12-24 |
@@ -139,6 +139,7 @@ the relevant rollout phase ships; before that, the sub-section reads
 - **Command:** `npm test`.
 - **Session:** sign up a real user against local Supabase (`test/helpers/sign-in.ts`), then call `listMyBands` / `getMyBand` with that user's JWT client. **`listMyBands` is not mocked.**
 - **Also in this rollout:** `test/rejected-band-write.test.ts` covers a direct `band_members` insert/update that must not let user B read user A's band or change A's visible role.
+- **Invite rule (Risk #7):** `test/band-invite.test.ts` — only the band's current token admits a user, as `member`, and only to that band. Unknown, malformed, and rotated tokens return `null` and leave the band list unchanged.
 
 ### 6.3 Adding an e2e test
 
@@ -152,9 +153,10 @@ the relevant rollout phase ships; before that, the sub-section reads
 ### 6.4 Adding a test for a new API endpoint
 
 - **Example:** `test/band-http.test.ts` — write-boundary refusal through `POST /api/bands` (81-character name redirects to `/dashboard?error=` with the same raise sentence as §6.1) and another user's band page returns 404 on `GET /bands/{id}`.
-- **Command:** `npm run test:http` with `vitest.http.config.ts`. **`npm test` excludes this file** so the data suite does not require preview.
-- **Prerequisite:** build and start preview (`npm run build`, then `npm run preview`) against the same local Supabase. Set `BASE_URL` when preview is not on `http://localhost:4321`.
-- **Shape:** cookie jars and `redirect: "manual"`, like `scripts/smoke.mjs` — do not fold these checks into smoke.
+- **Example with a sign-in redirect:** `test/band-invite-http.test.ts` — the invite link on the band page, the return to `/invite/{token}` after sign-in, and joining through `POST /api/invites/join`. Opening the invite alone must leave `/bands/{id}` at 404.
+- **Command:** `npm run test:http` with `vitest.http.config.ts`. It runs both HTTP files. **`npm test` excludes both** so the data suite does not require preview. A new HTTP file must be added to the `test:http` script in `package.json` and to `exclude` in `vitest.config.ts`.
+- **Prerequisite:** build and start preview (`npm run build`, then `npm run preview`) against the same local Supabase. `BASE_URL` defaults to `http://localhost:4321`; set it when preview runs elsewhere.
+- **Shape:** cookie jars and `redirect: "manual"`, like `scripts/smoke.mjs`; the shared functions are in `test/helpers/http-session.ts` — do not fold these checks into smoke.
 
 ### 6.5 Adding a test for a new content-build rule
 
@@ -163,6 +165,7 @@ the relevant rollout phase ships; before that, the sub-section reads
 ### 6.6 Per-rollout-phase notes
 
 - **Rollout §3 Phase 1 (`testing-runner-own-band-boundary`):** policies and `create_band` are exercised against **local Supabase** only (`127.0.0.1` / `localhost`). After each data test, `test/helpers/remove-created-rows.ts` deletes memberships, bands, and auth users this run created (`SUPABASE_SERVICE_ROLE_KEY` — teardown only, never passed into band services under test). HTTP mapping (`test/band-http.test.ts`) needs a **separate preview process**; it is not part of `npm test`.
+- **Rollout §3 Phase 4 (`join-band-by-invite`):** Risk #7 is covered on two layers. `test/band-invite.test.ts` proves the join rule and RLS on the data; `test/band-invite-http.test.ts` proves the invite cookie, the redirects, and that `GET /invite/{token}` writes nothing. Invites need no teardown of their own: they are deleted with the band.
 - **Rollout §3 Phase 5 (`testing-ci-floor`):** the `smoke` job in `.github/workflows/ci.yml` runs `npm test` without `test/agent-hooks.test.ts` (it checks the Cursor hooks, not the app), then builds, starts preview, and runs `npm run smoke` and `npm run test:http`. `npm test` picks up a new `test/*.test.ts` file by itself. A new HTTP test file must also be added to the `test:http` script and to the `exclude` list in `vitest.config.ts`. `SUPABASE_SERVICE_ROLE_KEY` is set only in the two test steps.
 
 ## 7. What We Deliberately Don't Test
@@ -177,7 +180,7 @@ contributors should respect these unless the underlying assumption changes.
 
 ## 8. Freshness Ledger
 
-- Strategy (§1–§5) last reviewed: 2026-10-18 (2026-12-24: only status, stack, and gate facts in §3–§5 synced with the repo; risks not re-reviewed)
+- Strategy (§1–§5) last reviewed: 2026-10-18 (2026-12-24: only status, stack, and gate facts in §3–§5 synced with the repo; risks not re-reviewed; later that day §3 Phase 4, §4, and §6 synced with the invite tests from `join-band-by-invite`)
 - Stack versions last verified: 2026-12-24 (Vitest, Playwright, Stryker, from installed packages)
 - AI-native tool references last verified: 2026-10-18
 

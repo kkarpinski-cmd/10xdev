@@ -5,3 +5,8 @@ export interface Band {
   name: string;
   createdAt: string;
 }
+
+export interface InvitedBand {
+  id: string;
+  name: string;
+}
