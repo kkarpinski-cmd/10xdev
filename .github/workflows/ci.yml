@@ -42,20 +42,34 @@ jobs:
       - name: Start local Supabase
         run: |
           supabase start -x studio,imgproxy,mailpit,edge-runtime,logflare,vector,realtime,storage-api,postgres-meta,supavisor
-          supabase status -o env | grep -E '^(API_URL|ANON_KEY)=' > supabase.env
+          supabase status -o env | grep -E '^(API_URL|ANON_KEY|SERVICE_ROLE_KEY)=' > supabase.env
       - name: Configure secrets for build and preview
         run: |
           source supabase.env
           printf 'SUPABASE_URL=%s\nSUPABASE_KEY=%s\n' "$API_URL" "$ANON_KEY" > .env
           cp .env .dev.vars
+      # The service role key is for test teardown only, so it stays out of .env and .dev.vars.
+      # agent-hooks checks the Cursor hooks, not the app; it runs locally with `npm test`.
+      - name: Run data tests against local Supabase
+        run: |
+          source supabase.env
+          SUPABASE_SERVICE_ROLE_KEY="$SERVICE_ROLE_KEY" npm test -- --exclude test/agent-hooks.test.ts
       - run: npm run build
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_RELEASE: ${{ github.sha }}
-      - name: Run smoke test against production preview
+      - name: Start production preview
         run: |
-          npm run preview -- --port 4321 &
-          for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:4321/ && break; sleep 1; done
-          BASE_URL=http://localhost:4321 npm run smoke
+          npm run preview -- --port 4321 > preview.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:4321/ && exit 0; sleep 1; done
+          echo "::error::Preview did not answer on port 4321 within 60 seconds"
+          cat preview.log
+          exit 1
+      - name: Run smoke test against production preview
+        run: BASE_URL=http://localhost:4321 npm run smoke
+      - name: Run HTTP tests against production preview
+        run: |
+          source supabase.env
+          SUPABASE_SERVICE_ROLE_KEY="$SERVICE_ROLE_KEY" BASE_URL=http://localhost:4321 npm run test:http
       - if: always()
         run: supabase stop --no-backup
