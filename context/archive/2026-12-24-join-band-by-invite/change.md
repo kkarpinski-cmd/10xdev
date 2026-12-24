@@ -1,10 +1,10 @@
 ---
 change_id: join-band-by-invite
 title: Dołączanie do zespołu przez link zaproszenia, z testami granicy
-status: impl_reviewed
+status: archived
 created: 2026-12-24
 updated: 2026-12-24
-archived_at: null
+archived_at: 2026-12-24T20:35:52Z
 ---
 
 ## Notes

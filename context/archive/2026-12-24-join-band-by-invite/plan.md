@@ -245,36 +245,36 @@ Migracja tylko dodaje obiekty, więc obecna wersja aplikacji działa po jej zast
 
 #### Automated
 
-- [x] 1.1 Migracje stosują się od zera: `npx supabase db reset` — 0120223
-- [x] 1.2 Testy danych przechodzą: `npm test` — 0120223
-- [x] 1.3 Lint przechodzi: `npm run lint` — 0120223
-- [x] 1.4 Kontrola typów przechodzi: `npx astro check` — 0120223
+- [x] 1.1 Migracje stosują się od zera: `npx supabase db reset` — 3691e93
+- [x] 1.2 Testy danych przechodzą: `npm test` — 3691e93
+- [x] 1.3 Lint przechodzi: `npm run lint` — 3691e93
+- [x] 1.4 Kontrola typów przechodzi: `npx astro check` — 3691e93
 
 ### Phase 2: Link u ownera
 
 #### Automated
 
-- [x] 2.1 Testy danych nadal przechodzą: `npm test` — 191cfa1
-- [x] 2.2 Build przechodzi: `npm run build` — 191cfa1
-- [x] 2.3 Testy HTTP przechodzą na preview: `npm run test:http` — 191cfa1
-- [x] 2.4 Lint przechodzi: `npm run lint` — 191cfa1
+- [x] 2.1 Testy danych nadal przechodzą: `npm test` — 3691e93
+- [x] 2.2 Build przechodzi: `npm run build` — 3691e93
+- [x] 2.3 Testy HTTP przechodzą na preview: `npm run test:http` — 3691e93
+- [x] 2.4 Lint przechodzi: `npm run lint` — 3691e93
 
 #### Manual
 
-- [x] 2.5 Owner tworzy, kopiuje i wymienia link, a anulowanie wymiany zachowuje stary — 191cfa1
-- [x] 2.6 Sekcja linku wygląda poprawnie na zrzutach przy 1440 px i 375 px — 191cfa1
+- [x] 2.5 Owner tworzy, kopiuje i wymienia link, a anulowanie wymiany zachowuje stary — 3691e93
+- [x] 2.6 Sekcja linku wygląda poprawnie na zrzutach przy 1440 px i 375 px — 3691e93
 
 ### Phase 3: Dołączanie i powrót po logowaniu
 
 #### Automated
 
-- [x] 3.1 Testy danych przechodzą: `npm test` — bd008dc
-- [x] 3.2 Build przechodzi: `npm run build` — bd008dc
-- [x] 3.3 Testy HTTP przechodzą na preview: `npm run test:http` — bd008dc
-- [x] 3.4 Smoke przechodzi na preview, z logowaniem kończącym się na `/`: `npm run smoke` — bd008dc
-- [x] 3.5 Lint przechodzi: `npm run lint` — bd008dc
+- [x] 3.1 Testy danych przechodzą: `npm test` — 3691e93
+- [x] 3.2 Build przechodzi: `npm run build` — 3691e93
+- [x] 3.3 Testy HTTP przechodzą na preview: `npm run test:http` — 3691e93
+- [x] 3.4 Smoke przechodzi na preview, z logowaniem kończącym się na `/`: `npm run smoke` — 3691e93
+- [x] 3.5 Lint przechodzi: `npm run lint` — 3691e93
 
 #### Manual
 
-- [x] 3.6 Anna i Bob przechodzą pełną drogę w dwóch przeglądarkach, a Bob zaczyna bez sesji — bd008dc
-- [x] 3.7 Widok zaproszenia i stan „Invite not found” wyglądają poprawnie przy 1440 px i 375 px — bd008dc
+- [x] 3.6 Anna i Bob przechodzą pełną drogę w dwóch przeglądarkach, a Bob zaczyna bez sesji — 3691e93
+- [x] 3.7 Widok zaproszenia i stan „Invite not found” wyglądają poprawnie przy 1440 px i 375 px — 3691e93
