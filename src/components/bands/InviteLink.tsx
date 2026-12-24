@@ -83,6 +83,7 @@ export default function InviteLink({ bandId, inviteUrl, serverError }: Props) {
       <ServerError message={serverError} />
 
       <form method="POST" action={action}>
+        <input type="hidden" name="replace" value="1" />
         {/* Not a submit button: before hydration it must not rotate the link without the confirmation. */}
         <Button type="button" variant="outline" className="w-full" onClick={handleRotate}>
           <RefreshCw className="size-4" />

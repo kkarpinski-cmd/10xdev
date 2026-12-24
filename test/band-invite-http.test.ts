@@ -19,6 +19,7 @@ const PASSWORD = "Band-Invite-Http-Passw0rd!";
 const OWNER_ONLY_ERROR = "Only the owner can manage the invite";
 const INVITE_FIELD = /value="([^"]*\/invite\/[^"]*)"/;
 const INVITE_PATH = /^\/invite\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+const REPLACE = { replace: "1" };
 const TIMEOUT_MS = 30_000;
 
 const createdEmails: string[] = [];
@@ -53,8 +54,9 @@ async function createBandOverHttp(jar: Jar, name: string): Promise<string> {
   return bandId;
 }
 
-function postInvite(jar: Jar, bandId: string) {
-  return request(jar, `/api/bands/${bandId}/invite`, { method: "POST", form: {} });
+/** Sends the "Create invite link" form, or the "Generate new link" form with REPLACE. */
+function postInvite(jar: Jar, bandId: string, form: Record<string, string> = {}) {
+  return request(jar, `/api/bands/${bandId}/invite`, { method: "POST", form });
 }
 
 /** The link in the read-only field of the band page, or null when the page has no such field. */
@@ -64,8 +66,8 @@ async function shownInviteLink(jar: Jar, bandId: string): Promise<string | null>
   return INVITE_FIELD.exec(page.body)?.[1] ?? null;
 }
 
-async function createInviteLink(jar: Jar, bandId: string): Promise<string> {
-  const posted = await postInvite(jar, bandId);
+async function createInviteLink(jar: Jar, bandId: string, form: Record<string, string> = {}): Promise<string> {
+  const posted = await postInvite(jar, bandId, form);
   expect(posted.status).toBe(302);
   const target = locationUrl(posted.location);
   expect(target.pathname + target.search).toBe(`/bands/${bandId}`);
@@ -148,8 +150,16 @@ describe("band invite http", { timeout: TIMEOUT_MS }, () => {
     expect(new URL(firstLink).origin).toBe(new URL(BASE_URL).origin);
     expect(tokenFromLink(firstLink)).not.toBe("");
 
-    const secondLink = await createInviteLink(owner.jar, bandId);
+    const secondLink = await createInviteLink(owner.jar, bandId, REPLACE);
     expect(tokenFromLink(secondLink)).not.toBe(tokenFromLink(firstLink));
+  });
+
+  it("keeps a shared link when an outdated page sends the create form again", async () => {
+    const owner = await signIn();
+    const bandId = await createBandOverHttp(owner.jar, "Invite HTTP Create Twice");
+    const link = await createInviteLink(owner.jar, bandId);
+
+    expect(await createInviteLink(owner.jar, bandId)).toBe(link);
   });
 
   it("shows a member the band page without the link and refuses their rotation", async () => {
@@ -184,6 +194,7 @@ describe("band invite http", { timeout: TIMEOUT_MS }, () => {
 
     const stranger = await signIn();
     expectOwnerOnlyRefusal(await postInvite(stranger.jar, bandId), bandId);
+    expectOwnerOnlyRefusal(await postInvite(stranger.jar, bandId, REPLACE), bandId);
 
     const strangerPage = await request(stranger.jar, `/bands/${bandId}`);
     expect(strangerPage.status).toBe(404);
@@ -196,7 +207,7 @@ describe("band invite http", { timeout: TIMEOUT_MS }, () => {
     const bandId = await createBandOverHttp(owner.jar, "Invite HTTP Signed Out");
     const link = await createInviteLink(owner.jar, bandId);
 
-    const refused = await postInvite(new Map<string, string>(), bandId);
+    const refused = await postInvite(new Map<string, string>(), bandId, REPLACE);
     expect(refused.status).toBe(302);
     expect(locationUrl(refused.location).pathname).toBe("/auth/signin");
     expect(await shownInviteLink(owner.jar, bandId)).toBe(link);
@@ -298,7 +309,7 @@ describe("join band http", { timeout: TIMEOUT_MS }, () => {
     const owner = await signIn();
     const bandId = await createBandOverHttp(owner.jar, "Invite HTTP Dead Link");
     const rotatedToken = tokenFromLink(await createInviteLink(owner.jar, bandId));
-    await createInviteLink(owner.jar, bandId);
+    await createInviteLink(owner.jar, bandId, REPLACE);
     const visitor = await signIn();
 
     for (const token of [rotatedToken, randomUUID(), "not-a-token"]) {
@@ -324,16 +335,17 @@ describe("join band http", { timeout: TIMEOUT_MS }, () => {
     expect(dashboard.body).toContain("You have no bands yet");
   });
 
-  it("sends a signed-out join to sign-in and joins nothing", async () => {
+  it("sends a signed-out join to sign-in, keeps the invite, and joins nothing", async () => {
     const owner = await signIn();
     const bandId = await createBandOverHttp(owner.jar, "Invite HTTP Signed Out Join");
     const token = tokenFromLink(await createInviteLink(owner.jar, bandId));
     const email = await signUp(new Map<string, string>());
 
-    const visitor = await openInviteSignedOut(token);
+    // The session ended while the invite was open, so nothing has remembered the invite yet.
+    const visitor: Jar = new Map<string, string>();
     expect(redirectTarget(await postJoin(visitor, { token }))).toBe("/auth/signin");
 
-    await submitSignIn(visitor, email);
+    expect(await submitSignIn(visitor, email)).toBe(`/invite/${token}`);
     await waitForJwtClock();
     await expectBandHidden(visitor, bandId);
   });

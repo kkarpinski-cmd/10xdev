@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { rememberInvite } from "@/lib/invite-cookie";
 import { joinBandByInvite } from "@/lib/services/invites";
 import { createClient } from "@/lib/supabase";
 
@@ -22,6 +23,7 @@ export const POST: APIRoute = async (context) => {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) {
+    rememberInvite(context.cookies, context.url, token);
     return context.redirect("/auth/signin");
   }
 

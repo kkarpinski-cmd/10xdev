@@ -5,10 +5,14 @@ const INVITE_COOKIE = "band-invite";
 const INVITE_PATH = /^\/invite\/([^/]+)\/?$/;
 const MAX_AGE_SECONDS = 60 * 60 * 24;
 
-/** Keeps the invite from `/invite/{uuid}` until sign-in. Any other path sets nothing. */
-export function rememberInvite(cookies: AstroCookies, url: URL): void {
-  const token = INVITE_PATH.exec(url.pathname)?.[1];
-  if (!token || !isInviteToken(token)) {
+/** The token segment of `/invite/{token}`, or "" for any other path. */
+export function inviteTokenFromPath(pathname: string): string {
+  return INVITE_PATH.exec(pathname)?.[1] ?? "";
+}
+
+/** Keeps the invite until sign-in. A value that is not a token sets nothing. */
+export function rememberInvite(cookies: AstroCookies, url: URL, token: string): void {
+  if (!isInviteToken(token)) {
     return;
   }
   cookies.set(INVITE_COOKIE, token, {
