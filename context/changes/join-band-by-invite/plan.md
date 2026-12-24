@@ -268,13 +268,13 @@ Migracja tylko dodaje obiekty, więc obecna wersja aplikacji działa po jej zast
 
 #### Automated
 
-- [x] 3.1 Testy danych przechodzą: `npm test`
-- [x] 3.2 Build przechodzi: `npm run build`
-- [x] 3.3 Testy HTTP przechodzą na preview: `npm run test:http`
-- [x] 3.4 Smoke przechodzi na preview, z logowaniem kończącym się na `/`: `npm run smoke`
-- [x] 3.5 Lint przechodzi: `npm run lint`
+- [x] 3.1 Testy danych przechodzą: `npm test` — bd008dc
+- [x] 3.2 Build przechodzi: `npm run build` — bd008dc
+- [x] 3.3 Testy HTTP przechodzą na preview: `npm run test:http` — bd008dc
+- [x] 3.4 Smoke przechodzi na preview, z logowaniem kończącym się na `/`: `npm run smoke` — bd008dc
+- [x] 3.5 Lint przechodzi: `npm run lint` — bd008dc
 
 #### Manual
 
-- [x] 3.6 Anna i Bob przechodzą pełną drogę w dwóch przeglądarkach, a Bob zaczyna bez sesji
-- [x] 3.7 Widok zaproszenia i stan „Invite not found” wyglądają poprawnie przy 1440 px i 375 px
+- [x] 3.6 Anna i Bob przechodzą pełną drogę w dwóch przeglądarkach, a Bob zaczyna bez sesji — bd008dc
+- [x] 3.7 Widok zaproszenia i stan „Invite not found” wyglądają poprawnie przy 1440 px i 375 px — bd008dc
