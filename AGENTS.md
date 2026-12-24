@@ -46,6 +46,8 @@ assertion only when the mutant represents a user-visible or business-relevant bu
 
 Target branch: `main`. PRs must pass CI: `npm run lint`, `npx astro check`, `npm run build` (needs `SUPABASE_URL`/`SUPABASE_KEY` secrets), plus the smoke job. Use short imperative commit messages (see recent `git log`). Node.js v22.14.0 per @.nvmrc.
 
+Archive a finished change before its PR is merged: after the implementation review, run `/10x-archive <change-id>` on the feature branch and push that commit to the same PR. Do not merge the PR, or call it ready to merge, while `context/changes/<change-id>/` still exists on the branch. A PR that delivers only some phases of a plan is the exception; say so in its description.
+
 ## UI
 
 - Tokeny: `src/styles/global.css` (`:root`, `.dark`, `@theme inline`). Nowy kolor = nowy token, nigdy literał.

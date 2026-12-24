@@ -43,7 +43,7 @@ Małe zespoły przed jamem albo próbą nie mają jednego miejsca na utwory — 
 | ---- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------- | ---------------------------------------------- | -------- |
 | F-01 | first-workers-deploy         | (foundation) drugi członek może otworzyć aplikację pod stałym adresem                                                    | —             | US-01                                          | done     |
 | S-01 | owner-creates-band           | użytkownik może utworzyć zespół i zostaje jego ownerem                                                                   | —             | US-01, FR-001, FR-002                          | done |
-| S-02 | join-band-by-invite          | użytkownik może dołączyć do zespołu przez link zaproszenia                                                               | S-01          | US-01, FR-003                                  | in-progress |
+| S-02 | join-band-by-invite          | użytkownik może dołączyć do zespołu przez link zaproszenia                                                               | S-01          | US-01, FR-003                                  | done        |
 | S-03 | add-song-to-pool             | członek może dodać utwór do puli zespołu i ją zobaczyć                                                                   | S-01          | US-01, FR-004                                  | proposed |
 | S-04 | owner-sets-setlist-size      | owner może ustawić, ile utworów z rundy wchodzi na setlistę                                                              | S-01          | US-01, FR-011                                  | proposed |
 | S-05 | owner-starts-voting-round    | owner może uruchomić rundę głosowania, a członkowie widzą w aplikacji powiadomienie o starcie                            | S-02, S-03    | US-01, FR-005, FR-006                          | proposed |
@@ -113,7 +113,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Drugi członek musi mieć jak wejść, zanim runda sprawdzi głosowanie więcej niż jednej osoby.
-- **Status:** in-progress
+- **Status:** done
 
 ### S-03: Add a song to the pool
 
@@ -211,3 +211,4 @@ Brak. Wersja PRD nie zawiera otwartych pytań, a ten przebieg nie dodał pytania
 
 - **F-01: (foundation) drugi członek może otworzyć aplikację pod stałym adresem** — Done 2026-10-04. Live at https://jam-set.k-karpinski.workers.dev/. Lesson: —.
 - **S-01: użytkownik może utworzyć zespół i zostaje jego ownerem** — Archived 2026-10-08 → `context/archive/2026-10-04-owner-creates-band/`. Lesson: —.
+- **S-02: użytkownik może dołączyć do zespołu przez link zaproszenia** — Archived 2026-12-24 → `context/archive/2026-12-24-join-band-by-invite/`. Lesson: —.
