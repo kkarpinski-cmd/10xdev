@@ -31,7 +31,7 @@ TypeScript strict via @tsconfig.json; path alias `@/*` → `./src/*`. Match neig
 
 ## Testing
 
-`npm test` runs Vitest data tests against local Supabase; `npm run test:http` needs preview (see @context/foundation/test-plan.md §6). CI still runs only `npm run smoke` on `master` until test-plan rollout Phase 5 wires Vitest.
+`npm test` runs Vitest data tests against local Supabase; `npm run test:http` needs preview (see @context/foundation/test-plan.md §6). CI still runs only `npm run smoke` on `main` until test-plan rollout Phase 5 wires Vitest.
 
 ## Mutation testing
 
@@ -44,7 +44,7 @@ assertion only when the mutant represents a user-visible or business-relevant bu
 
 ## Commits & PRs
 
-Target branch: `master`. PRs must pass CI: `npm run lint`, `npx astro check`, `npm run build` (needs `SUPABASE_URL`/`SUPABASE_KEY` secrets), plus the smoke job. Use short imperative commit messages (see recent `git log`). Node.js v22.14.0 per @.nvmrc.
+Target branch: `main`. PRs must pass CI: `npm run lint`, `npx astro check`, `npm run build` (needs `SUPABASE_URL`/`SUPABASE_KEY` secrets), plus the smoke job. Use short imperative commit messages (see recent `git log`). Node.js v22.14.0 per @.nvmrc.
 
 ## UI
 
