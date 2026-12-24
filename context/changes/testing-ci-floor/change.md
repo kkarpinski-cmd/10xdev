@@ -1,7 +1,7 @@
 ---
 change_id: testing-ci-floor
 title: Run Vitest data and HTTP tests in CI
-status: implementing
+status: implemented
 created: 2026-12-24
 updated: 2026-12-24
 archived_at: null

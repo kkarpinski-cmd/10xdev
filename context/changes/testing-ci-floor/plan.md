@@ -165,9 +165,9 @@ None. To roll back, revert the workflow commit.
 
 #### Automated
 
-- [x] 2.1 No doc says Vitest in CI is still planned
-- [x] 2.2 Lint passes
+- [x] 2.1 No doc says Vitest in CI is still planned — 15e71f8
+- [x] 2.2 Lint passes — 15e71f8
 
 #### Manual
 
-- [x] 2.3 The docs match the steps in ci.yml
+- [x] 2.3 The docs match the steps in ci.yml — 15e71f8
