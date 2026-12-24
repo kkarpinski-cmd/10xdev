@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { takeRememberedInvite } from "@/lib/invite-cookie";
 import { createClient } from "@/lib/supabase";
 
 export const POST: APIRoute = async (context) => {
@@ -16,5 +17,6 @@ export const POST: APIRoute = async (context) => {
     return context.redirect(`/auth/signin?error=${encodeURIComponent(error.message)}`);
   }
 
-  return context.redirect("/");
+  const inviteToken = takeRememberedInvite(context.cookies);
+  return context.redirect(inviteToken ? `/invite/${inviteToken}` : "/");
 };

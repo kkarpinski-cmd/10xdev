@@ -254,27 +254,27 @@ Migracja tylko dodaje obiekty, więc obecna wersja aplikacji działa po jej zast
 
 #### Automated
 
-- [x] 2.1 Testy danych nadal przechodzą: `npm test`
-- [x] 2.2 Build przechodzi: `npm run build`
-- [x] 2.3 Testy HTTP przechodzą na preview: `npm run test:http`
-- [x] 2.4 Lint przechodzi: `npm run lint`
+- [x] 2.1 Testy danych nadal przechodzą: `npm test` — 191cfa1
+- [x] 2.2 Build przechodzi: `npm run build` — 191cfa1
+- [x] 2.3 Testy HTTP przechodzą na preview: `npm run test:http` — 191cfa1
+- [x] 2.4 Lint przechodzi: `npm run lint` — 191cfa1
 
 #### Manual
 
-- [x] 2.5 Owner tworzy, kopiuje i wymienia link, a anulowanie wymiany zachowuje stary
-- [x] 2.6 Sekcja linku wygląda poprawnie na zrzutach przy 1440 px i 375 px
+- [x] 2.5 Owner tworzy, kopiuje i wymienia link, a anulowanie wymiany zachowuje stary — 191cfa1
+- [x] 2.6 Sekcja linku wygląda poprawnie na zrzutach przy 1440 px i 375 px — 191cfa1
 
 ### Phase 3: Dołączanie i powrót po logowaniu
 
 #### Automated
 
-- [ ] 3.1 Testy danych przechodzą: `npm test`
-- [ ] 3.2 Build przechodzi: `npm run build`
-- [ ] 3.3 Testy HTTP przechodzą na preview: `npm run test:http`
-- [ ] 3.4 Smoke przechodzi na preview, z logowaniem kończącym się na `/`: `npm run smoke`
-- [ ] 3.5 Lint przechodzi: `npm run lint`
+- [x] 3.1 Testy danych przechodzą: `npm test`
+- [x] 3.2 Build przechodzi: `npm run build`
+- [x] 3.3 Testy HTTP przechodzą na preview: `npm run test:http`
+- [x] 3.4 Smoke przechodzi na preview, z logowaniem kończącym się na `/`: `npm run smoke`
+- [x] 3.5 Lint przechodzi: `npm run lint`
 
 #### Manual
 
-- [ ] 3.6 Anna i Bob przechodzą pełną drogę w dwóch przeglądarkach, a Bob zaczyna bez sesji
-- [ ] 3.7 Widok zaproszenia i stan „Invite not found” wyglądają poprawnie przy 1440 px i 375 px
+- [x] 3.6 Anna i Bob przechodzą pełną drogę w dwóch przeglądarkach, a Bob zaczyna bez sesji
+- [x] 3.7 Widok zaproszenia i stan „Invite not found” wyglądają poprawnie przy 1440 px i 375 px

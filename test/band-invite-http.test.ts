@@ -30,12 +30,16 @@ afterEach(async () => {
   await removeRowsCreatedOverHttp(createdBandIds, createdEmails);
 }, 20_000);
 
+/** Local GoTrue can issue JWTs whose `iat` is ahead of Postgres clock by a tick. */
+function waitForJwtClock(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 1_100));
+}
+
 async function signIn(): Promise<{ jar: Jar; email: string }> {
   const jar: Jar = new Map<string, string>();
   const email = `band-invite-http-${randomUUID()}@example.com`;
   await signInThroughApp(jar, email, PASSWORD, createdEmails);
-  // Local GoTrue can issue JWTs whose `iat` is ahead of Postgres clock by a tick.
-  await new Promise((resolve) => setTimeout(resolve, 1_100));
+  await waitForJwtClock();
   return { jar, email };
 }
 
@@ -79,6 +83,48 @@ function tokenFromLink(link: string): string {
     throw new Error("invite token is required");
   }
   return match[1];
+}
+
+/** Path and query of a redirect that stays inside the app. */
+function redirectTarget(response: { status: number; location: string }): string {
+  expect(response.status).toBe(302);
+  const target = locationUrl(response.location);
+  expect(target.origin).toBe(new URL(BASE_URL).origin);
+  return target.pathname + target.search;
+}
+
+/** Creates an account from this browser. The caller signs in with an explicit request. */
+async function signUp(jar: Jar): Promise<string> {
+  const email = `band-invite-http-${randomUUID()}@example.com`;
+  const signedUp = await request(jar, "/api/auth/signup", { method: "POST", form: { email, password: PASSWORD } });
+  expect(redirectTarget(signedUp)).toBe("/auth/confirm-email");
+  createdEmails.push(email);
+  return email;
+}
+
+async function submitSignIn(jar: Jar, email: string, password = PASSWORD): Promise<string> {
+  return redirectTarget(await request(jar, "/api/auth/signin", { method: "POST", form: { email, password } }));
+}
+
+/** A new browser without a session that has opened the invite and landed on sign-in. */
+async function openInviteSignedOut(token: string): Promise<Jar> {
+  const jar: Jar = new Map<string, string>();
+  expect(redirectTarget(await request(jar, `/invite/${token}`))).toBe("/auth/signin");
+  return jar;
+}
+
+function postJoin(jar: Jar, form: Record<string, string>) {
+  return request(jar, "/api/invites/join", { method: "POST", form });
+}
+
+async function expectBandHidden(jar: Jar, bandId: string): Promise<void> {
+  expect((await request(jar, `/bands/${bandId}`)).status).toBe(404);
+}
+
+async function expectBandRole(jar: Jar, bandId: string, role: "Owner" | "Member"): Promise<void> {
+  const page = await request(jar, `/bands/${bandId}`);
+  expect(page.status).toBe(200);
+  expect(/>\s*(Owner|Member)\s*</.exec(page.body)?.[1]).toBe(role);
 }
 
 function expectOwnerOnlyRefusal(response: { status: number; location: string }, bandId: string): void {
@@ -154,5 +200,141 @@ describe("band invite http", { timeout: TIMEOUT_MS }, () => {
     expect(refused.status).toBe(302);
     expect(locationUrl(refused.location).pathname).toBe("/auth/signin");
     expect(await shownInviteLink(owner.jar, bandId)).toBe(link);
+  });
+});
+
+describe("return to the invite after sign-in", { timeout: TIMEOUT_MS }, () => {
+  it("brings a signed-out visitor back to the invite page", async () => {
+    const owner = await signIn();
+    const bandId = await createBandOverHttp(owner.jar, "Invite HTTP Return");
+    const token = tokenFromLink(await createInviteLink(owner.jar, bandId));
+    const email = await signUp(new Map<string, string>());
+
+    const visitor = await openInviteSignedOut(token);
+    expect(await submitSignIn(visitor, email)).toBe(`/invite/${token}`);
+
+    await waitForJwtClock();
+    const page = await request(visitor, `/invite/${token}`);
+    expect(page.status).toBe(200);
+    expect(page.body).toContain("Invite HTTP Return");
+    expect(page.body).toContain("Join band");
+  });
+
+  // The cases below stop at the redirect, so a token without a band is enough.
+
+  it("brings a visitor back when they start with sign-up", async () => {
+    const token = randomUUID();
+    const visitor = await openInviteSignedOut(token);
+    const email = await signUp(visitor);
+    expect(await submitSignIn(visitor, email)).toBe(`/invite/${token}`);
+  });
+
+  it("keeps the invite after a failed sign-in", async () => {
+    const token = randomUUID();
+    const email = await signUp(new Map<string, string>());
+    const visitor = await openInviteSignedOut(token);
+
+    expect(await submitSignIn(visitor, email, "wrong")).toMatch(/^\/auth\/signin\?error=/);
+    expect(await submitSignIn(visitor, email)).toBe(`/invite/${token}`);
+  });
+
+  it("uses the invite once, so the next sign-in goes home", async () => {
+    const token = randomUUID();
+    const email = await signUp(new Map<string, string>());
+    const visitor = await openInviteSignedOut(token);
+    expect(await submitSignIn(visitor, email)).toBe(`/invite/${token}`);
+    expect([...visitor.values()]).not.toContain(token);
+
+    expect(redirectTarget(await request(visitor, "/api/auth/signout", { method: "POST" }))).toBe("/");
+    expect(await submitSignIn(visitor, email)).toBe("/");
+  });
+
+  it("ignores and removes an invalid remembered value", async () => {
+    const token = randomUUID();
+    const email = await signUp(new Map<string, string>());
+    const visitor = await openInviteSignedOut(token);
+    const cookieName = [...visitor].find(([, value]) => value === token)?.[0];
+    if (cookieName === undefined) {
+      throw new Error("invite cookie is required");
+    }
+    visitor.set(cookieName, "//evil.example");
+
+    expect(await submitSignIn(visitor, email)).toBe("/");
+    expect(visitor.has(cookieName)).toBe(false);
+  });
+});
+
+describe("join band http", { timeout: TIMEOUT_MS }, () => {
+  it("joins only after the confirmation, not when the invite is opened", async () => {
+    const owner = await signIn();
+    const bandId = await createBandOverHttp(owner.jar, "Invite HTTP Join");
+    const token = tokenFromLink(await createInviteLink(owner.jar, bandId));
+    const visitor = await signIn();
+
+    const invite = await request(visitor.jar, `/invite/${token}`);
+    expect(invite.status).toBe(200);
+    expect(invite.body).toContain("Invite HTTP Join");
+    await expectBandHidden(visitor.jar, bandId);
+
+    expect(redirectTarget(await postJoin(visitor.jar, { token }))).toBe(`/bands/${bandId}`);
+    await expectBandRole(visitor.jar, bandId, "Member");
+  });
+
+  it("keeps the role when a member or the owner joins again", async () => {
+    const owner = await signIn();
+    const bandId = await createBandOverHttp(owner.jar, "Invite HTTP Again");
+    const token = tokenFromLink(await createInviteLink(owner.jar, bandId));
+    const visitor = await signIn();
+
+    expect(redirectTarget(await postJoin(visitor.jar, { token }))).toBe(`/bands/${bandId}`);
+    expect(redirectTarget(await postJoin(visitor.jar, { token }))).toBe(`/bands/${bandId}`);
+    await expectBandRole(visitor.jar, bandId, "Member");
+
+    expect(redirectTarget(await postJoin(owner.jar, { token }))).toBe(`/bands/${bandId}`);
+    await expectBandRole(owner.jar, bandId, "Owner");
+  });
+
+  it("answers rotated, unknown and malformed tokens with the same 404 and joins nothing", async () => {
+    const owner = await signIn();
+    const bandId = await createBandOverHttp(owner.jar, "Invite HTTP Dead Link");
+    const rotatedToken = tokenFromLink(await createInviteLink(owner.jar, bandId));
+    await createInviteLink(owner.jar, bandId);
+    const visitor = await signIn();
+
+    for (const token of [rotatedToken, randomUUID(), "not-a-token"]) {
+      const page = await request(visitor.jar, `/invite/${token}`);
+      expect(page.status).toBe(404);
+      expect(page.body).toContain("Invite not found");
+      expect(page.body).not.toContain("Invite HTTP Dead Link");
+
+      expect(redirectTarget(await postJoin(visitor.jar, { token }))).toBe(`/invite/${token}`);
+    }
+
+    // No usable path segment: the redirect must still end on the 404 page.
+    const formsWithoutToken: Record<string, string>[] = [{}, { token: "" }, { token: ".." }];
+    for (const form of formsWithoutToken) {
+      const page = await request(visitor.jar, redirectTarget(await postJoin(visitor.jar, form)));
+      expect(page.status).toBe(404);
+      expect(page.body).toContain("Invite not found");
+    }
+
+    await expectBandHidden(visitor.jar, bandId);
+    const dashboard = await request(visitor.jar, "/dashboard");
+    expect(dashboard.status).toBe(200);
+    expect(dashboard.body).toContain("You have no bands yet");
+  });
+
+  it("sends a signed-out join to sign-in and joins nothing", async () => {
+    const owner = await signIn();
+    const bandId = await createBandOverHttp(owner.jar, "Invite HTTP Signed Out Join");
+    const token = tokenFromLink(await createInviteLink(owner.jar, bandId));
+    const email = await signUp(new Map<string, string>());
+
+    const visitor = await openInviteSignedOut(token);
+    expect(redirectTarget(await postJoin(visitor, { token }))).toBe("/auth/signin");
+
+    await submitSignIn(visitor, email);
+    await waitForJwtClock();
+    await expectBandHidden(visitor, bandId);
   });
 });

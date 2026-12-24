@@ -1,0 +1,32 @@
+import type { AstroCookies } from "astro";
+import { isInviteToken } from "@/lib/services/invites";
+
+const INVITE_COOKIE = "band-invite";
+const INVITE_PATH = /^\/invite\/([^/]+)\/?$/;
+const MAX_AGE_SECONDS = 60 * 60 * 24;
+
+/** Keeps the invite from `/invite/{uuid}` until sign-in. Any other path sets nothing. */
+export function rememberInvite(cookies: AstroCookies, url: URL): void {
+  const token = INVITE_PATH.exec(url.pathname)?.[1];
+  if (!token || !isInviteToken(token)) {
+    return;
+  }
+  cookies.set(INVITE_COOKIE, token, {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    maxAge: MAX_AGE_SECONDS,
+    secure: url.protocol === "https:",
+  });
+}
+
+/** Deletes the remembered invite and returns its token, or null when there is none or the value is not a token. */
+export function takeRememberedInvite(cookies: AstroCookies): string | null {
+  if (!cookies.has(INVITE_COOKIE)) {
+    return null;
+  }
+  const token = cookies.get(INVITE_COOKIE)?.value ?? "";
+  // The browser only drops the cookie when the path matches the one it was set with.
+  cookies.delete(INVITE_COOKIE, { path: "/" });
+  return isInviteToken(token) ? token : null;
+}

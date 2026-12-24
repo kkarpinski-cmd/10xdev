@@ -26,7 +26,11 @@ function storeCookies(jar: Map<string, string>, response: Response): void {
   for (const raw of response.headers.getSetCookie()) {
     const [pair, ...attrs] = raw.split(";");
     const [name, ...rest] = pair.split("=");
-    const expired = attrs.some((attr) => /max-age=0/i.test(attr.trim()));
+    // Supabase deletes cookies with Max-Age=0, Astro with a past Expires date.
+    const expired = attrs.some((attr) => {
+      const expires = /^expires=(.+)$/i.exec(attr.trim());
+      return /max-age=0/i.test(attr.trim()) || (expires !== null && Date.parse(expires[1]) <= Date.now());
+    });
     if (expired) {
       jar.delete(name.trim());
     } else {
