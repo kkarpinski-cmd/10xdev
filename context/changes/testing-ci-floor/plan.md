@@ -152,22 +152,22 @@ None. To roll back, revert the workflow commit.
 
 #### Automated
 
-- [x] 1.1 Workflow formatting passes
-- [x] 1.2 The CI data-test selection lists exactly own-band-read and rejected-band-write
-- [x] 1.3 The service role key appears only in the supabase.env line and the two test steps
+- [x] 1.1 Workflow formatting passes — 2f6d136
+- [x] 1.2 The CI data-test selection lists exactly own-band-read and rejected-band-write — 2f6d136
+- [x] 1.3 The service role key appears only in the supabase.env line and the two test steps — 2f6d136
 
 #### Manual
 
-- [ ] 1.4 Both CI jobs are green on the pull request
-- [ ] 1.5 The run log shows the three expected test files executed, none skipped, and no agent-hooks
+- [x] 1.4 Both CI jobs are green on the pull request — 2f6d136
+- [x] 1.5 The run log shows the three expected test files executed, none skipped, and no agent-hooks — 2f6d136
 
 ### Phase 2: Documentation
 
 #### Automated
 
-- [ ] 2.1 No doc says Vitest in CI is still planned
-- [ ] 2.2 Lint passes
+- [x] 2.1 No doc says Vitest in CI is still planned
+- [x] 2.2 Lint passes
 
 #### Manual
 
-- [ ] 2.3 The docs match the steps in ci.yml
+- [x] 2.3 The docs match the steps in ci.yml

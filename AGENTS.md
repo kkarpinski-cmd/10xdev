@@ -31,7 +31,7 @@ TypeScript strict via @tsconfig.json; path alias `@/*` → `./src/*`. Match neig
 
 ## Testing
 
-`npm test` runs Vitest data tests against local Supabase; `npm run test:http` needs preview (see @context/foundation/test-plan.md §6). CI still runs only `npm run smoke` on `main` until test-plan rollout Phase 5 wires Vitest.
+`npm test` runs Vitest data tests against local Supabase; `npm run test:http` needs preview (see @context/foundation/test-plan.md §6). The CI `smoke` job runs the data tests, `npm run smoke`, and `npm run test:http`. `test/agent-hooks.test.ts` and Playwright run only locally.
 
 ## Mutation testing
 

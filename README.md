@@ -212,7 +212,7 @@ It needs a reachable Supabase instance (local or cloud) with email confirmation 
 GitHub Actions runs two jobs on every push and PR to `main`:
 
 - **ci** — lint, `astro check` and build. Configure `SUPABASE_URL`, `SUPABASE_KEY`, and `SENTRY_AUTH_TOKEN` (optional, for source map upload) as repository secrets for the build step.
-- **smoke** — starts a local Supabase via the Supabase CLI, builds, serves the production preview on the Cloudflare runtime and runs `npm run smoke` against it. No secrets required.
+- **smoke** — starts a local Supabase via the Supabase CLI and runs the data tests (`npm test` without `test/agent-hooks.test.ts`, which checks the Cursor hooks and runs only locally). Then it builds, serves the production preview on the Cloudflare runtime, and runs `npm run smoke` and `npm run test:http` against it. No secrets required.
 
 ## License
 
