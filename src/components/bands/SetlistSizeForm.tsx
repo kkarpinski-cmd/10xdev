@@ -1,12 +1,16 @@
-import { useEffect, useRef, useState } from "react";
+import React, { useState } from "react";
 import { Check, Minus, Plus } from "lucide-react";
 import { ServerError } from "@/components/forms/ServerError";
 import { SubmitButton } from "@/components/forms/SubmitButton";
+import { showSavedToast } from "@/components/SavedToast";
 import { Button } from "@/components/ui/button";
+import { postInPlace } from "@/lib/post-in-place";
 import { SETLIST_SIZE_MAX, SETLIST_SIZE_MIN } from "@/lib/services/bands";
 
 // aria-disabled keeps the keyboard focus on a button that reaches its limit; `disabled` would drop it.
 const stepClass = "size-11 aria-disabled:pointer-events-none aria-disabled:opacity-50";
+
+const UNEXPECTED_ERROR = "Could not save the setlist size";
 
 interface Props {
   bandId: string;
@@ -15,36 +19,33 @@ interface Props {
 }
 
 export default function SetlistSizeForm({ bandId, setlistSize, serverError }: Props) {
+  const action = `/api/bands/${encodeURIComponent(bandId)}/setlist-size`;
   const [size, setSize] = useState(setlistSize);
-  const [submitted, setSubmitted] = useState(false);
-  const sentRef = useRef(false);
+  const [savedSize, setSavedSize] = useState(setlistSize);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState(serverError);
 
-  useEffect(() => {
-    // The Back button can restore this page with a saved size that is no longer current.
-    // Without a save from this page, a reload would only clear what was typed in the song form.
-    function handlePageShow(event: PageTransitionEvent) {
-      if (event.persisted && sentRef.current) window.location.reload();
+  async function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSaving(true);
+    setError(null);
+    const result = await postInPlace(action, { size: String(size) }, bandId, "sizeError");
+    if (result.status === "saved") {
+      setSavedSize(size);
+      showSavedToast(`Setlist size saved: ${size} ${size === 1 ? "song" : "songs"}`);
+    } else {
+      setError(result.message ?? UNEXPECTED_ERROR);
+      setSize(savedSize);
     }
-    window.addEventListener("pageshow", handlePageShow);
-    return () => {
-      window.removeEventListener("pageshow", handlePageShow);
-    };
-  }, []);
+    setSaving(false);
+  }
 
   function changeBy(step: number) {
     setSize((current) => Math.min(SETLIST_SIZE_MAX, Math.max(SETLIST_SIZE_MIN, current + step)));
   }
 
   return (
-    <form
-      method="POST"
-      action={`/api/bands/${encodeURIComponent(bandId)}/setlist-size`}
-      className="flex flex-col gap-4 noscript:hidden"
-      onSubmit={() => {
-        sentRef.current = true;
-        setSubmitted(true);
-      }}
-    >
+    <form method="POST" action={action} className="flex flex-col gap-4 noscript:hidden" onSubmit={handleSubmit}>
       <p className="text-muted-foreground text-sm">How many top-rated songs from each round make the setlist</p>
       <input type="hidden" name="size" value={size} />
 
@@ -79,12 +80,12 @@ export default function SetlistSizeForm({ bandId, setlistSize, serverError }: Pr
         </Button>
       </div>
 
-      <ServerError message={serverError} />
+      <ServerError message={error} />
 
       <SubmitButton
         pendingText="Saving..."
-        forcedPending={submitted}
-        disabled={size === setlistSize}
+        forcedPending={saving}
+        disabled={size === savedSize}
         icon={<Check className="size-4" />}
       >
         Save

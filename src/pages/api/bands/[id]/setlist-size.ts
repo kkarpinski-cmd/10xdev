@@ -22,7 +22,7 @@ export const POST: APIRoute = async (context) => {
   const bandId = context.params.id ?? "";
   const bandPath = `/bands/${encodeURIComponent(bandId)}`;
   const form = await context.request.formData();
-  // On a phone the card is below the pool, so the fragment brings the result on screen.
+  // The form reads the result from the redirect address. Without JavaScript the fragment brings the card on screen.
   const refuse = (message: string) =>
     context.redirect(`${bandPath}?sizeError=${encodeURIComponent(message)}#setlist-size`);
 
@@ -45,7 +45,7 @@ export const POST: APIRoute = async (context) => {
 
   try {
     await setSetlistSize(supabase, bandId, size);
-    return context.redirect(`${bandPath}?sizeSaved=1#setlist-size`);
+    return context.redirect(`${bandPath}#setlist-size`);
   } catch (error) {
     if (error instanceof Error && SHOWN_ERRORS.has(error.message)) {
       return refuse(error.message);

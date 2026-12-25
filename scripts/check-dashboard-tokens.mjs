@@ -23,7 +23,7 @@ const files = [
   "src/components/AppNav.astro",
   "src/components/AppNavPanel.astro",
   "src/components/Banner.astro",
-  "src/components/FlashToast.tsx",
+  "src/components/SavedToast.tsx",
   "src/components/auth/SignInForm.tsx",
   "src/components/auth/SignUpForm.tsx",
   "src/components/bands/AddSongCard.astro",

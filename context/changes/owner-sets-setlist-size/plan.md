@@ -207,9 +207,11 @@ Istniejące zespoły dostają 3 z wartości domyślnej. Kolejność wdrożenia: 
 
 Zmiany zamówione przez użytkownika po `reviews/impl-review.md`:
 
-- Udany zapis wraca na `/bands/{id}?sizeSaved=1#setlist-size`, a owner widzi toast „Setlist size saved: 5 songs” (wersja B z mockupu: `bg-accent` z fioletową ramką, na dole na środku). Toast znika po 4 s, a parametr znika z adresu. Błędy zostają w karcie. Wspólny komponent: `src/components/FlashToast.tsx` na `sonner` z rejestru shadcn, bez `next-themes`. Inne formularze go jeszcze nie używają.
+- Formularz zapisuje liczbę w tle (`fetch`) i strona się nie przeładowuje, bo powrót do `#setlist-size` przewijał ją po każdym zapisie. Wynik formularz odczytuje z adresu przekierowania, więc endpoint się nie zmienia. Po błędzie karta pokazuje komunikat i ostatnią zapisaną liczbę.
+- Po zapisie owner widzi toast „Setlist size saved: 5 songs” (wersja B z mockupu: `bg-accent` z fioletową ramką, na dole na środku), który znika po 4 s. Wspólny komponent: `src/components/SavedToast.tsx` na `sonner` z rejestru shadcn, bez `next-themes`.
+- Dodanie utworu działa tak samo (prośba użytkownika): zapis w tle, toast „Song added: {tytuł}”, puste pola i lista podmieniona na świeżą z odpowiedzi serwera, bez zmiany wysokości strony. Po odmowie wpisany tekst zostaje. Wspólny zapis: `src/lib/post-in-place.ts`; podmiana listy: `src/lib/refresh-song-pool.ts`. Usuwanie utworu i link zaproszenia bez zmian.
 - Bez JavaScriptu karta ownera pokazuje zwykłe pole liczbowe zamiast przycisków − / +.
-- Powrót z pamięci przeglądarki przeładowuje stronę tylko wtedy, gdy wysłano z niej formularz „Setlist size”.
+- Przeładowanie po powrocie z pamięci przeglądarki jest zbędne i usunięte: strona po zapisie ma aktualną liczbę.
 
 ## Progress
 

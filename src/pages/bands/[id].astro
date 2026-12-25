@@ -1,5 +1,4 @@
 ---
-import FlashToast from "@/components/FlashToast";
 import AddSongCard from "@/components/bands/AddSongCard.astro";
 import InviteLink from "@/components/bands/InviteLink";
 import RoleTag from "@/components/bands/RoleTag.astro";
@@ -7,6 +6,7 @@ import SetlistSizeCard from "@/components/bands/SetlistSizeCard.astro";
 import SongPool from "@/components/bands/SongPool.astro";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Toaster } from "@/components/ui/sonner";
 import AppLayout from "@/layouts/AppLayout.astro";
 import { formatDate } from "@/lib/format-date";
 import { getMyBand, listMyBands } from "@/lib/services/bands";
@@ -22,7 +22,6 @@ const error = Astro.url.searchParams.get("error");
 const songError = Astro.url.searchParams.get("songError");
 const removeError = Astro.url.searchParams.get("removeError");
 const sizeError = Astro.url.searchParams.get("sizeError");
-const sizeSaved = Astro.url.searchParams.has("sizeSaved");
 const user = Astro.locals.user;
 const supabase = createClient(Astro.request.headers, Astro.cookies);
 
@@ -69,13 +68,6 @@ const actionClass = cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11
 >
   {band ? (
     <>
-      {sizeSaved && band.role === "owner" && (
-        <FlashToast
-          message={`Setlist size saved: ${band.setlistSize} ${band.setlistSize === 1 ? "song" : "songs"}`}
-          param="sizeSaved"
-          client:load
-        />
-      )}
       <div class="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2 lg:mb-7">
         <h1 class="min-w-0 text-2xl font-bold tracking-tight wrap-anywhere lg:text-3xl">{band.name}</h1>
         <RoleTag role={band.role} />
@@ -85,7 +77,8 @@ const actionClass = cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11
       </div>
       {/* The flexible last row takes the height of a long pool, so the cards stay right under each other. */}
       <div class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-x-8 lg:gap-y-5">
-        <div class="lg:col-start-1 lg:row-span-3 lg:row-start-1">
+        {/* Adding a song replaces this element with a fresh copy; see refresh-song-pool.ts. */}
+        <div id="song-pool" class="lg:col-start-1 lg:row-span-3 lg:row-start-1">
           <SongPool bandId={band.id} songs={songs} serverError={removeError} />
         </div>
         <div id="song-form" class="scroll-mt-20 lg:scroll-mt-28 lg:col-start-2 lg:row-start-1">
@@ -105,6 +98,7 @@ const actionClass = cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11
           </div>
         )}
       </div>
+      <Toaster client:load />
     </>
   ) : (
     <div class="mx-auto flex max-w-sm flex-col items-center gap-4 py-32 text-center lg:py-60">
