@@ -273,11 +273,11 @@ Autor naprawia własną pomyłkę, a plan testów opisuje nowe pokrycie.
 
 #### Automated
 
-- [x] 3.1 Build i testy HTTP przechodzą: `npm run build` i `npm run test:http`
-- [x] 3.2 Pełne testy danych i lint przechodzą: `npm test` i `npm run lint`
-- [x] 3.3 Zrzuty puli z przyciskiem usuwania przy 1440 px i 375 px nie pokazują nachodzących elementów
+- [x] 3.1 Build i testy HTTP przechodzą: `npm run build` i `npm run test:http` — df29f26
+- [x] 3.2 Pełne testy danych i lint przechodzą: `npm test` i `npm run lint` — df29f26
+- [x] 3.3 Zrzuty puli z przyciskiem usuwania przy 1440 px i 375 px nie pokazują nachodzących elementów — df29f26
 
 #### Manual
 
-- [x] 3.4 Anulowanie potwierdzenia zostawia utwór, a zatwierdzenie go usuwa
-- [x] 3.5 Owner nie widzi przycisku usuwania przy cudzym utworze
+- [x] 3.4 Anulowanie potwierdzenia zostawia utwór, a zatwierdzenie go usuwa — df29f26
+- [x] 3.5 Owner nie widzi przycisku usuwania przy cudzym utworze — df29f26
