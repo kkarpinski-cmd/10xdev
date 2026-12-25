@@ -1,6 +1,7 @@
 ---
 import { ExternalLink } from "lucide-react";
 import AddSongForm from "@/components/bands/AddSongForm";
+import RemoveSongButton from "@/components/bands/RemoveSongButton";
 import { Card } from "@/components/ui/card";
 import type { Song } from "@/types";
 
@@ -45,7 +46,18 @@ function linkText(url: string): string {
               <span class="min-w-0 wrap-anywhere">{linkText(song.url)}</span>
               <ExternalLink className="size-3 shrink-0" />
             </a>
-            {song.addedByMe && <p class="text-xs text-muted-foreground">Added by you</p>}
+            {song.addedByMe && (
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-xs text-muted-foreground">Added by you</p>
+                <RemoveSongButton
+                  bandId={bandId}
+                  songId={song.id}
+                  title={song.title}
+                  artist={song.artist}
+                  client:visible={{ rootMargin: "200px" }}
+                />
+              </div>
+            )}
           </li>
         ))}
       </ul>

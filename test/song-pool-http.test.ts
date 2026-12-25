@@ -15,7 +15,9 @@ const PASSWORD = "Song-Pool-Http-Passw0rd!";
 const DUPLICATE_ERROR = "This song is already in the pool";
 const MEMBERS_ONLY_ERROR = "Only band members can add songs";
 const URL_ERROR = "Link must be an http:// or https:// address without spaces, up to 2048 characters";
+const REMOVE_ERROR = "You can only remove songs you added";
 const UNEXPECTED_ERROR = "Could not add the song";
+const UNEXPECTED_REMOVE_ERROR = "Could not remove the song";
 const EMPTY_POOL = "No songs in the pool yet";
 const ADDED_BY_ME = "Added by you";
 const INVITE_TOKEN = /\/invite\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i;
@@ -76,7 +78,31 @@ function postSong(jar: Jar, bandId: string, form: Record<string, string>) {
   return request(jar, `/api/bands/${bandId}/songs`, { method: "POST", form });
 }
 
-function expectAdded(response: { status: number; location: string }, bandId: string): void {
+function postRemoval(jar: Jar, bandId: string, songId: string) {
+  return request(jar, `/api/bands/${bandId}/songs/remove`, { method: "POST", form: { songId } });
+}
+
+/** Ids in the rendered remove forms. Island props are HTML-escaped, so they cannot match. */
+function removableSongIds(page: string): string[] {
+  return [...page.matchAll(/<input\b[^>]*\bname="songId"[^>]*>/g)].map(([input]) => {
+    const id = /\bvalue="([^"]+)"/.exec(input)?.[1];
+    if (id === undefined) {
+      throw new Error("song id is required");
+    }
+    return id;
+  });
+}
+
+/** Adds a song and reads its id from the author's remove form. The author must have no other song in the pool. */
+async function addSongOverHttp(author: Jar, bandId: string) {
+  const song = uniqueSong();
+  expectAccepted(await postSong(author, bandId, song), bandId);
+  const ids = removableSongIds(await bandPage(author, bandId));
+  expect(ids).toHaveLength(1);
+  return { ...song, id: ids[0] };
+}
+
+function expectAccepted(response: { status: number; location: string }, bandId: string): void {
   expect(response.status).toBe(302);
   const target = locationUrl(response.location);
   expect(target.pathname + target.search).toBe(`/bands/${bandId}`);
@@ -97,7 +123,7 @@ describe("song pool http", { timeout: TIMEOUT_MS }, () => {
     expect(await bandPage(member, bandId)).toContain(EMPTY_POOL);
 
     const song = uniqueSong();
-    expectAdded(await postSong(member, bandId, song), bandId);
+    expectAccepted(await postSong(member, bandId, song), bandId);
 
     const memberPage = await bandPage(member, bandId);
     const ownerPage = await bandPage(owner, bandId);
@@ -115,7 +141,7 @@ describe("song pool http", { timeout: TIMEOUT_MS }, () => {
     const owner = await signIn();
     const bandId = await createBandOverHttp(owner, "Song HTTP Duplicate");
     const song = uniqueSong();
-    expectAdded(await postSong(owner, bandId, song), bandId);
+    expectAccepted(await postSong(owner, bandId, song), bandId);
 
     const duplicate = await postSong(owner, bandId, { ...song, title: ` ${song.title.toUpperCase()} ` });
     expectSongError(duplicate, bandId, DUPLICATE_ERROR);
@@ -147,7 +173,7 @@ describe("song pool http", { timeout: TIMEOUT_MS }, () => {
     const owner = await signIn();
     const bandId = await createBandOverHttp(owner, "Song HTTP Stranger");
     const song = uniqueSong();
-    expectAdded(await postSong(owner, bandId, song), bandId);
+    expectAccepted(await postSong(owner, bandId, song), bandId);
 
     const stranger = await signIn();
     const refused = uniqueSong();
@@ -170,5 +196,72 @@ describe("song pool http", { timeout: TIMEOUT_MS }, () => {
     expect(refused.status).toBe(302);
     expect(locationUrl(refused.location).pathname).toBe("/auth/signin");
     expect(await bandPage(owner, bandId)).toContain(EMPTY_POOL);
+  });
+
+  it("lets the author remove a song, which then leaves the page", async () => {
+    const owner = await signIn();
+    const bandId = await createBandOverHttp(owner, "Song HTTP Remove");
+    const member = await joinAsMember(owner, bandId);
+    const kept = await addSongOverHttp(owner, bandId);
+    const removed = await addSongOverHttp(member, bandId);
+
+    expectAccepted(await postRemoval(member, bandId, removed.id), bandId);
+
+    for (const jar of [member, owner]) {
+      const page = await bandPage(jar, bandId);
+      expect(page).not.toContain(removed.title);
+      expect(page).toContain(kept.title);
+    }
+  });
+
+  it("shows the remove control only to the song's author", async () => {
+    const owner = await signIn();
+    const bandId = await createBandOverHttp(owner, "Song HTTP Control");
+    const member = await joinAsMember(owner, bandId);
+    const song = await addSongOverHttp(member, bandId);
+    const control = `aria-label="Remove ${song.title} by ${song.artist}"`;
+
+    expect(await bandPage(member, bandId)).toContain(control);
+
+    const ownerPage = await bandPage(owner, bandId);
+    expect(ownerPage).toContain(song.title);
+    expect(ownerPage).not.toContain(control);
+    expect(removableSongIds(ownerPage)).toEqual([]);
+  });
+
+  it("refuses to remove someone else's song for the owner and another member", async () => {
+    const owner = await signIn();
+    const bandId = await createBandOverHttp(owner, "Song HTTP Foreign");
+    const author = await joinAsMember(owner, bandId);
+    const otherMember = await joinAsMember(owner, bandId);
+    const song = await addSongOverHttp(author, bandId);
+
+    for (const jar of [owner, otherMember]) {
+      expectSongError(await postRemoval(jar, bandId, song.id), bandId, REMOVE_ERROR);
+    }
+
+    expect(removableSongIds(await bandPage(author, bandId))).toEqual([song.id]);
+  });
+
+  it("gives a malformed song id the same error and hides the database message for a malformed band id", async () => {
+    const owner = await signIn();
+    const bandId = await createBandOverHttp(owner, "Song HTTP Malformed");
+    const song = await addSongOverHttp(owner, bandId);
+
+    expectSongError(await postRemoval(owner, bandId, "not-a-song"), bandId, REMOVE_ERROR);
+    expectSongError(await postRemoval(owner, "not-a-band", song.id), "not-a-band", UNEXPECTED_REMOVE_ERROR);
+
+    expect(removableSongIds(await bandPage(owner, bandId))).toEqual([song.id]);
+  });
+
+  it("sends a signed-out removal to sign-in and removes nothing", async () => {
+    const owner = await signIn();
+    const bandId = await createBandOverHttp(owner, "Song HTTP Signed Out Removal");
+    const song = await addSongOverHttp(owner, bandId);
+
+    const refused = await postRemoval(new Map<string, string>(), bandId, song.id);
+    expect(refused.status).toBe(302);
+    expect(locationUrl(refused.location).pathname).toBe("/auth/signin");
+    expect(removableSongIds(await bandPage(owner, bandId))).toEqual([song.id]);
   });
 });

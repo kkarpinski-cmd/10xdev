@@ -259,25 +259,25 @@ Autor naprawia własną pomyłkę, a plan testów opisuje nowe pokrycie.
 
 #### Automated
 
-- [x] 2.1 Build przechodzi: `npm run build`
-- [x] 2.2 Testy HTTP przechodzą na działającym preview: `npm run test:http`
-- [x] 2.3 Testy danych i lint nadal przechodzą: `npm test` i `npm run lint`
-- [x] 2.4 Zrzuty strony zespołu przy 1440 px i 375 px obejmują pustą pulę, długie tytuły i błąd, bez poziomego przewijania
+- [x] 2.1 Build przechodzi: `npm run build` — b094e3b
+- [x] 2.2 Testy HTTP przechodzą na działającym preview: `npm run test:http` — b094e3b
+- [x] 2.3 Testy danych i lint nadal przechodzą: `npm test` i `npm run lint` — b094e3b
+- [x] 2.4 Zrzuty strony zespołu przy 1440 px i 375 px obejmują pustą pulę, długie tytuły i błąd, bez poziomego przewijania — b094e3b
 
 #### Manual
 
-- [x] 2.5 Drugi członek widzi utwór dodany przez pierwszego, a „Added by you” ma tylko autor
-- [x] 2.6 Błąd duplikatu pojawia się przy puli, a nie w karcie zaproszenia
+- [x] 2.5 Drugi członek widzi utwór dodany przez pierwszego, a „Added by you” ma tylko autor — b094e3b
+- [x] 2.6 Błąd duplikatu pojawia się przy puli, a nie w karcie zaproszenia — b094e3b
 
 ### Phase 3: Usuwanie własnego utworu i dokumentacja
 
 #### Automated
 
-- [ ] 3.1 Build i testy HTTP przechodzą: `npm run build` i `npm run test:http`
-- [ ] 3.2 Pełne testy danych i lint przechodzą: `npm test` i `npm run lint`
-- [ ] 3.3 Zrzuty puli z przyciskiem usuwania przy 1440 px i 375 px nie pokazują nachodzących elementów
+- [x] 3.1 Build i testy HTTP przechodzą: `npm run build` i `npm run test:http`
+- [x] 3.2 Pełne testy danych i lint przechodzą: `npm test` i `npm run lint`
+- [x] 3.3 Zrzuty puli z przyciskiem usuwania przy 1440 px i 375 px nie pokazują nachodzących elementów
 
 #### Manual
 
-- [ ] 3.4 Anulowanie potwierdzenia zostawia utwór, a zatwierdzenie go usuwa
-- [ ] 3.5 Owner nie widzi przycisku usuwania przy cudzym utworze
+- [x] 3.4 Anulowanie potwierdzenia zostawia utwór, a zatwierdzenie go usuwa
+- [x] 3.5 Owner nie widzi przycisku usuwania przy cudzym utworze
