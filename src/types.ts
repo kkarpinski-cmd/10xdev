@@ -10,3 +10,12 @@ export interface InvitedBand {
   id: string;
   name: string;
 }
+
+export interface Song {
+  id: string;
+  title: string;
+  artist: string;
+  url: string;
+  createdAt: string;
+  addedByMe: boolean;
+}
