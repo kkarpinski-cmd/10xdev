@@ -425,30 +425,30 @@ Bez migracji danych. Wycofanie to revert PR.
 
 #### Automated
 
-- [x] 3.1 Lint, typy i build przechodzą
-- [x] 3.2 Testy danych przechodzą
-- [x] 3.3 Testy HTTP przechodzą na preview
-- [x] 3.4 Playwright przechodzi
+- [x] 3.1 Lint, typy i build przechodzą — a1a63e0
+- [x] 3.2 Testy danych przechodzą — a1a63e0
+- [x] 3.3 Testy HTTP przechodzą na preview — a1a63e0
+- [x] 3.4 Playwright przechodzi — a1a63e0
 
 #### Manual
 
-- [x] 3.5 Dashboard sprawdzony w 1440 i 375 px: pusty, z zespołami i z błędem formularza
-- [x] 3.6 Strona zespołu sprawdzona w 1440 i 375 px: owner i member, pusta i pełna pula, błąd utworu, zaproszenie przed utworzeniem linku i po nim
-- [x] 3.7 Długie nazwy i linki nie powodują przewijania w poziomie
-- [x] 3.8 Dodanie i usunięcie utworu oraz kopiowanie i zmiana linku działają jak wcześniej
+- [x] 3.5 Dashboard sprawdzony w 1440 i 375 px: pusty, z zespołami i z błędem formularza — a1a63e0
+- [x] 3.6 Strona zespołu sprawdzona w 1440 i 375 px: owner i member, pusta i pełna pula, błąd utworu, zaproszenie przed utworzeniem linku i po nim — a1a63e0
+- [x] 3.7 Długie nazwy i linki nie powodują przewijania w poziomie — a1a63e0
+- [x] 3.8 Dodanie i usunięcie utworu oraz kopiowanie i zmiana linku działają jak wcześniej — a1a63e0
 
 ### Phase 4: Logowanie, rejestracja, potwierdzenie, zaproszenie
 
 #### Automated
 
-- [ ] 4.1 Lint, typy i build przechodzą
-- [ ] 4.2 Testy HTTP przechodzą na preview
-- [ ] 4.3 Playwright przechodzi
+- [x] 4.1 Lint, typy i build przechodzą
+- [x] 4.2 Testy HTTP przechodzą na preview
+- [x] 4.3 Playwright przechodzi
 
 #### Manual
 
-- [ ] 4.4 Logowanie i rejestracja sprawdzone w 1440 i 375 px: domyślne, z błędem pola, z błędem serwera i podpowiedzią hasła
-- [ ] 4.5 Potwierdzenie oraz ważne i nieważne zaproszenie sprawdzone w 1440 i 375 px
+- [x] 4.4 Logowanie i rejestracja sprawdzone w 1440 i 375 px: domyślne, z błędem pola, z błędem serwera i podpowiedzią hasła
+- [x] 4.5 Potwierdzenie oraz ważne i nieważne zaproszenie sprawdzone w 1440 i 375 px
 
 ### Phase 5: Sprzątanie i kontrola końcowa
 

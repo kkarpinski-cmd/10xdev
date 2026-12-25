@@ -9,13 +9,21 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 const files = [
+  "src/layouts/FocusLayout.astro",
+  "src/pages/auth/confirm-email.astro",
+  "src/pages/auth/signin.astro",
+  "src/pages/auth/signup.astro",
+  "src/pages/invite/[token].astro",
   "src/pages/dashboard.astro",
   "src/pages/dev/dashboard-states.astro",
+  "src/components/auth/SignInForm.tsx",
+  "src/components/auth/SignUpForm.tsx",
   "src/components/bands/BandCard.astro",
   "src/components/bands/EmptyBands.astro",
   "src/components/bands/RoleTag.astro",
   "src/components/bands/SongPool.astro",
   "src/components/forms/FormField.tsx",
+  "src/components/forms/PasswordToggle.tsx",
   "src/components/forms/ServerError.tsx",
   "src/components/forms/SubmitButton.tsx",
   "src/components/ui/card.tsx",

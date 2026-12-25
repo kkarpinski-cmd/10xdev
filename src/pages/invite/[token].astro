@@ -2,8 +2,7 @@
 import { UserPlus } from "lucide-react";
 import { ServerError } from "@/components/forms/ServerError";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import Layout from "@/layouts/Layout.astro";
+import FocusLayout from "@/layouts/FocusLayout.astro";
 import { getInvitedBand } from "@/lib/services/invites";
 import { createClient } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
@@ -18,40 +17,41 @@ if (!band) {
   Astro.response.status = 404;
 }
 
-const dashboardLinkClass = cn(buttonVariants({ variant: "outline" }), "w-full");
+const dashboardLinkClass = cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11 w-full text-base");
 ---
 
-<Layout title={band ? `Join ${band.name}` : "Invite not found"}>
-  <div class="dark bg-background text-foreground min-h-screen">
-    <div class="mx-auto flex w-full max-w-lg flex-col gap-6 p-4">
-      <Card className="px-6">
-        {band ? (
-          <div class="flex flex-col gap-6">
-            <div class="flex flex-col gap-1">
-              <p class="text-sm text-muted-foreground">You are invited to join</p>
-              <h1 class="text-2xl font-semibold wrap-anywhere">{band.name}</h1>
-            </div>
-            <form method="POST" action="/api/invites/join" class="flex flex-col gap-4">
-              <input type="hidden" name="token" value={token} />
-              <ServerError message={error} />
-              <Button type="submit" className="w-full">
-                <span class="flex items-center gap-2">
-                  <UserPlus className="size-4" />
-                  Join band
-                </span>
-              </Button>
-            </form>
-          </div>
-        ) : (
-          <div class="flex flex-col gap-2">
-            <h1 class="text-2xl font-semibold">Invite not found</h1>
-            <p class="text-sm text-muted-foreground">Ask the band owner for a new link.</p>
-          </div>
-        )}
-      </Card>
+<FocusLayout title={band ? `Join ${band.name}` : "Invite not found"}>
+  {band ? (
+    <>
+      <div class="flex flex-col gap-1.5">
+        <p class="text-muted-foreground">You are invited to join</p>
+        <h1 class="text-4xl font-bold tracking-tight wrap-anywhere">{band.name}</h1>
+      </div>
+      <div class="flex flex-col gap-3">
+        <form method="POST" action="/api/invites/join" class="flex flex-col gap-4">
+          <input type="hidden" name="token" value={token} />
+          <ServerError message={error} />
+          <Button type="submit" size="lg" className="h-11 w-full text-base font-semibold">
+            <span class="flex items-center gap-2">
+              <UserPlus className="size-4" />
+              Join band
+            </span>
+          </Button>
+        </form>
+        <a href="/dashboard" class:list={dashboardLinkClass}>
+          Dashboard
+        </a>
+      </div>
+    </>
+  ) : (
+    <>
+      <div class="flex flex-col gap-2">
+        <h1 class="text-3xl font-bold tracking-tight">Invite not found</h1>
+        <p class="text-balance text-muted-foreground">Ask the band owner for a new link.</p>
+      </div>
       <a href="/dashboard" class:list={dashboardLinkClass}>
         Dashboard
       </a>
-    </div>
-  </div>
-</Layout>
+    </>
+  )}
+</FocusLayout>

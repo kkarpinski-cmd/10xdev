@@ -18,6 +18,8 @@ interface FormFieldProps {
   hint?: ReactNode;
   icon: ReactNode;
   endContent?: ReactNode;
+  /** `lg` is the 44px control of the single-task pages. */
+  size?: "default" | "lg";
 }
 
 export function FormField({
@@ -33,6 +35,7 @@ export function FormField({
   hint,
   icon,
   endContent,
+  size = "default",
 }: FormFieldProps) {
   return (
     <div>
@@ -60,6 +63,8 @@ export function FormField({
           placeholder={placeholder}
           className={cn(
             inputBase,
+            size === "lg" && "h-11 rounded-md",
+            endContent && "pr-11",
             error
               ? "border-destructive text-destructive ring-destructive focus-visible:border-destructive focus-visible:ring-destructive"
               : "border-input",

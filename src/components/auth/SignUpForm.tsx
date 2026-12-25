@@ -65,6 +65,7 @@ export default function SignUpForm({ serverError }: Props) {
   return (
     <form method="POST" action="/api/auth/signup" className="space-y-4" onSubmit={handleSubmit} noValidate>
       <FormField
+        size="lg"
         id="email"
         type="email"
         label="Email"
@@ -79,6 +80,7 @@ export default function SignUpForm({ serverError }: Props) {
       />
 
       <FormField
+        size="lg"
         id="password"
         label="Password"
         type={showPassword ? "text" : "password"}
@@ -102,6 +104,7 @@ export default function SignUpForm({ serverError }: Props) {
       />
 
       <FormField
+        size="lg"
         id="confirmPassword"
         name="confirmPassword"
         label="Confirm password"
@@ -126,7 +129,7 @@ export default function SignUpForm({ serverError }: Props) {
 
       <ServerError message={serverError} />
 
-      <SubmitButton pendingText="Creating account..." icon={<UserPlus className="size-4" />}>
+      <SubmitButton size="lg" pendingText="Creating account..." icon={<UserPlus className="size-4" />}>
         Create account
       </SubmitButton>
     </form>

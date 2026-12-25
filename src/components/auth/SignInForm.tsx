@@ -42,6 +42,7 @@ export default function SignInForm({ serverError }: Props) {
   return (
     <form method="POST" action="/api/auth/signin" className="space-y-4" onSubmit={handleSubmit} noValidate>
       <FormField
+        size="lg"
         id="email"
         type="email"
         label="Email"
@@ -56,6 +57,7 @@ export default function SignInForm({ serverError }: Props) {
       />
 
       <FormField
+        size="lg"
         id="password"
         label="Password"
         type={showPassword ? "text" : "password"}
@@ -79,7 +81,7 @@ export default function SignInForm({ serverError }: Props) {
 
       <ServerError message={serverError} />
 
-      <SubmitButton pendingText="Signing in..." icon={<LogIn className="size-4" />}>
+      <SubmitButton size="lg" pendingText="Signing in..." icon={<LogIn className="size-4" />}>
         Sign in
       </SubmitButton>
     </form>
