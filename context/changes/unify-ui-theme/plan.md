@@ -454,11 +454,11 @@ Bez migracji danych. Wycofanie to revert PR.
 
 #### Automated
 
-- [x] 5.1 Skan kolorów nic nie zwraca
-- [x] 5.2 `bg-cosmic` nie występuje w `src/`
-- [x] 5.3 Pełny zestaw przechodzi
+- [x] 5.1 Skan kolorów nic nie zwraca — da2343b
+- [x] 5.2 `bg-cosmic` nie występuje w `src/` — da2343b
+- [x] 5.3 Pełny zestaw przechodzi — da2343b
 
 #### Manual
 
-- [x] 5.4 Wszystkie widoki obejrzane kolejno w 1440 i 375 px wyglądają jak jedna aplikacja
-- [x] 5.5 Pełna ścieżka działa: rejestracja, logowanie, zespół, utwór, zaproszenie drugiej osoby, wylogowanie
+- [x] 5.4 Wszystkie widoki obejrzane kolejno w 1440 i 375 px wyglądają jak jedna aplikacja — da2343b
+- [x] 5.5 Pełna ścieżka działa: rejestracja, logowanie, zespół, utwór, zaproszenie drugiej osoby, wylogowanie — da2343b
