@@ -45,8 +45,8 @@ Małe zespoły przed jamem albo próbą nie mają jednego miejsca na utwory — 
 | S-01 | owner-creates-band           | użytkownik może utworzyć zespół i zostaje jego ownerem                                                                   | —             | US-01, FR-001, FR-002                          | done |
 | S-02 | join-band-by-invite          | użytkownik może dołączyć do zespołu przez link zaproszenia                                                               | S-01          | US-01, FR-003                                  | done        |
 | S-03 | add-song-to-pool             | członek może dodać utwór do puli zespołu i ją zobaczyć                                                                   | S-01          | US-01, FR-004                                  | done |
-| S-04 | owner-sets-setlist-size      | owner może ustawić, ile utworów z rundy wchodzi na setlistę                                                              | S-01          | US-01, FR-011                                  | proposed |
-| S-05 | owner-starts-voting-round    | owner może uruchomić rundę głosowania, a członkowie widzą w aplikacji powiadomienie o starcie                            | S-02, S-03    | US-01, FR-005, FR-006                          | proposed |
+| S-04 | owner-sets-setlist-size      | owner może ustawić, ile utworów z rundy wchodzi na setlistę                                                              | S-01          | US-01, FR-011                                  | in-progress |
+| S-05 | owner-starts-voting-round    | owner może uruchomić rundę głosowania, a członkowie widzą w aplikacji powiadomienie o starcie                            | S-02, S-03, S-04 | US-01, FR-005, FR-006                          | proposed |
 | S-06 | member-rates-round-songs     | członek, w tym owner, może ocenić każdy wylosowany utwór w skali 1–5, po kolei                                           | S-05          | US-01, FR-007                                  | proposed |
 | S-07 | rehearsal-setlist-from-votes | użytkownik może zobaczyć setlistę na próbę po głosach wszystkich; utwory spoza niej zostają w puli, a członkowie dostają powiadomienie z wynikiem | S-04, S-06    | US-01, FR-008, FR-009, FR-010, FR-012          | proposed |
 
@@ -58,7 +58,7 @@ Navigation aid — groups items that share a Prerequisites chain. Canonical orde
 | ------ | ------------------------ | ------------------------------------------ | --------------------------------------------------------------------------------------------- |
 | A      | Od zespołu do setlisty   | `S-01` → `S-02` → `S-05` → `S-06` → `S-07` | Przy szybkości dojścia do działającej wersji ta linia idzie pierwsza, bo kończy się setlistą. |
 | B      | Pula utworów             | `S-03`                                     | Dołącza do strumienia A przy `S-05` — runda potrzebuje utworów w puli.                       |
-| C      | Reguła wyboru            | `S-04`                                     | Dołącza do strumienia A przy `S-07` — liczba utworów na setliście liczy się przy zamknięciu rundy. |
+| C      | Reguła wyboru            | `S-04`                                     | Dołącza do strumienia A przy `S-05` — trwająca runda blokuje zmianę liczby utworów. |
 | D      | Adres dla członków       | `F-01`                                     | Równolegle ze strumieniem A; pozwala sprawdzić cykl drugą osobą i nie blokuje planowania przekrojów. |
 
 ## Baseline
@@ -133,19 +133,19 @@ Foundations below assume these are present and do NOT re-scaffold them.
 - **Change ID:** owner-sets-setlist-size
 - **PRD refs:** US-01, FR-011
 - **Prerequisites:** S-01
-- **Parallel with:** S-02, S-03, S-05, S-06, F-01
+- **Parallel with:** S-02, S-03, F-01
 - **Blockers:** —
 - **Unknowns:** —
-- **Risk:** Reguła nie jest potrzebna, żeby uruchomić rundę, więc może powstawać równolegle z pulą i ocenami. Setlista nie może się zamknąć bez niej.
-- **Status:** proposed
+- **Risk:** Reguła może powstawać równolegle z pulą, ale przed rundą, bo S-05 blokuje jej zmianę w trakcie głosowania. Setlista nie może się zamknąć bez niej.
+- **Status:** in-progress
 
 ### S-05: Start a voting round
 
 - **Outcome:** owner może uruchomić rundę głosowania, a członkowie widzą w aplikacji powiadomienie o starcie
 - **Change ID:** owner-starts-voting-round
 - **PRD refs:** US-01, FR-005, FR-006
-- **Prerequisites:** S-02, S-03
-- **Parallel with:** S-04, F-01
+- **Prerequisites:** S-02, S-03, S-04
+- **Parallel with:** F-01
 - **Blockers:** —
 - **Unknowns:**
   - Kto wchodzi do rundy, jeśli ktoś dołączy do zespołu po jej starcie? — Owner: user. Block: no.
@@ -160,7 +160,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
 - **Change ID:** member-rates-round-songs
 - **PRD refs:** US-01, FR-007
 - **Prerequisites:** S-05
-- **Parallel with:** S-04, F-01
+- **Parallel with:** F-01
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Oceny są ostatnim wkładem użytkownika przed setlistą. Wynik nie powstaje, dopóki nie zagłosują wszyscy członkowie rundy.
@@ -191,7 +191,7 @@ Linear project: [JamSet](https://linear.app/10xxxdev/project/jamset-fdfef5c27265
 | S-02       | join-band-by-invite          | #3     | 10X-8  | Join a band with an invite link                           | no                    | Czeka na S-01.                                                        |
 | S-03       | add-song-to-pool             | #4     | 10X-5  | Add a song to the band pool                               | no                    | Czeka na S-01.                                                        |
 | S-04       | owner-sets-setlist-size      | #5     | 10X-9  | Set how many songs from a round make the setlist          | no                    | Czeka na S-01. Może iść równolegle z S-02 i S-03.                     |
-| S-05       | owner-starts-voting-round    | #6     | 10X-10 | Start a voting round and notify in the app                | no                    | Czeka na S-02 i S-03.                                                 |
+| S-05       | owner-starts-voting-round    | #6     | 10X-10 | Start a voting round and notify in the app                | no                    | Czeka na S-02, S-03 i S-04.                                            |
 | S-06       | member-rates-round-songs     | #7     | 10X-11 | Rate drawn songs on a 1–5 scale                           | no                    | Czeka na S-05.                                                        |
 | S-07       | rehearsal-setlist-from-votes | #8     | 10X-12 | Rehearsal setlist after every member has voted            | no                    | Czeka na S-04 i S-06.                                                 |
 

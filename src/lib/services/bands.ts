@@ -3,6 +3,10 @@ import type { createClient } from "@/lib/supabase";
 import type { Band, BandRole } from "@/types";
 
 export const BAND_NAME_ERROR = "Band name must be 1–80 characters";
+export const SETLIST_SIZE_MIN = 1;
+export const SETLIST_SIZE_MAX = 10;
+export const SETLIST_SIZE_ERROR = "Setlist size must be 1–10 songs";
+export const SETLIST_SIZE_OWNER_ONLY_ERROR = "Only the owner can change the setlist size";
 
 interface Database {
   public: {
@@ -12,16 +16,19 @@ interface Database {
           id: string;
           name: string;
           created_at: string;
+          setlist_size: number;
         };
         Insert: {
           id?: string;
           name: string;
           created_at?: string;
+          setlist_size?: number;
         };
         Update: {
           id?: string;
           name?: string;
           created_at?: string;
+          setlist_size?: number;
         };
         Relationships: [];
       };
@@ -145,6 +152,10 @@ interface Database {
         Args: { target_band_id: string; target_song_id: string };
         Returns: undefined;
       };
+      set_setlist_size: {
+        Args: { target_band_id: string; new_size: number };
+        Returns: undefined;
+      };
     };
   };
 }
@@ -163,16 +174,26 @@ export async function createBand(supabase: ServerSupabase, bandName: string): Pr
   return data;
 }
 
+export async function setSetlistSize(supabase: ServerSupabase, bandId: string, size: number): Promise<void> {
+  const { error } = await databaseClient(supabase).rpc("set_setlist_size", { target_band_id: bandId, new_size: size });
+  if (error) {
+    throw new Error(error.message);
+  }
+}
+
 function isBandRole(role: string): role is BandRole {
   return role === "owner" || role === "member";
 }
 
-export async function getMyBand(supabase: ServerSupabase, bandId: string): Promise<(Band & { role: BandRole }) | null> {
+export async function getMyBand(
+  supabase: ServerSupabase,
+  bandId: string,
+): Promise<(Band & { role: BandRole; setlistSize: number }) | null> {
   const client = databaseClient(supabase);
 
   const { data: band, error: bandError } = await client
     .from("bands")
-    .select("id, name, created_at")
+    .select("id, name, created_at, setlist_size")
     .eq("id", bandId)
     .maybeSingle();
 
@@ -206,6 +227,7 @@ export async function getMyBand(supabase: ServerSupabase, bandId: string): Promi
     name: band.name,
     createdAt: createdAt.toISOString(),
     role: membership.role,
+    setlistSize: band.setlist_size,
   };
 }
 
