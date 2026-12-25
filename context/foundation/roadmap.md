@@ -46,9 +46,10 @@ Małe zespoły przed jamem albo próbą nie mają jednego miejsca na utwory — 
 | S-02 | join-band-by-invite          | użytkownik może dołączyć do zespołu przez link zaproszenia                                                               | S-01          | US-01, FR-003                                  | done        |
 | S-03 | add-song-to-pool             | członek może dodać utwór do puli zespołu i ją zobaczyć                                                                   | S-01          | US-01, FR-004                                  | done |
 | S-04 | owner-sets-setlist-size      | owner może ustawić, ile utworów z rundy wchodzi na setlistę                                                              | S-01          | US-01, FR-011                                  | done        |
-| S-05 | owner-starts-voting-round    | owner może uruchomić rundę głosowania, a członkowie widzą w aplikacji powiadomienie o starcie                            | S-02, S-03, S-04 | US-01, FR-005, FR-006                          | proposed |
+| S-05 | owner-starts-voting-round    | owner może uruchomić rundę głosowania, a członkowie widzą w aplikacji powiadomienie o starcie                            | S-02, S-03, S-04 | US-01, FR-005, FR-006                          | in-progress |
 | S-06 | member-rates-round-songs     | członek, w tym owner, może ocenić każdy wylosowany utwór w skali 1–5, po kolei                                           | S-05          | US-01, FR-007                                  | proposed |
-| S-07 | rehearsal-setlist-from-votes | użytkownik może zobaczyć setlistę na próbę po głosach wszystkich; utwory spoza niej zostają w puli, a członkowie dostają powiadomienie z wynikiem | S-04, S-06    | US-01, FR-008, FR-009, FR-010, FR-012          | proposed |
+| S-08 | skip-member-in-round | członek może oznaczyć, że nie głosuje w bieżącej rundzie, a owner może pominąć osobę, która nie głosuje | S-06 | US-01, FR-007, FR-008 | proposed |
+| S-07 | rehearsal-setlist-from-votes | użytkownik może zobaczyć setlistę na próbę po głosach wszystkich; utwory spoza niej zostają w puli, a członkowie dostają powiadomienie z wynikiem | S-04, S-06, S-08 | US-01, FR-008, FR-009, FR-010, FR-012          | proposed |
 
 ## Streams
 
@@ -56,7 +57,7 @@ Navigation aid — groups items that share a Prerequisites chain. Canonical orde
 
 | Stream | Theme                    | Chain                                      | Note                                                                                          |
 | ------ | ------------------------ | ------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| A      | Od zespołu do setlisty   | `S-01` → `S-02` → `S-05` → `S-06` → `S-07` | Przy szybkości dojścia do działającej wersji ta linia idzie pierwsza, bo kończy się setlistą. |
+| A      | Od zespołu do setlisty   | `S-01` → `S-02` → `S-05` → `S-06` → `S-08` → `S-07` | Przy szybkości dojścia do działającej wersji ta linia idzie pierwsza, bo kończy się setlistą. |
 | B      | Pula utworów             | `S-03`                                     | Dołącza do strumienia A przy `S-05` — runda potrzebuje utworów w puli.                       |
 | C      | Reguła wyboru            | `S-04`                                     | Dołącza do strumienia A przy `S-05` — trwająca runda blokuje zmianę liczby utworów. |
 | D      | Adres dla członków       | `F-01`                                     | Równolegle ze strumieniem A; pozwala sprawdzić cykl drugą osobą i nie blokuje planowania przekrojów. |
@@ -82,7 +83,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
 - **PRD refs:** US-01
 - **Unlocks:** weryfikację S-02 i S-07 przez drugą osobę, która nie siedzi przy maszynie autora
 - **Prerequisites:** —
-- **Parallel with:** S-01, S-02, S-03, S-04, S-05, S-06, S-07
+- **Parallel with:** S-01, S-02, S-03, S-04, S-05, S-06, S-07, S-08
 - **Blockers:** —
 - **Unknowns:**
   - Hostowany projekt logowania i klucze publiczne muszą być dostępne przy wdrożeniu, inaczej drugi członek nie zaloguje się na wspólnym adresie. — Owner: user. Block: no.
@@ -148,11 +149,12 @@ Foundations below assume these are present and do NOT re-scaffold them.
 - **Parallel with:** F-01
 - **Blockers:** —
 - **Unknowns:**
-  - Kto wchodzi do rundy, jeśli ktoś dołączy do zespołu po jej starcie? — Owner: user. Block: no.
-  - Co się dzieje, gdy autor usunie z puli utwór wylosowany do trwającej rundy? — Owner: user. Block: no.
+  - Rozstrzygnięte 2026-12-25: osoba, która dołączy po starcie, też głosuje, więc setlista czeka na jej głos.
+  - Rozstrzygnięte 2026-12-25: wylosowanego utworu nie można usunąć z puli do końca rundy.
+  - Rozstrzygnięte 2026-12-25: start od 2 osób i 2 utworów; owner może anulować rundę, a utwory zostają w puli.
   - Losowanie musi działać w SQL, a nie na wyniku `listSongs`: API zwraca najwyżej 1000 wierszy (przegląd S-03, F3). — Owner: plan S-05. Block: no.
 - **Risk:** Trwająca runda blokuje zmianę liczby utworów (decyzja z S-04): `set_setlist_size` odmawia, a karta „Setlist size” to pokazuje. Runda startuje dopiero gdy da się zaprosić drugą osobę i w puli są utwory. Wcześniej „głos wszystkich” niczego nie sprawdza. Powiadomienie w aplikacji pojawia się tutaj po raz pierwszy.
-- **Status:** proposed
+- **Status:** in-progress
 
 ### S-06: Rate songs in a round
 
@@ -162,8 +164,30 @@ Foundations below assume these are present and do NOT re-scaffold them.
 - **Prerequisites:** S-05
 - **Parallel with:** F-01
 - **Blockers:** —
-- **Unknowns:** —
+- **Unknowns:**
+  - Ekran oceny ma być przesuwany w lewo i w prawo, a odsłuch dostępny dopiero w nim (życzenie użytkownika z 2026-12-25). Czy przesunięcie ocenia utwór, czy tylko przechodzi do następnego? PRD wymaga ocen 1–5. — Owner: user. Block: no.
 - **Risk:** Oceny są ostatnim wkładem użytkownika przed setlistą. Wynik nie powstaje, dopóki nie zagłosują wszyscy członkowie rundy.
+- **Status:** proposed
+
+### S-08: Skip a member in a round
+
+- **Outcome:** członek może oznaczyć, że nie głosuje w bieżącej rundzie, a owner może pominąć osobę, która nie głosuje
+- **Change ID:** skip-member-in-round
+- **PRD refs:** US-01, FR-007, FR-008
+- **Prerequisites:** S-06
+- **Parallel with:** F-01
+- **Blockers:** —
+- **Rules (decyzja użytkownika z 2026-12-25):**
+  1. Pominięcie dotyczy tylko bieżącej rundy; w następnej osoba znów głosuje.
+  2. Dopóki runda trwa, pominięta osoba może wrócić i zagłosować, także gdy pominął ją owner.
+  3. Nie można pominąć osoby, która skończyła głosować.
+  4. Zespół widzi, kto nie głosuje.
+  5. Nie można pominąć wszystkich; ktoś musi zagłosować.
+  6. Pominięcie ostatniej brakującej osoby kończy rundę i od razu tworzy setlistę (setlistę dostarcza S-07).
+- **Unknowns:**
+  - Owner musi rozpoznać osobę, a aplikacja nie ma listy członków ani imion; przy rejestracji podaje się tylko e-mail i hasło. Skąd wziąć imię i kto je widzi? — Owner: user. Block: no.
+  - Co z ocenami osoby, która zaczęła głosować i została pominięta przed końcem? — Owner: user. Block: no.
+- **Risk:** Zmienia regułę z PRD: setlista powstaje po głosach wszystkich głosujących, a nie wszystkich członków. Plan tego przekroju aktualizuje PRD (US-01, FR-008).
 - **Status:** proposed
 
 ### S-07: Rehearsal setlist
@@ -171,7 +195,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
 - **Outcome:** użytkownik może zobaczyć setlistę na próbę po głosach wszystkich; utwory spoza niej zostają w puli, a członkowie dostają powiadomienie z wynikiem
 - **Change ID:** rehearsal-setlist-from-votes
 - **PRD refs:** US-01, FR-008, FR-009, FR-010, FR-012
-- **Prerequisites:** S-04, S-06
+- **Prerequisites:** S-04, S-06, S-08
 - **Parallel with:** F-01
 - **Blockers:** —
 - **Unknowns:**
@@ -193,11 +217,12 @@ Linear project: [JamSet](https://linear.app/10xxxdev/project/jamset-fdfef5c27265
 | S-04       | owner-sets-setlist-size      | #5     | 10X-9  | Set how many songs from a round make the setlist          | no                    | Czeka na S-01. Może iść równolegle z S-02 i S-03.                     |
 | S-05       | owner-starts-voting-round    | #6     | 10X-10 | Start a voting round and notify in the app                | no                    | Czeka na S-02, S-03 i S-04.                                            |
 | S-06       | member-rates-round-songs     | #7     | 10X-11 | Rate drawn songs on a 1–5 scale                           | no                    | Czeka na S-05.                                                        |
-| S-07       | rehearsal-setlist-from-votes | #8     | 10X-12 | Rehearsal setlist after every member has voted            | no                    | Czeka na S-04 i S-06.                                                 |
+| S-08       | skip-member-in-round         | —      | —      | Skip a member who does not vote in a round                | no                    | Czeka na S-06. Issue jeszcze nie utworzone.                           |
+| S-07       | rehearsal-setlist-from-votes | #8     | 10X-12 | Rehearsal setlist after every member has voted            | no                    | Czeka na S-04, S-06 i S-08.                                                |
 
 ## Open Roadmap Questions
 
-Brak. Wersja PRD nie zawiera otwartych pytań, a ten przebieg nie dodał pytania, które dotyczy więcej niż jednego przekroju. Pytania przy S-05 i S-07 zostają przy tych przekrojach i nie blokują planowania.
+Brak. Wersja PRD nie zawiera otwartych pytań, a ten przebieg nie dodał pytania, które dotyczy więcej niż jednego przekroju. Pytania przy S-06, S-07 i S-08 zostają przy tych przekrojach i nie blokują planowania.
 
 ## Parked
 
