@@ -3,7 +3,7 @@ import { CircleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const inputBase =
-  "w-full rounded-lg border bg-input px-3 py-2 pl-10 text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring";
+  "h-11 w-full rounded-md border bg-background px-3 pl-10 text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring";
 
 interface FormFieldProps {
   id: string;
@@ -60,6 +60,7 @@ export function FormField({
           placeholder={placeholder}
           className={cn(
             inputBase,
+            endContent && "pr-11",
             error
               ? "border-destructive text-destructive ring-destructive focus-visible:border-destructive focus-visible:ring-destructive"
               : "border-input",

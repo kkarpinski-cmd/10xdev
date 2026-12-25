@@ -1,9 +1,9 @@
 import React, { useState } from "react";
 import { Mail, Lock, UserPlus } from "lucide-react";
-import { FormField } from "@/components/auth/FormField";
-import { PasswordToggle } from "@/components/auth/PasswordToggle";
-import { SubmitButton } from "@/components/auth/SubmitButton";
-import { ServerError } from "@/components/auth/ServerError";
+import { FormField } from "@/components/forms/FormField";
+import { PasswordToggle } from "@/components/forms/PasswordToggle";
+import { SubmitButton } from "@/components/forms/SubmitButton";
+import { ServerError } from "@/components/forms/ServerError";
 
 const MIN_PASSWORD_LENGTH = 6;
 
@@ -56,7 +56,7 @@ export default function SignUpForm({ serverError }: Props) {
 
   const passwordHint =
     !errors.password && password.length > 0 && password.length < MIN_PASSWORD_LENGTH ? (
-      <p className="mt-1 text-xs text-blue-100/50">
+      <p className="text-muted-foreground mt-1 text-xs">
         {MIN_PASSWORD_LENGTH - password.length} more character
         {MIN_PASSWORD_LENGTH - password.length !== 1 ? "s" : ""} needed
       </p>

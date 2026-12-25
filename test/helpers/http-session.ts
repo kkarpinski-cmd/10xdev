@@ -140,7 +140,7 @@ export async function signInThroughApp(
     form: { email, password },
   });
   expect(signedIn.status).toBe(302);
-  expect(locationUrl(signedIn.location).pathname).toBe("/");
+  expect(locationUrl(signedIn.location).pathname).toBe("/dashboard");
 }
 
 /** Empties both lists, then deletes the bands and the users behind the emails. */

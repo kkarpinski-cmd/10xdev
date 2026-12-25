@@ -1,8 +1,9 @@
 ---
-import { ExternalLink } from "lucide-react";
-import AddSongForm from "@/components/bands/AddSongForm";
+import { ExternalLink, Plus } from "lucide-react";
 import RemoveSongButton from "@/components/bands/RemoveSongButton";
-import { Card } from "@/components/ui/card";
+import { ServerError } from "@/components/forms/ServerError";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import type { Song } from "@/types";
 
 interface Props {
@@ -24,31 +25,50 @@ function linkText(url: string): string {
 }
 ---
 
-<Card className="px-6">
-  <div class="flex flex-col gap-6">
+{/* A row becomes a single line from lg, once the column next to the sidebar is wide enough for it. */}
+<section class="@container">
+  <div class="mb-3 flex items-center justify-between gap-3">
     <h2 class="text-lg font-semibold">Song pool</h2>
-    <AddSongForm bandId={bandId} serverError={serverError} client:load />
-    {songs.length === 0 ? (
-      <p class="text-sm text-muted-foreground">No songs in the pool yet</p>
-    ) : (
-      <ul class="flex flex-col gap-4">
-        {songs.map((song) => (
-          <li class="flex flex-col gap-1 border-t pt-4">
-            <p class="font-medium wrap-anywhere">{song.title}</p>
-            <p class="text-sm wrap-anywhere text-muted-foreground">{song.artist}</p>
+    {/* Below lg the form is under the list, which can be long. */}
+    {songs.length > 0 && (
+      <a href="#song-form" class:list={cn(buttonVariants({ variant: "outline" }), "-my-1 lg:hidden")}>
+        <Plus className="size-4" />
+        Add a song
+      </a>
+    )}
+  </div>
+  {serverError && (
+    <div class="mb-3">
+      <ServerError message={serverError} />
+    </div>
+  )}
+  {songs.length === 0 ? (
+    <p class="rounded-xl border border-dashed border-input px-5 py-8 text-center text-muted-foreground">
+      No songs in the pool yet
+    </p>
+  ) : (
+    <ul>
+      {songs.map((song, index) => (
+        <li class="flex flex-col border-t pt-3 pb-1 lg:pb-3 lg:@xl:flex-row lg:@xl:items-center lg:@xl:gap-3">
+          <span aria-hidden="true" class="hidden w-6 shrink-0 text-sm text-muted-foreground tabular-nums lg:@xl:block">
+            {index + 1}
+          </span>
+          <p class="min-w-0 font-medium wrap-anywhere lg:@xl:flex-3">{song.title}</p>
+          <p class="min-w-0 text-sm wrap-anywhere text-muted-foreground lg:@xl:flex-2">{song.artist}</p>
+          <div class="flex items-center justify-between gap-3 lg:min-h-8 lg:@xl:w-75 lg:@xl:shrink-0 lg:@2xl:w-83">
             <a
               href={song.url}
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`${linkText(song.url)}: ${song.title} by ${song.artist} (opens in a new tab)`}
-              class="inline-flex max-w-full items-center gap-1 self-start text-sm underline underline-offset-4 transition-colors hover:text-muted-foreground"
+              class="inline-flex min-h-11 min-w-0 items-center gap-1 rounded-sm text-sm text-accent-foreground underline underline-offset-4 transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring lg:min-h-0"
             >
-              <span class="min-w-0 wrap-anywhere">{linkText(song.url)}</span>
+              <span class="min-w-0 truncate">{linkText(song.url)}</span>
               <ExternalLink className="size-3 shrink-0" />
             </a>
             {song.addedByMe && (
-              <div class="flex items-center justify-between gap-2">
-                <p class="text-xs text-muted-foreground">Added by you</p>
+              <div class="flex shrink-0 items-center gap-2">
+                <p class="text-xs whitespace-nowrap text-muted-foreground">Added by you</p>
                 <RemoveSongButton
                   bandId={bandId}
                   songId={song.id}
@@ -58,9 +78,9 @@ function linkText(url: string): string {
                 />
               </div>
             )}
-          </li>
-        ))}
-      </ul>
-    )}
-  </div>
-</Card>
+          </div>
+        </li>
+      ))}
+    </ul>
+  )}
+</section>

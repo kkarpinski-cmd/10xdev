@@ -27,10 +27,13 @@ export const POST: APIRoute = async (context) => {
   const bandId = context.params.id ?? "";
   const bandPath = `/bands/${encodeURIComponent(bandId)}`;
   const form = await context.request.formData();
+  // On a phone the form is below the pool, so the fragment brings the refusal on screen.
+  const refuse = (message: string) =>
+    context.redirect(`${bandPath}?songError=${encodeURIComponent(message)}#song-form`);
 
   const supabase = createClient(context.request.headers, context.cookies);
   if (!supabase) {
-    return context.redirect(`${bandPath}?songError=${encodeURIComponent("Supabase is not configured")}`);
+    return refuse("Supabase is not configured");
   }
 
   const {
@@ -49,10 +52,10 @@ export const POST: APIRoute = async (context) => {
     return context.redirect(bandPath);
   } catch (error) {
     if (error instanceof Error && SHOWN_ERRORS.has(error.message)) {
-      return context.redirect(`${bandPath}?songError=${encodeURIComponent(error.message)}`);
+      return refuse(error.message);
     }
     // eslint-disable-next-line no-console -- the only trace of an unexpected database error
     console.error("Could not add the song", error);
-    return context.redirect(`${bandPath}?songError=${encodeURIComponent("Could not add the song")}`);
+    return refuse("Could not add the song");
   }
 };

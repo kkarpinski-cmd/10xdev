@@ -1,0 +1,29 @@
+---
+import RoleTag from "@/components/bands/RoleTag.astro";
+import { formatDate } from "@/lib/format-date";
+import type { Band, BandRole } from "@/types";
+
+interface Props {
+  band: Band & { role: BandRole };
+  /** Extra classes, used by the state preview to force hover and focus. */
+  class?: string;
+}
+
+const { band, class: className } = Astro.props;
+---
+
+<a
+  href={`/bands/${band.id}`}
+  class:list={[
+    "flex h-full flex-col justify-between gap-1.5 rounded-xl border bg-card p-4 text-card-foreground shadow-sm transition-colors outline-none hover:border-accent-foreground/50 focus-visible:ring-2 focus-visible:ring-ring lg:gap-5 lg:p-5",
+    className,
+  ]}
+>
+  <p class="text-lg leading-snug font-semibold wrap-anywhere">{band.name}</p>
+  <div class="flex items-center justify-between gap-2">
+    <RoleTag role={band.role} />
+    <time datetime={band.createdAt} class="text-sm text-muted-foreground">
+      {formatDate(band.createdAt)}
+    </time>
+  </div>
+</a>

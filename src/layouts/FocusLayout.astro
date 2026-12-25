@@ -1,0 +1,26 @@
+---
+import Layout from "@/layouts/Layout.astro";
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<Layout title={title}>
+  <div class="flex min-h-dvh flex-col lg:flex-row">
+    {/* Below lg the header and the content share one centered column, so their left edges stay aligned. */}
+    <header class="mx-auto w-full max-w-105 px-5 pt-6 lg:mx-0 lg:flex lg:w-[42%] lg:max-w-none lg:shrink-0 lg:flex-col lg:justify-between lg:gap-12 lg:bg-accent lg:p-12">
+      <p class="text-xl font-extrabold tracking-tight lg:text-2xl">JamSet</p>
+      <p class="hidden max-w-105 text-5xl leading-13 font-bold tracking-tight lg:block">
+        Build your next setlist together.
+      </p>
+    </header>
+    <main class="mx-auto w-full max-w-105 min-w-0 px-5 pt-12 pb-6 lg:mx-0 lg:flex lg:max-w-none lg:flex-1 lg:items-center lg:justify-center lg:p-10">
+      <div class="flex w-full flex-col gap-6 lg:max-w-95">
+        <slot />
+      </div>
+    </main>
+  </div>
+</Layout>

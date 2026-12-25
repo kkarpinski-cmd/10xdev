@@ -53,4 +53,10 @@ Archive a finished change before its PR is merged: after the implementation revi
 - Tokeny: `src/styles/global.css` (`:root`, `.dark`, `@theme inline`). Nowy kolor = nowy token, nigdy literał.
 - Komponenty: `src/components/ui`. Zanim napiszesz nowy, sprawdź ten katalog; brakujący dodaj z rejestru shadcn (`npx shadcn add`).
 - Views use role tokens instead of literal colors or arbitrary values.
+- The app is dark only: `Layout.astro` sets `dark` on `<html>`. Do not set it in views.
+- Use `primary` for fills and `accent-foreground` for links and active items; `text-primary` is too dark for text.
+- Signed-in pages use `AppLayout`; single-task pages (account, invite) use `FocusLayout`.
+- Shared form controls live in `src/components/forms/`.
+- Every view has a layout from `lg` up and is checked at 1440 and 375 px.
 - The dashboard kitchen sink is `src/pages/dev/dashboard-states.astro`.
+- Before coding a new view or a new layout for an existing one, look for references in Mobbin (web and mobile), then show the user the proposed desktop and mobile layout with links to the references. Start coding only after they approve it. If Mobbin is unavailable, say so and still show the layout first.

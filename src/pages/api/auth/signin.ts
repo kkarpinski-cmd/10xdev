@@ -18,5 +18,5 @@ export const POST: APIRoute = async (context) => {
   }
 
   const inviteToken = takeRememberedInvite(context.cookies);
-  return context.redirect(inviteToken ? `/invite/${inviteToken}` : "/");
+  return context.redirect(inviteToken ? `/invite/${inviteToken}` : "/dashboard");
 };

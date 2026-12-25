@@ -108,11 +108,22 @@ function expectAccepted(response: { status: number; location: string }, bandId: 
   expect(target.pathname + target.search).toBe(`/bands/${bandId}`);
 }
 
-function expectSongError(response: { status: number; location: string }, bandId: string, message: string): void {
+function expectError(
+  response: { status: number; location: string },
+  bandId: string,
+  param: "songError" | "removeError",
+  message: string,
+): void {
   expect(response.status).toBe(302);
   const target = locationUrl(response.location);
   expect(target.pathname).toBe(`/bands/${bandId}`);
-  expect([...target.searchParams]).toEqual([["songError", message]]);
+  expect([...target.searchParams]).toEqual([[param, message]]);
+}
+
+function expectSongError(response: { status: number; location: string }, bandId: string, message: string): void {
+  expectError(response, bandId, "songError", message);
+  // The fragment scrolls a phone to the form, which is below the pool.
+  expect(locationUrl(response.location).hash).toBe("#song-form");
 }
 
 describe("song pool http", { timeout: TIMEOUT_MS }, () => {
@@ -137,7 +148,7 @@ describe("song pool http", { timeout: TIMEOUT_MS }, () => {
     expect(ownerPage).not.toContain(ADDED_BY_ME);
   });
 
-  it("returns a duplicate as a song error shown in the pool, not in the invite card", async () => {
+  it("returns a duplicate as a song error shown before the invite card, not in it", async () => {
     const owner = await signIn();
     const bandId = await createBandOverHttp(owner, "Song HTTP Duplicate");
     const song = uniqueSong();
@@ -167,6 +178,7 @@ describe("song pool http", { timeout: TIMEOUT_MS }, () => {
   it("hides the database message for a malformed band id", async () => {
     const jar = await signIn();
     expectSongError(await postSong(jar, "not-a-band", uniqueSong()), "not-a-band", UNEXPECTED_ERROR);
+    expect((await request(jar, "/bands/not-a-band")).status).toBe(404);
   });
 
   it("refuses a stranger's song and keeps the band page hidden", async () => {
@@ -237,7 +249,16 @@ describe("song pool http", { timeout: TIMEOUT_MS }, () => {
     const song = await addSongOverHttp(author, bandId);
 
     for (const jar of [owner, otherMember]) {
-      expectSongError(await postRemoval(jar, bandId, song.id), bandId, REMOVE_ERROR);
+      const refused = await postRemoval(jar, bandId, song.id);
+      expectError(refused, bandId, "removeError", REMOVE_ERROR);
+
+      const target = locationUrl(refused.location);
+      const [pool, addCard, ...rest] = (await request(jar, target.pathname + target.search)).body.split(
+        "Add a song</h2>",
+      );
+      expect(rest).toEqual([]);
+      expect(pool).toContain(REMOVE_ERROR);
+      expect(addCard).not.toContain(REMOVE_ERROR);
     }
 
     expect(removableSongIds(await bandPage(author, bandId))).toEqual([song.id]);
@@ -248,8 +269,8 @@ describe("song pool http", { timeout: TIMEOUT_MS }, () => {
     const bandId = await createBandOverHttp(owner, "Song HTTP Malformed");
     const song = await addSongOverHttp(owner, bandId);
 
-    expectSongError(await postRemoval(owner, bandId, "not-a-song"), bandId, REMOVE_ERROR);
-    expectSongError(await postRemoval(owner, "not-a-band", song.id), "not-a-band", UNEXPECTED_REMOVE_ERROR);
+    expectError(await postRemoval(owner, bandId, "not-a-song"), bandId, "removeError", REMOVE_ERROR);
+    expectError(await postRemoval(owner, "not-a-band", song.id), "not-a-band", "removeError", UNEXPECTED_REMOVE_ERROR);
 
     expect(removableSongIds(await bandPage(owner, bandId))).toEqual([song.id]);
   });

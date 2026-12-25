@@ -1,60 +1,56 @@
 ---
+import BandCard from "@/components/bands/BandCard.astro";
 import CreateBandForm from "@/components/bands/CreateBandForm";
+import EmptyBands from "@/components/bands/EmptyBands.astro";
+import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import Layout from "@/layouts/Layout.astro";
+import AppLayout from "@/layouts/AppLayout.astro";
 import { listMyBands } from "@/lib/services/bands";
 import { createClient } from "@/lib/supabase";
+import { cn } from "@/lib/utils";
 
 const error = Astro.url.searchParams.get("error");
 const supabase = createClient(Astro.request.headers, Astro.cookies);
 
-let bands: Awaited<ReturnType<typeof listMyBands>> = [];
+let bands: Awaited<ReturnType<typeof listMyBands>> | null = [];
 if (supabase) {
-  bands = await listMyBands(supabase);
+  try {
+    bands = await listMyBands(supabase);
+  } catch (cause) {
+    // eslint-disable-next-line no-console -- the only trace of an unexpected database error
+    console.error("Could not load the bands", cause);
+    bands = null;
+    Astro.response.status = 503;
+  }
 }
-
-const formatCreatedAt = new Intl.DateTimeFormat("en", {
-  year: "numeric",
-  month: "short",
-  day: "numeric",
-  hour: "numeric",
-  minute: "2-digit",
-  second: "2-digit",
-});
 ---
 
-<Layout title="Dashboard">
-  <div class="dark bg-background text-foreground min-h-screen">
-    <div class="mx-auto flex w-full max-w-lg flex-col gap-6 p-4">
-      <h1 class="text-2xl font-semibold">Bands</h1>
-      {bands.length === 0 ? (
-        <p class="text-muted-foreground">You have no bands yet</p>
-      ) : (
-        <ul class="flex flex-col gap-3">
-          {bands.map((band) => (
-            <li>
-              <a href={`/bands/${band.id}`} class="block">
-                <Card className="px-6 transition-colors hover:bg-accent">
-                  <div class="flex flex-col gap-1">
-                    <p class="font-medium">{band.name}</p>
-                    {band.role === "owner" && <p class="text-sm text-muted-foreground">Owner</p>}
-                    <p class="text-sm text-muted-foreground">
-                      <time datetime={band.createdAt}>{formatCreatedAt.format(new Date(band.createdAt))}</time>
-                    </p>
-                    <p class="text-xs text-muted-foreground">{band.id.slice(0, 8)}</p>
-                  </div>
-                </Card>
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
-      <Card className="px-6">
-        <div class="flex flex-col gap-6">
-          <h2 class="text-lg font-semibold">Create a band</h2>
-          <CreateBandForm serverError={error} client:load />
-        </div>
-      </Card>
-    </div>
+<AppLayout title="Dashboard" bands={bands}>
+  <h1 class="mb-5 text-2xl font-bold tracking-tight lg:mb-7 lg:text-3xl">Bands</h1>
+  <div class="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-8">
+    {bands === null && (
+      <div class="flex flex-col items-center gap-4 rounded-xl border border-dashed border-input px-5 py-8 text-center lg:px-6 lg:py-22">
+        <p class="text-lg font-semibold">Could not load your bands.</p>
+        <a href="/dashboard" class:list={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11")}>
+          Try again
+        </a>
+      </div>
+    )}
+    {bands?.length === 0 && <EmptyBands />}
+    {bands && bands.length > 0 && (
+      <ul class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-1 lg:gap-4 xl:grid-cols-2">
+        {bands.map((band) => (
+          <li>
+            <BandCard band={band} />
+          </li>
+        ))}
+      </ul>
+    )}
+    <Card className="p-5">
+      <div class="flex flex-col gap-4">
+        <h2 class="text-lg font-semibold">Create a band</h2>
+        <CreateBandForm serverError={error} client:load />
+      </div>
+    </Card>
   </div>
-</Layout>
+</AppLayout>

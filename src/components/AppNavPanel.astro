@@ -1,0 +1,63 @@
+---
+import { House, LogOut } from "lucide-react";
+import type { Band } from "@/types";
+
+interface Props {
+  /** `null` when the list could not be loaded. */
+  bands: Band[] | null;
+  currentBandId?: string;
+}
+
+const { bands, currentBandId } = Astro.props;
+const email = Astro.locals.user?.email;
+const onDashboard = Astro.url.pathname.replace(/\/$/, "") === "/dashboard";
+
+const itemClass =
+  "flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-inset";
+const activeClass = "bg-sidebar-accent text-sidebar-accent-foreground";
+const inactiveClass = "text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground";
+---
+
+<nav aria-label="Main" class="flex flex-1 flex-col lg:min-h-0">
+  <a
+    href="/dashboard"
+    aria-current={onDashboard ? "page" : undefined}
+    class:list={[itemClass, "shrink-0", onDashboard ? activeClass : inactiveClass]}
+  >
+    <House className="size-4 shrink-0" />
+    Dashboard
+  </a>
+  {bands && <p class="mx-3 mt-4 mb-1 shrink-0 text-sm text-muted-foreground">Bands</p>}
+  {bands?.length === 0 && <p class="mx-3 text-sm text-muted-foreground">None yet</p>}
+  {bands && bands.length > 0 && (
+    <ul aria-label="Bands" class="flex flex-col gap-0.5 lg:min-h-24 lg:overflow-y-auto">
+      {bands.map((band) => (
+        <li class="shrink-0">
+          <a
+            href={`/bands/${band.id}`}
+            title={band.name}
+            aria-current={band.id === currentBandId ? "page" : undefined}
+            class:list={[itemClass, band.id === currentBandId ? activeClass : inactiveClass]}
+          >
+            <span class="min-w-0 truncate">{band.name}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )}
+  <div class="mt-auto shrink-0 pt-3">
+    <div class="flex flex-col gap-0.5 border-t border-sidebar-border pt-3">
+      {email && (
+        <p title={email} class="mx-3 truncate text-sm text-sidebar-foreground">
+          {email}
+        </p>
+      )}
+      <form method="POST" action="/api/auth/signout">
+        <button type="submit" class:list={[itemClass, "cursor-pointer", inactiveClass]}>
+          <LogOut className="size-4 shrink-0" />
+          Sign out
+        </button>
+      </form>
+    </div>
+  </div>
+</nav>

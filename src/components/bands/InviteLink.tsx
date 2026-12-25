@@ -1,8 +1,9 @@
 import React, { useState } from "react";
 import { Copy, Link, RefreshCw } from "lucide-react";
-import { FormField } from "@/components/auth/FormField";
-import { ServerError } from "@/components/auth/ServerError";
-import { SubmitButton } from "@/components/auth/SubmitButton";
+import { formButtonClass } from "@/components/forms/form-button";
+import { FormField } from "@/components/forms/FormField";
+import { ServerError } from "@/components/forms/ServerError";
+import { SubmitButton } from "@/components/forms/SubmitButton";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -63,7 +64,7 @@ export default function InviteLink({ bandId, inviteUrl, serverError }: Props) {
         icon={<Link className="size-4" />}
       />
 
-      <Button type="button" className="w-full" onClick={() => handleCopy(inviteUrl)}>
+      <Button type="button" className={cn(formButtonClass, "font-semibold")} onClick={() => handleCopy(inviteUrl)}>
         <Copy className="size-4" />
         Copy
       </Button>
@@ -85,7 +86,7 @@ export default function InviteLink({ bandId, inviteUrl, serverError }: Props) {
       <form method="POST" action={action}>
         <input type="hidden" name="replace" value="1" />
         {/* Not a submit button: before hydration it must not rotate the link without the confirmation. */}
-        <Button type="button" variant="outline" className="w-full" onClick={handleRotate}>
+        <Button type="button" variant="outline" className={formButtonClass} onClick={handleRotate}>
           <RefreshCw className="size-4" />
           Generate new link
         </Button>

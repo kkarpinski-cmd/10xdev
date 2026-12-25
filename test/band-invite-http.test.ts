@@ -256,8 +256,8 @@ describe("return to the invite after sign-in", { timeout: TIMEOUT_MS }, () => {
     expect(await submitSignIn(visitor, email)).toBe(`/invite/${token}`);
     expect([...visitor.values()]).not.toContain(token);
 
-    expect(redirectTarget(await request(visitor, "/api/auth/signout", { method: "POST" }))).toBe("/");
-    expect(await submitSignIn(visitor, email)).toBe("/");
+    expect(redirectTarget(await request(visitor, "/api/auth/signout", { method: "POST" }))).toBe("/auth/signin");
+    expect(await submitSignIn(visitor, email)).toBe("/dashboard");
   });
 
   it("ignores and removes an invalid remembered value", async () => {
@@ -270,7 +270,7 @@ describe("return to the invite after sign-in", { timeout: TIMEOUT_MS }, () => {
     }
     visitor.set(cookieName, "//evil.example");
 
-    expect(await submitSignIn(visitor, email)).toBe("/");
+    expect(await submitSignIn(visitor, email)).toBe("/dashboard");
     expect(visitor.has(cookieName)).toBe(false);
   });
 });

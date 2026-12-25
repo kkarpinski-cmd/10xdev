@@ -1,0 +1,18 @@
+---
+import AddSongForm from "@/components/bands/AddSongForm";
+import { Card } from "@/components/ui/card";
+
+interface Props {
+  bandId: string;
+  serverError?: string | null;
+}
+
+const { bandId, serverError } = Astro.props;
+---
+
+<Card className="p-5">
+  <div class="flex flex-col gap-4">
+    <h2 class="text-lg font-semibold">Add a song</h2>
+    <AddSongForm bandId={bandId} serverError={serverError} client:load />
+  </div>
+</Card>
