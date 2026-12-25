@@ -2,8 +2,8 @@
 import InviteLink from "@/components/bands/InviteLink";
 import SongPool from "@/components/bands/SongPool.astro";
 import { Card } from "@/components/ui/card";
-import Layout from "@/layouts/Layout.astro";
-import { getMyBand } from "@/lib/services/bands";
+import AppLayout from "@/layouts/AppLayout.astro";
+import { getMyBand, listMyBands } from "@/lib/services/bands";
 import { getBandInviteToken } from "@/lib/services/invites";
 import { listSongs } from "@/lib/services/songs";
 import { createClient } from "@/lib/supabase";
@@ -14,25 +14,18 @@ const songError = Astro.url.searchParams.get("songError");
 const user = Astro.locals.user;
 const supabase = createClient(Astro.request.headers, Astro.cookies);
 
-let band: Awaited<ReturnType<typeof getMyBand>> = null;
-if (bandId && supabase) {
-  band = await getMyBand(supabase, bandId);
-}
+const [band, bands] =
+  bandId && supabase ? await Promise.all([getMyBand(supabase, bandId), listMyBands(supabase)]) : [null, []];
 
 if (!band) {
   Astro.response.status = 404;
 }
 
-let songs: Awaited<ReturnType<typeof listSongs>> = [];
-if (supabase && band && user) {
-  songs = await listSongs(supabase, band.id, user.id);
-}
-
-let inviteUrl: string | null = null;
-if (supabase && band?.role === "owner") {
-  const token = await getBandInviteToken(supabase, band.id);
-  inviteUrl = token ? new URL(`/invite/${token}`, Astro.url.origin).href : null;
-}
+const [songs, inviteToken] = await Promise.all([
+  supabase && band && user ? listSongs(supabase, band.id, user.id) : [],
+  supabase && band?.role === "owner" ? getBandInviteToken(supabase, band.id) : null,
+]);
+const inviteUrl = inviteToken ? new URL(`/invite/${inviteToken}`, Astro.url.origin).href : null;
 
 const createdAt = band
   ? new Intl.DateTimeFormat("en", {
@@ -48,8 +41,8 @@ const createdAt = band
 const roleLabel = band?.role === "owner" ? "Owner" : "Member";
 ---
 
-<Layout title={band ? band.name : "Not found"}>
-  <div class="bg-cosmic flex min-h-screen flex-col items-center justify-center gap-6 p-4">
+<AppLayout title={band ? band.name : "Not found"} bands={bands} currentBandId={band?.id}>
+  <div class="flex flex-col items-center gap-6">
     {band ? (
       <div class="w-full max-w-sm rounded-2xl border border-white/10 bg-white/10 p-8 text-center text-white backdrop-blur-xl">
         <h1 class="mb-2 bg-gradient-to-r from-blue-200 to-purple-200 bg-clip-text text-3xl font-bold text-transparent">
@@ -59,23 +52,17 @@ const roleLabel = band?.role === "owner" ? "Owner" : "Member";
         <p class="mt-2 text-sm text-blue-100/50">
           <time datetime={band.createdAt}>{createdAt}</time>
         </p>
-        <a
-          href="/dashboard"
-          class="mt-6 inline-block text-sm text-purple-300 transition-colors hover:text-purple-100 hover:underline"
-        >
-          Dashboard
-        </a>
       </div>
     ) : (
       <p class="text-white">Not found</p>
     )}
     {band && (
-      <div class="dark w-full max-w-sm">
+      <div class="w-full max-w-sm">
         <SongPool bandId={band.id} songs={songs} serverError={songError} />
       </div>
     )}
     {band?.role === "owner" && (
-      <div class="dark w-full max-w-sm">
+      <div class="w-full max-w-sm">
         <Card className="px-6">
           <h2 class="text-lg font-semibold">Invite link</h2>
           <InviteLink bandId={band.id} inviteUrl={inviteUrl} serverError={error} client:load />
@@ -83,4 +70,4 @@ const roleLabel = band?.role === "owner" ? "Owner" : "Member";
       </div>
     )}
   </div>
-</Layout>
+</AppLayout>

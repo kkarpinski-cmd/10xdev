@@ -1,0 +1,39 @@
+---
+import { Menu, X } from "lucide-react";
+import AppNavPanel from "@/components/AppNavPanel.astro";
+import type { Band } from "@/types";
+
+interface Props {
+  bands: Band[];
+  currentBandId?: string;
+}
+
+const { bands, currentBandId } = Astro.props;
+
+const logoClass =
+  "flex min-h-11 items-center rounded-lg px-3 text-xl font-extrabold tracking-tight text-sidebar-foreground outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-inset";
+---
+
+{/* Only one of the two copies is displayed at a time: the panel from lg, the bar below it. */}
+<div class="sticky top-0 hidden h-dvh w-62 shrink-0 flex-col gap-2 overflow-y-auto border-r border-sidebar-border bg-sidebar px-3 pt-3 pb-5 lg:flex">
+  <a href="/dashboard" class:list={logoClass}>
+    JamSet
+  </a>
+  <AppNavPanel bands={bands} currentBandId={currentBandId} />
+</div>
+
+<header class="sticky top-0 z-10 flex h-14 shrink-0 items-center justify-between border-b border-sidebar-border bg-sidebar px-1.5 lg:hidden">
+  <a href="/dashboard" class:list={logoClass}>
+    JamSet
+  </a>
+  <details data-app-menu class="group/menu">
+    <summary class="flex size-11 cursor-pointer list-none items-center justify-center rounded-lg text-sidebar-foreground outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-inset [&::-webkit-details-marker]:hidden">
+      <span class="sr-only">Menu</span>
+      <Menu className="size-5 group-open/menu:hidden" />
+      <X className="hidden size-5 group-open/menu:block" />
+    </summary>
+    <div class="fixed inset-x-0 top-14 bottom-0 flex flex-col overflow-y-auto overscroll-contain bg-sidebar px-2 py-3">
+      <AppNavPanel bands={bands} currentBandId={currentBandId} />
+    </div>
+  </details>
+</header>

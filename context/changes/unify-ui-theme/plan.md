@@ -149,7 +149,7 @@ Nawigacja na każdej stronie aplikacji i wejście prosto do logowania albo dashb
 
 **Intent**: Dać stronom po zalogowaniu wspólną nawigację i szerokość.
 
-**Contract**: `AppLayout` przyjmuje `title`, `bands` i opcjonalne `currentBandId`, a opakowuje `Layout`. `AppNav` pokazuje logo „JamSet” (link do `/dashboard`), „Dashboard”, zespoły, e-mail z `Astro.locals.user` i formularz `POST /api/auth/signout`. Aktywna pozycja ma `aria-current="page"`. Od `lg` stały panel, poniżej górny pasek z natywnym `<details>`, bez wyspy React. Długie nazwy zespołów są skracane, a długa lista przewija się w panelu.
+**Contract**: `AppLayout` przyjmuje `title`, `bands` i opcjonalne `currentBandId`, a opakowuje `Layout`. `AppNav` pokazuje logo „JamSet” (link do `/dashboard`), „Dashboard”, zespoły, e-mail z `Astro.locals.user` i formularz `POST /api/auth/signout`. Aktywna pozycja ma `aria-current="page"`. Od `lg` stały panel, poniżej górny pasek z natywnym `<details>`, bez wyspy React. Długie nazwy zespołów są skracane, a długa lista przewija się w panelu. Bez zespołów pod etykietą „Bands” jest tekst „None yet”. Na telefonie otwarte menu wypełnia ekran pod paskiem, a konto jest na dole.
 
 #### 2. Podłączenie stron
 
@@ -207,7 +207,7 @@ Dwa główne widoki dostają układy na komputer i telefon.
 
 **Intent**: Pokazać zespoły w siatce i wygodnie zakładać nowe.
 
-**Contract**: `BandCard` to link z nazwą, rolą („Owner” albo „Member”) i datą bez godziny i ID. Od `lg` siatka zespołów obok formularza, na telefonie jedna kolumna: lista, potem formularz. H1 to „Bands”, pusty stan „You have no bands yet”.
+**Contract**: `BandCard` to link z nazwą, rolą („Owner” albo „Member”) i datą bez godziny i ID. Od `lg` siatka zespołów obok formularza, na telefonie jedna kolumna: lista, potem formularz. H1 to „Bands”, pusty stan „You have no bands yet” z drugim zdaniem „Create one here, or open an invite link from a bandmate.”
 
 #### 2. Strona zespołu
 
@@ -231,7 +231,7 @@ Dwa główne widoki dostają układy na komputer i telefon.
 
 **Intent**: Strona 404 zespołu ma wyjaśniać sytuację i dawać drogę powrotu.
 
-**Contract**: Status 404, nagłówek „Not found” użyty raz, jedno zdanie, które nie zdradza, czy zespół istnieje, i link „Back to your bands”.
+**Contract**: Status 404, nagłówek „Not found” użyty raz, zdanie „This band doesn't exist, or you don't have access to it.” (nie zdradza, czy zespół istnieje) i link „Back to your bands”.
 
 #### 5. Podgląd stanów
 
@@ -381,6 +381,7 @@ Bez migracji danych. Wycofanie to revert PR.
 - Zmiana i lista widoków: `context/changes/unify-ui-theme/change.md`
 - Podgląd motywu (prywatny, wariant „Głęboki fiolet”): https://claude.ai/artifact/CUAKBoJEuA6vHcnasaeJRb
 - Podgląd koloru detali (prywatny, wariant „Jasny ametyst”): https://claude.ai/artifact/E35HDiokM5TE3PmWbgnD75
+- Zaakceptowane układy widoków (prywatne): https://claude.ai/artifact/FN1cMpf3H5ar5mgcNrMVrD
 - Strona zespołu: TIDAL https://mobbin.com/screens/b013a78e-2ce2-4ddd-a70b-3f09261052ff, Record Club https://mobbin.com/screens/f11bf017-f7b6-4255-ae42-b1251896459b
 - Panel i dashboard: Gumloop https://mobbin.com/screens/e5c5297e-683d-4257-b533-62cc364bc55d
 - Logowanie: Neon https://mobbin.com/screens/d5e839b2-2efa-4df7-a798-5c571b544790, Better Stack https://mobbin.com/screens/0c7a26d6-db6b-433c-bd7c-eec3f2c16762
@@ -396,29 +397,29 @@ Bez migracji danych. Wycofanie to revert PR.
 
 #### Automated
 
-- [x] 1.1 Lint przechodzi
-- [x] 1.2 Typy przechodzą
-- [x] 1.3 Build przechodzi
-- [x] 1.4 Żaden import nie wskazuje na przeniesione pliki w `components/auth/`
+- [x] 1.1 Lint przechodzi — 00d2d7e
+- [x] 1.2 Typy przechodzą — 00d2d7e
+- [x] 1.3 Build przechodzi — 00d2d7e
+- [x] 1.4 Żaden import nie wskazuje na przeniesione pliki w `components/auth/` — 00d2d7e
 
 #### Manual
 
-- [x] 1.5 `/dev/dashboard-states` pokazuje kontrolki w nowym motywie w 1440 i 375 px, z widocznym fokusem i błędem
-- [x] 1.6 Logowanie i rejestracja są czytelne mimo starego tła
+- [x] 1.5 `/dev/dashboard-states` pokazuje kontrolki w nowym motywie w 1440 i 375 px, z widocznym fokusem i błędem — 00d2d7e
+- [x] 1.6 Logowanie i rejestracja są czytelne mimo starego tła — 00d2d7e
 
 ### Phase 2: Powłoka i usunięcie startera
 
 #### Automated
 
-- [ ] 2.1 Lint, typy i build przechodzą
-- [ ] 2.2 Smoke przechodzi na preview
-- [ ] 2.3 Testy HTTP przechodzą na preview
-- [ ] 2.4 Playwright przechodzi
+- [x] 2.1 Lint, typy i build przechodzą
+- [x] 2.2 Smoke przechodzi na preview
+- [x] 2.3 Testy HTTP przechodzą na preview
+- [x] 2.4 Playwright przechodzi
 
 #### Manual
 
-- [ ] 2.5 Wejście na `/` prowadzi na logowanie albo dashboard, bez mignięcia startera
-- [ ] 2.6 Panel na komputerze i menu na telefonie pozwalają zmienić zespół i się wylogować, także z klawiatury
+- [x] 2.5 Wejście na `/` prowadzi na logowanie albo dashboard, bez mignięcia startera
+- [x] 2.6 Panel na komputerze i menu na telefonie pozwalają zmienić zespół i się wylogować, także z klawiatury
 
 ### Phase 3: Dashboard i strona zespołu
 
