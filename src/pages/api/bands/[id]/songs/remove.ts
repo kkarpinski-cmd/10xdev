@@ -24,9 +24,12 @@ export const POST: APIRoute = async (context) => {
     await removeSong(supabase, bandId, typeof songId === "string" ? songId : "");
     return context.redirect(bandPath);
   } catch (error) {
-    // Any other message is a raw database error, for example for a malformed band id, and stays on the server.
-    const message =
-      error instanceof Error && error.message === SONG_REMOVE_ERROR ? error.message : "Could not remove the song";
-    return context.redirect(`${bandPath}?songError=${encodeURIComponent(message)}`);
+    if (error instanceof Error && error.message === SONG_REMOVE_ERROR) {
+      return context.redirect(`${bandPath}?songError=${encodeURIComponent(error.message)}`);
+    }
+    // Any other message is a raw database error, for example for a malformed band id, so it is only logged.
+    // eslint-disable-next-line no-console -- the only trace of an unexpected database error
+    console.error("Could not remove the song", error);
+    return context.redirect(`${bandPath}?songError=${encodeURIComponent("Could not remove the song")}`);
   }
 };

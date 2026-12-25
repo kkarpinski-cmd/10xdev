@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, Music, Plus, User } from "lucide-react";
 import { FormField } from "@/components/auth/FormField";
 import { ServerError } from "@/components/auth/ServerError";
@@ -34,6 +34,19 @@ export default function AddSongForm({ bandId, serverError }: Props) {
   const [artist, setArtist] = useState("");
   const [url, setUrl] = useState("");
   const [errors, setErrors] = useState<Errors>({});
+  // useFormStatus does not report a plain POST, and a second submit would come back as a duplicate.
+  const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => {
+    // The Back button can restore this page with its old state.
+    function handlePageShow(event: PageTransitionEvent) {
+      if (event.persisted) setSubmitted(false);
+    }
+    window.addEventListener("pageshow", handlePageShow);
+    return () => {
+      window.removeEventListener("pageshow", handlePageShow);
+    };
+  }, []);
 
   function validate() {
     const next: Errors = {};
@@ -45,7 +58,9 @@ export default function AddSongForm({ bandId, serverError }: Props) {
   }
 
   function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
-    if (!validate()) {
+    if (validate()) {
+      setSubmitted(true);
+    } else {
       event.preventDefault();
     }
   }
@@ -103,7 +118,7 @@ export default function AddSongForm({ bandId, serverError }: Props) {
 
       <ServerError message={serverError} />
 
-      <SubmitButton pendingText="Adding song..." icon={<Plus className="size-4" />}>
+      <SubmitButton pendingText="Adding song..." forcedPending={submitted} icon={<Plus className="size-4" />}>
         Add song
       </SubmitButton>
     </form>

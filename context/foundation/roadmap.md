@@ -149,6 +149,8 @@ Foundations below assume these are present and do NOT re-scaffold them.
 - **Blockers:** —
 - **Unknowns:**
   - Kto wchodzi do rundy, jeśli ktoś dołączy do zespołu po jej starcie? — Owner: user. Block: no.
+  - Co się dzieje, gdy autor usunie z puli utwór wylosowany do trwającej rundy? — Owner: user. Block: no.
+  - Losowanie musi działać w SQL, a nie na wyniku `listSongs`: API zwraca najwyżej 1000 wierszy (przegląd S-03, F3). — Owner: plan S-05. Block: no.
 - **Risk:** Runda startuje dopiero gdy da się zaprosić drugą osobę i w puli są utwory. Wcześniej „głos wszystkich” niczego nie sprawdza. Powiadomienie w aplikacji pojawia się tutaj po raz pierwszy.
 - **Status:** proposed
 

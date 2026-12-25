@@ -9,7 +9,7 @@ import {
 } from "@/lib/services/songs";
 import { createClient } from "@/lib/supabase";
 
-// Any other message is a raw database error, for example for a malformed band id, and stays on the server.
+// Any other message is a raw database error, for example for a malformed band id, so it is only logged.
 const SHOWN_ERRORS = new Set([
   SONG_TITLE_ERROR,
   SONG_ARTIST_ERROR,
@@ -48,8 +48,11 @@ export const POST: APIRoute = async (context) => {
     });
     return context.redirect(bandPath);
   } catch (error) {
-    const message =
-      error instanceof Error && SHOWN_ERRORS.has(error.message) ? error.message : "Could not add the song";
-    return context.redirect(`${bandPath}?songError=${encodeURIComponent(message)}`);
+    if (error instanceof Error && SHOWN_ERRORS.has(error.message)) {
+      return context.redirect(`${bandPath}?songError=${encodeURIComponent(error.message)}`);
+    }
+    // eslint-disable-next-line no-console -- the only trace of an unexpected database error
+    console.error("Could not add the song", error);
+    return context.redirect(`${bandPath}?songError=${encodeURIComponent("Could not add the song")}`);
   }
 };

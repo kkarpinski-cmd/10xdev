@@ -1,7 +1,7 @@
 ---
 change_id: add-song-to-pool
 title: Add song to pool
-status: implemented
+status: impl_reviewed
 created: 2026-12-25
 updated: 2026-12-25
 archived_at: null
