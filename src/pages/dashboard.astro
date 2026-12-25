@@ -1,5 +1,7 @@
 ---
+import BandCard from "@/components/bands/BandCard.astro";
 import CreateBandForm from "@/components/bands/CreateBandForm";
+import EmptyBands from "@/components/bands/EmptyBands.astro";
 import { Card } from "@/components/ui/card";
 import AppLayout from "@/layouts/AppLayout.astro";
 import { listMyBands } from "@/lib/services/bands";
@@ -12,44 +14,24 @@ let bands: Awaited<ReturnType<typeof listMyBands>> = [];
 if (supabase) {
   bands = await listMyBands(supabase);
 }
-
-const formatCreatedAt = new Intl.DateTimeFormat("en", {
-  year: "numeric",
-  month: "short",
-  day: "numeric",
-  hour: "numeric",
-  minute: "2-digit",
-  second: "2-digit",
-});
 ---
 
 <AppLayout title="Dashboard" bands={bands}>
-  <div class="mx-auto flex w-full max-w-lg flex-col gap-6">
-    <h1 class="text-2xl font-semibold">Bands</h1>
+  <h1 class="mb-5 text-2xl font-bold tracking-tight lg:mb-7 lg:text-3xl">Bands</h1>
+  <div class="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-8">
     {bands.length === 0 ? (
-      <p class="text-muted-foreground">You have no bands yet</p>
+      <EmptyBands />
     ) : (
-      <ul class="flex flex-col gap-3">
+      <ul class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-1 lg:gap-4 xl:grid-cols-2">
         {bands.map((band) => (
           <li>
-            <a href={`/bands/${band.id}`} class="block">
-              <Card className="px-6 transition-colors hover:bg-accent">
-                <div class="flex flex-col gap-1">
-                  <p class="font-medium">{band.name}</p>
-                  {band.role === "owner" && <p class="text-sm text-muted-foreground">Owner</p>}
-                  <p class="text-sm text-muted-foreground">
-                    <time datetime={band.createdAt}>{formatCreatedAt.format(new Date(band.createdAt))}</time>
-                  </p>
-                  <p class="text-xs text-muted-foreground">{band.id.slice(0, 8)}</p>
-                </div>
-              </Card>
-            </a>
+            <BandCard band={band} />
           </li>
         ))}
       </ul>
     )}
-    <Card className="px-6">
-      <div class="flex flex-col gap-6">
+    <Card className="p-5">
+      <div class="flex flex-col gap-4">
         <h2 class="text-lg font-semibold">Create a band</h2>
         <CreateBandForm serverError={error} client:load />
       </div>

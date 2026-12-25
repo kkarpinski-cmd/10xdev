@@ -11,6 +11,10 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const files = [
   "src/pages/dashboard.astro",
   "src/pages/dev/dashboard-states.astro",
+  "src/components/bands/BandCard.astro",
+  "src/components/bands/EmptyBands.astro",
+  "src/components/bands/RoleTag.astro",
+  "src/components/bands/SongPool.astro",
   "src/components/forms/FormField.tsx",
   "src/components/forms/ServerError.tsx",
   "src/components/forms/SubmitButton.tsx",

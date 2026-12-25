@@ -27,7 +27,7 @@ export default function RemoveSongButton({ bandId, songId, title, artist }: Prop
         type="button"
         variant="ghost"
         size="sm"
-        className="text-muted-foreground"
+        className="text-muted-foreground -mr-2.5 h-11 lg:h-8"
         aria-label={`Remove ${title} by ${artist}`}
         disabled={submitted}
         onClick={handleRemove}

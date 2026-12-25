@@ -1,12 +1,17 @@
 ---
+import AddSongCard from "@/components/bands/AddSongCard.astro";
 import InviteLink from "@/components/bands/InviteLink";
+import RoleTag from "@/components/bands/RoleTag.astro";
 import SongPool from "@/components/bands/SongPool.astro";
+import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import AppLayout from "@/layouts/AppLayout.astro";
+import { formatDate } from "@/lib/format-date";
 import { getMyBand, listMyBands } from "@/lib/services/bands";
 import { getBandInviteToken } from "@/lib/services/invites";
 import { listSongs } from "@/lib/services/songs";
 import { createClient } from "@/lib/supabase";
+import { cn } from "@/lib/utils";
 
 const bandId = Astro.params.id;
 const error = Astro.url.searchParams.get("error");
@@ -26,48 +31,45 @@ const [songs, inviteToken] = await Promise.all([
   supabase && band?.role === "owner" ? getBandInviteToken(supabase, band.id) : null,
 ]);
 const inviteUrl = inviteToken ? new URL(`/invite/${inviteToken}`, Astro.url.origin).href : null;
-
-const createdAt = band
-  ? new Intl.DateTimeFormat("en", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-      second: "2-digit",
-    }).format(new Date(band.createdAt))
-  : "";
-
-const roleLabel = band?.role === "owner" ? "Owner" : "Member";
 ---
 
 <AppLayout title={band ? band.name : "Not found"} bands={bands} currentBandId={band?.id}>
-  <div class="flex flex-col items-center gap-6">
-    {band ? (
-      <div class="w-full max-w-sm rounded-2xl border border-white/10 bg-white/10 p-8 text-center text-white backdrop-blur-xl">
-        <h1 class="mb-2 bg-gradient-to-r from-blue-200 to-purple-200 bg-clip-text text-3xl font-bold text-transparent">
-          {band.name}
-        </h1>
-        <p class="text-blue-100/80">{roleLabel}</p>
-        <p class="mt-2 text-sm text-blue-100/50">
-          <time datetime={band.createdAt}>{createdAt}</time>
-        </p>
+  {band ? (
+    <>
+      <div class="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2 lg:mb-7">
+        <h1 class="min-w-0 text-2xl font-bold tracking-tight wrap-anywhere lg:text-3xl">{band.name}</h1>
+        <RoleTag role={band.role} />
+        <time datetime={band.createdAt} class="text-sm text-muted-foreground">
+          {formatDate(band.createdAt)}
+        </time>
       </div>
-    ) : (
-      <p class="text-white">Not found</p>
-    )}
-    {band && (
-      <div class="w-full max-w-sm">
-        <SongPool bandId={band.id} songs={songs} serverError={songError} />
+      {/* The flexible second row takes the height of a long pool, so the invite stays right under the form. */}
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-8 lg:gap-y-5">
+        <div class="lg:col-start-1 lg:row-span-2 lg:row-start-1">
+          <SongPool bandId={band.id} songs={songs} />
+        </div>
+        <div id="song-form" class="scroll-mt-20 lg:col-start-2 lg:row-start-1">
+          <AddSongCard bandId={band.id} serverError={songError} />
+        </div>
+        {band.role === "owner" && (
+          <div class="lg:col-start-2 lg:row-start-2">
+            <Card className="p-5">
+              <div class="flex flex-col gap-4">
+                <h2 class="text-lg font-semibold">Invite link</h2>
+                <InviteLink bandId={band.id} inviteUrl={inviteUrl} serverError={error} client:load />
+              </div>
+            </Card>
+          </div>
+        )}
       </div>
-    )}
-    {band?.role === "owner" && (
-      <div class="w-full max-w-sm">
-        <Card className="px-6">
-          <h2 class="text-lg font-semibold">Invite link</h2>
-          <InviteLink bandId={band.id} inviteUrl={inviteUrl} serverError={error} client:load />
-        </Card>
-      </div>
-    )}
-  </div>
+    </>
+  ) : (
+    <div class="mx-auto flex max-w-sm flex-col items-center gap-4 py-32 text-center lg:py-60">
+      <h1 class="text-3xl font-bold tracking-tight">Not found</h1>
+      <p class="text-balance text-muted-foreground">This band doesn't exist, or you don't have access to it.</p>
+      <a href="/dashboard" class:list={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11")}>
+        Back to your bands
+      </a>
+    </div>
+  )}
 </AppLayout>

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link, Music, Plus, User } from "lucide-react";
 import { FormField } from "@/components/forms/FormField";
 import { ServerError } from "@/components/forms/ServerError";
@@ -36,6 +36,12 @@ export default function AddSongForm({ bandId, serverError }: Props) {
   const [errors, setErrors] = useState<Errors>({});
   // useFormStatus does not report a plain POST, and a second submit would come back as a duplicate.
   const [submitted, setSubmitted] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    // On a phone the form is below the pool, so a refusal would otherwise be off screen.
+    if (serverError) formRef.current?.scrollIntoView({ block: "nearest" });
+  }, [serverError]);
 
   useEffect(() => {
     // The Back button can restore this page with its old state.
@@ -67,6 +73,7 @@ export default function AddSongForm({ bandId, serverError }: Props) {
 
   return (
     <form
+      ref={formRef}
       method="POST"
       action={`/api/bands/${encodeURIComponent(bandId)}/songs`}
       className="space-y-4"

@@ -61,7 +61,7 @@ Kolory żyją w rolach shadcn w `global.css`, a `dark` jest ustawiony raz na `<h
 
 ## Open Risks & Assumptions
 
-- Na telefonie formularz utworu stoi nad pulą, żeby błąd był od razu widoczny. Makieta koloru pokazywała tam sam przycisk.
+- Na telefonie pula stoi nad formularzem utworu (decyzja po obejrzeniu fazy 3). Po błędzie serwera strona przewija się do formularza.
 - Logowanie na komputerze dostaje panel marki obok formularza. Makieta pokazywała sam wyśrodkowany formularz.
 - Dwa zespoły o tej samej nazwie, roli i dacie będą wyglądały tak samo.
 - Przycisk główny ma kontrast 3,1:1 z kartą, blisko zalecanego minimum 3:1.

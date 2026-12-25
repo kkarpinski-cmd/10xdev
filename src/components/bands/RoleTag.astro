@@ -1,0 +1,13 @@
+---
+import type { BandRole } from "@/types";
+
+interface Props {
+  role: BandRole;
+}
+
+const { role } = Astro.props;
+const label = role === "owner" ? "Owner" : "Member";
+const colorClass = role === "owner" ? "bg-accent text-accent-foreground" : "bg-muted text-muted-foreground";
+---
+
+<span class:list={["shrink-0 rounded-full px-2.5 py-0.5 text-sm font-semibold", colorClass]}>{label}</span>

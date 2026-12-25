@@ -1,11 +1,15 @@
 ---
 import { createElement } from "react";
 import { Music, Plus } from "lucide-react";
+import BandCard from "@/components/bands/BandCard.astro";
+import EmptyBands from "@/components/bands/EmptyBands.astro";
+import SongPool from "@/components/bands/SongPool.astro";
 import { FormField } from "@/components/forms/FormField";
 import { ServerError } from "@/components/forms/ServerError";
 import { SubmitButton } from "@/components/forms/SubmitButton";
 import { Card } from "@/components/ui/card";
 import Layout from "@/layouts/Layout.astro";
+import type { Band, BandRole, Song } from "@/types";
 
 const musicIcon = createElement(Music, { className: "size-4" });
 const plusIcon = createElement(Plus, { className: "size-4" });
@@ -16,75 +20,74 @@ function noop(_value: string): void {
 
 const bandNameError = "Band name must be 1–80 characters";
 
-const band: {
-  id: string;
-  name: string;
-  role: "owner" | "member";
-  createdAt: string;
-} = {
+const band: Band & { role: BandRole } = {
   id: "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
   name: "Night Shift",
   role: "owner",
   createdAt: "2026-04-12T15:04:05.000Z",
 };
 
-const formatCreatedAt = new Intl.DateTimeFormat("en", {
-  year: "numeric",
-  month: "short",
-  day: "numeric",
-  hour: "numeric",
-  minute: "2-digit",
-  second: "2-digit",
-});
+const memberBand: Band & { role: BandRole } = {
+  id: "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+  name: "TheUnbreakablyLongBandNameThatHasNoSpacesAndStillMustFitInsideTheCardOnEveryPhone",
+  role: "member",
+  createdAt: "2026-05-02T09:30:00.000Z",
+};
+
+const songs: Song[] = [
+  {
+    id: "c3d4e5f6-a7b8-9012-cdef-123456789012",
+    title: "Dreams",
+    artist: "Fleetwood Mac",
+    url: "https://www.youtube.com/watch?v=example",
+    createdAt: "2026-05-03T18:00:00.000Z",
+    addedByMe: true,
+  },
+  {
+    id: "d4e5f6a7-b8c9-0123-def1-234567890123",
+    title: "Seven Nation Army",
+    artist: "The White Stripes",
+    url: "https://open.spotify.com/track/example",
+    createdAt: "2026-05-02T18:00:00.000Z",
+    addedByMe: false,
+  },
+  {
+    id: "e5f6a7b8-c9d0-1234-ef12-345678901234",
+    title:
+      "A Very Long Song Title That Keeps Going Through Every Verse, Chorus and Bridge (Live at the Rehearsal Room)",
+    artist: "AnArtistNameWithoutAnySpacesThatIsMuchLongerThanTheColumnItIsShownIn",
+    url: "https://a-very-long-subdomain-for-a-music-archive.recordings.example.com/live",
+    createdAt: "2026-05-01T18:00:00.000Z",
+    addedByMe: true,
+  },
+];
 ---
 
 <Layout title="Dashboard states">
-  <div class="dark bg-background text-foreground min-h-screen">
-    <div class="mx-auto flex w-full max-w-lg flex-col gap-6 p-4">
+  <div class="min-h-screen">
+    <div class="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4">
       <h1 class="text-2xl font-semibold">Dashboard states</h1>
 
-      <section class="flex flex-col gap-3">
+      <section class="flex max-w-lg flex-col gap-3">
         <h2 class="text-sm font-medium text-muted-foreground">default</h2>
         <ul class="flex flex-col gap-3">
           <li>
-            <a href={`/bands/${band.id}`} class="block">
-              <Card className="px-6 transition-colors hover:bg-accent">
-                <div class="flex flex-col gap-1">
-                  <p class="font-medium">{band.name}</p>
-                  {band.role === "owner" && <p class="text-sm text-muted-foreground">Owner</p>}
-                  <p class="text-sm text-muted-foreground">
-                    <time datetime={band.createdAt}>{formatCreatedAt.format(new Date(band.createdAt))}</time>
-                  </p>
-                  <p class="text-xs text-muted-foreground">{band.id.slice(0, 8)}</p>
-                </div>
-              </Card>
-            </a>
+            <BandCard band={band} />
           </li>
-        </ul>
-      </section>
-
-      <section class="flex flex-col gap-3">
-        <h2 class="text-sm font-medium text-muted-foreground">hover</h2>
-        <ul class="flex flex-col gap-3">
           <li>
-            <a href={`/bands/${band.id}`} class="block">
-              <Card className="bg-accent px-6 transition-colors">
-                <div class="flex flex-col gap-1">
-                  <p class="font-medium">{band.name}</p>
-                  {band.role === "owner" && <p class="text-sm text-muted-foreground">Owner</p>}
-                  <p class="text-sm text-muted-foreground">
-                    <time datetime={band.createdAt}>{formatCreatedAt.format(new Date(band.createdAt))}</time>
-                  </p>
-                  <p class="text-xs text-muted-foreground">{band.id.slice(0, 8)}</p>
-                </div>
-              </Card>
-            </a>
+            <BandCard band={memberBand} />
           </li>
         </ul>
       </section>
 
-      <section class="flex flex-col gap-3">
+      <section class="flex max-w-lg flex-col gap-3">
+        <h2 class="text-sm font-medium text-muted-foreground">hover</h2>
+        <BandCard band={band} class="border-accent-foreground/50" />
+      </section>
+
+      <section class="flex max-w-lg flex-col gap-3">
         <h2 class="text-sm font-medium text-muted-foreground">focus-visible</h2>
+        <BandCard band={band} class="ring-2 ring-ring" />
         <Card className="px-6">
           <form
             class="flex flex-col gap-4 [&_button]:border-ring [&_button]:ring-2 [&_button]:ring-ring [&_input]:border-ring [&_input]:ring-2 [&_input]:ring-ring"
@@ -105,7 +108,7 @@ const formatCreatedAt = new Intl.DateTimeFormat("en", {
         </Card>
       </section>
 
-      <section class="flex flex-col gap-3">
+      <section class="flex max-w-lg flex-col gap-3">
         <h2 class="text-sm font-medium text-muted-foreground">disabled</h2>
         <Card className="px-6">
           <form onsubmit="event.preventDefault()">
@@ -116,7 +119,7 @@ const formatCreatedAt = new Intl.DateTimeFormat("en", {
         </Card>
       </section>
 
-      <section class="flex flex-col gap-3">
+      <section class="flex max-w-lg flex-col gap-3">
         <h2 class="text-sm font-medium text-muted-foreground">error</h2>
         <Card className="px-6">
           <div class="flex flex-col gap-4">
@@ -134,12 +137,12 @@ const formatCreatedAt = new Intl.DateTimeFormat("en", {
         </Card>
       </section>
 
-      <section class="flex flex-col gap-3">
+      <section class="flex max-w-lg flex-col gap-3">
         <h2 class="text-sm font-medium text-muted-foreground">empty</h2>
-        <p class="text-muted-foreground">You have no bands yet</p>
+        <EmptyBands />
       </section>
 
-      <section class="flex flex-col gap-3">
+      <section class="flex max-w-lg flex-col gap-3">
         <h2 class="text-sm font-medium text-muted-foreground">loading</h2>
         <Card className="px-6">
           <form onsubmit="event.preventDefault()">
@@ -148,6 +151,16 @@ const formatCreatedAt = new Intl.DateTimeFormat("en", {
             </SubmitButton>
           </form>
         </Card>
+      </section>
+
+      <section class="flex flex-col gap-3">
+        <h2 class="text-sm font-medium text-muted-foreground">empty pool</h2>
+        <SongPool bandId={band.id} songs={[]} />
+      </section>
+
+      <section class="flex flex-col gap-3">
+        <h2 class="text-sm font-medium text-muted-foreground">pool with own, other and long songs</h2>
+        <SongPool bandId={band.id} songs={songs} />
       </section>
 
       <p class="text-sm text-muted-foreground">

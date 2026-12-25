@@ -411,31 +411,31 @@ Bez migracji danych. Wycofanie to revert PR.
 
 #### Automated
 
-- [x] 2.1 Lint, typy i build przechodzą
-- [x] 2.2 Smoke przechodzi na preview
-- [x] 2.3 Testy HTTP przechodzą na preview
-- [x] 2.4 Playwright przechodzi
+- [x] 2.1 Lint, typy i build przechodzą — 23b8931
+- [x] 2.2 Smoke przechodzi na preview — 23b8931
+- [x] 2.3 Testy HTTP przechodzą na preview — 23b8931
+- [x] 2.4 Playwright przechodzi — 23b8931
 
 #### Manual
 
-- [x] 2.5 Wejście na `/` prowadzi na logowanie albo dashboard, bez mignięcia startera
-- [x] 2.6 Panel na komputerze i menu na telefonie pozwalają zmienić zespół i się wylogować, także z klawiatury
+- [x] 2.5 Wejście na `/` prowadzi na logowanie albo dashboard, bez mignięcia startera — 23b8931
+- [x] 2.6 Panel na komputerze i menu na telefonie pozwalają zmienić zespół i się wylogować, także z klawiatury — 23b8931
 
 ### Phase 3: Dashboard i strona zespołu
 
 #### Automated
 
-- [ ] 3.1 Lint, typy i build przechodzą
-- [ ] 3.2 Testy danych przechodzą
-- [ ] 3.3 Testy HTTP przechodzą na preview
-- [ ] 3.4 Playwright przechodzi
+- [x] 3.1 Lint, typy i build przechodzą
+- [x] 3.2 Testy danych przechodzą
+- [x] 3.3 Testy HTTP przechodzą na preview
+- [x] 3.4 Playwright przechodzi
 
 #### Manual
 
-- [ ] 3.5 Dashboard sprawdzony w 1440 i 375 px: pusty, z zespołami i z błędem formularza
-- [ ] 3.6 Strona zespołu sprawdzona w 1440 i 375 px: owner i member, pusta i pełna pula, błąd utworu, zaproszenie przed utworzeniem linku i po nim
-- [ ] 3.7 Długie nazwy i linki nie powodują przewijania w poziomie
-- [ ] 3.8 Dodanie i usunięcie utworu oraz kopiowanie i zmiana linku działają jak wcześniej
+- [x] 3.5 Dashboard sprawdzony w 1440 i 375 px: pusty, z zespołami i z błędem formularza
+- [x] 3.6 Strona zespołu sprawdzona w 1440 i 375 px: owner i member, pusta i pełna pula, błąd utworu, zaproszenie przed utworzeniem linku i po nim
+- [x] 3.7 Długie nazwy i linki nie powodują przewijania w poziomie
+- [x] 3.8 Dodanie i usunięcie utworu oraz kopiowanie i zmiana linku działają jak wcześniej
 
 ### Phase 4: Logowanie, rejestracja, potwierdzenie, zaproszenie
 
