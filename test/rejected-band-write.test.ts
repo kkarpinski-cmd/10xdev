@@ -7,6 +7,8 @@ import { signInFreshUser } from "./helpers/sign-in";
 const EMAIL_PREFIX = "rejected-band-write-";
 const PASSWORD = "Rejected-Band-Write-Passw0rd!";
 const NAME_LENGTH_ERROR = "Band name must be 1\u201380 characters";
+// Each signed-in user waits 1.1 s, and a skewed JWT can add up to 5 s of retries.
+const TIMEOUT_MS = 30_000;
 const createdUserIds: string[] = [];
 const createdBandIds: string[] = [];
 
@@ -48,7 +50,7 @@ async function expectNameRejected(client: SignedInClient, name: string): Promise
   expect(addedIds).toHaveLength(0);
 }
 
-describe("rejected band write", () => {
+describe("rejected band write", { timeout: TIMEOUT_MS }, () => {
   it("does not keep an owner membership written by another user", async () => {
     const userA = await signInFreshUser(EMAIL_PREFIX, PASSWORD, createdUserIds);
     const bandAId = await withJwtSkewRetry(() => createBand(userA, "Write A"));

@@ -1,7 +1,11 @@
 ---
 import SetlistSizeForm from "@/components/bands/SetlistSizeForm";
+import { formButtonClass } from "@/components/forms/form-button";
 import { ServerError } from "@/components/forms/ServerError";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { SETLIST_SIZE_MAX, SETLIST_SIZE_MIN } from "@/lib/services/bands";
+import { cn } from "@/lib/utils";
 import type { BandRole } from "@/types";
 
 interface Props {
@@ -18,7 +22,32 @@ const { bandId, role, setlistSize, serverError } = Astro.props;
   <div class="flex flex-col gap-4">
     <h2 class="text-lg font-semibold">Setlist size</h2>
     {role === "owner" ? (
-      <SetlistSizeForm bandId={bandId} setlistSize={setlistSize} serverError={serverError} client:load />
+      <>
+        <SetlistSizeForm bandId={bandId} setlistSize={setlistSize} serverError={serverError} client:load />
+        {/* The buttons of the form above need JavaScript, so without it this plain field takes its place. */}
+        <form
+          method="POST"
+          action={`/api/bands/${encodeURIComponent(bandId)}/setlist-size`}
+          class="hidden flex-col gap-4 noscript:flex"
+        >
+          <label class="flex flex-col gap-4 text-sm text-muted-foreground">
+            How many top-rated songs from each round make the setlist
+            <input
+              type="number"
+              name="size"
+              value={setlistSize}
+              min={SETLIST_SIZE_MIN}
+              max={SETLIST_SIZE_MAX}
+              required
+              class="h-11 w-full rounded-md border border-input bg-background px-3 text-base text-foreground outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring"
+            />
+          </label>
+          <ServerError message={serverError} />
+          <Button type="submit" className={cn(formButtonClass, "font-semibold")}>
+            Save
+          </Button>
+        </form>
+      </>
     ) : (
       <>
         <p class="text-sm text-muted-foreground">

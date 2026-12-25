@@ -6,6 +6,8 @@ import { signInFreshUser } from "./helpers/sign-in";
 
 const EMAIL_PREFIX = "own-band-read-";
 const PASSWORD = "Own-Band-Read-Passw0rd!";
+// Each signed-in user waits 1.1 s, and a skewed JWT can add up to 5 s of retries.
+const TIMEOUT_MS = 30_000;
 const createdUserIds: string[] = [];
 const createdBandIds: string[] = [];
 
@@ -15,7 +17,7 @@ afterEach(async () => {
   await removeRowsThisRunCreated({ bandIds, userIds });
 });
 
-describe("own-band read", () => {
+describe("own-band read", { timeout: TIMEOUT_MS }, () => {
   it("does not return another user's band id", async () => {
     const userA = await signInFreshUser(EMAIL_PREFIX, PASSWORD, createdUserIds);
     const bandAId = await withJwtSkewRetry(() => createBand(userA, "Read A"));

@@ -1,4 +1,5 @@
 ---
+import FlashToast from "@/components/FlashToast";
 import AddSongCard from "@/components/bands/AddSongCard.astro";
 import InviteLink from "@/components/bands/InviteLink";
 import RoleTag from "@/components/bands/RoleTag.astro";
@@ -21,6 +22,7 @@ const error = Astro.url.searchParams.get("error");
 const songError = Astro.url.searchParams.get("songError");
 const removeError = Astro.url.searchParams.get("removeError");
 const sizeError = Astro.url.searchParams.get("sizeError");
+const sizeSaved = Astro.url.searchParams.has("sizeSaved");
 const user = Astro.locals.user;
 const supabase = createClient(Astro.request.headers, Astro.cookies);
 
@@ -67,6 +69,13 @@ const actionClass = cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11
 >
   {band ? (
     <>
+      {sizeSaved && band.role === "owner" && (
+        <FlashToast
+          message={`Setlist size saved: ${band.setlistSize} ${band.setlistSize === 1 ? "song" : "songs"}`}
+          param="sizeSaved"
+          client:load
+        />
+      )}
       <div class="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2 lg:mb-7">
         <h1 class="min-w-0 text-2xl font-bold tracking-tight wrap-anywhere lg:text-3xl">{band.name}</h1>
         <RoleTag role={band.role} />

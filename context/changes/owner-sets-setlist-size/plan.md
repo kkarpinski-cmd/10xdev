@@ -203,6 +203,14 @@ Istniejące zespoły dostają 3 z wartości domyślnej. Kolejność wdrożenia: 
 - Układ: `context/changes/owner-sets-setlist-size/mockup/setlist-size.png`
 - Referencje z Mobbin: [Booking.com](https://mobbin.com/screens/4cb99863-fca3-449e-8a7d-5c4f70897a7e), [Churnkey](https://mobbin.com/screens/1da23f5f-324c-4a2f-afff-daa24d465e42), [Shangri-La Circle](https://mobbin.com/screens/d21be7b4-fcf6-4b74-9600-a4b29ab5fb31), [Cherrypick](https://mobbin.com/screens/0bb449a6-4beb-43c8-a000-b8b1710a51a0)
 
+## Addendum po przeglądzie implementacji (2026-12-25)
+
+Zmiany zamówione przez użytkownika po `reviews/impl-review.md`:
+
+- Udany zapis wraca na `/bands/{id}?sizeSaved=1#setlist-size`, a owner widzi toast „Setlist size saved: 5 songs” (wersja B z mockupu: `bg-accent` z fioletową ramką, na dole na środku). Toast znika po 4 s, a parametr znika z adresu. Błędy zostają w karcie. Wspólny komponent: `src/components/FlashToast.tsx` na `sonner` z rejestru shadcn, bez `next-themes`. Inne formularze go jeszcze nie używają.
+- Bez JavaScriptu karta ownera pokazuje zwykłe pole liczbowe zamiast przycisków − / +.
+- Powrót z pamięci przeglądarki przeładowuje stronę tylko wtedy, gdy wysłano z niej formularz „Setlist size”.
+
 ## Progress
 
 > Convention: `- [ ]` pending, `- [x]` done. Append ` — <commit sha>` when a step lands. Do not rename step titles. See `references/progress-format.md`.
@@ -224,16 +232,16 @@ Istniejące zespoły dostają 3 z wartości domyślnej. Kolejność wdrożenia: 
 
 #### Automated
 
-- [x] 2.1 Lint przechodzi: `npm run lint`
-- [x] 2.2 Typy i build przechodzą: `npm run build`
-- [x] 2.3 Testy danych przechodzą: `npm test`
-- [x] 2.4 Testy HTTP przechodzą na świeżym preview: `npm run test:http`
-- [x] 2.5 Smoke przechodzi: `BASE_URL=http://localhost:4321 npm run smoke`
-- [x] 2.6 Skan kolorów obejmuje nowe komponenty i przechodzi: `node scripts/check-dashboard-tokens.mjs`
+- [x] 2.1 Lint przechodzi: `npm run lint` — 61be764
+- [x] 2.2 Typy i build przechodzą: `npm run build` — 61be764
+- [x] 2.3 Testy danych przechodzą: `npm test` — 61be764
+- [x] 2.4 Testy HTTP przechodzą na świeżym preview: `npm run test:http` — 61be764
+- [x] 2.5 Smoke przechodzi: `BASE_URL=http://localhost:4321 npm run smoke` — 61be764
+- [x] 2.6 Skan kolorów obejmuje nowe komponenty i przechodzi: `node scripts/check-dashboard-tokens.mjs` — 61be764
 
 #### Manual
 
-- [x] 2.7 Strona zespołu w 1440 i 375 px zgadza się z mockupem dla ownera i członka, także przy długiej puli; po błędzie karta pokazuje liczbę z bazy
-- [x] 2.8 Owner zmienia liczbę i zapisuje ją samą klawiaturą, a po zapisie widzi kartę z nową liczbą
-- [x] 2.9 Błąd z serwera pojawia się w karcie „Setlist size”, a nie w innej karcie
+- [x] 2.7 Strona zespołu w 1440 i 375 px zgadza się z mockupem dla ownera i członka, także przy długiej puli; po błędzie karta pokazuje liczbę z bazy — 61be764
+- [x] 2.8 Owner zmienia liczbę i zapisuje ją samą klawiaturą, a po zapisie widzi kartę z nową liczbą — 61be764
+- [x] 2.9 Błąd z serwera pojawia się w karcie „Setlist size”, a nie w innej karcie — 61be764
 - [ ] 2.10 Migracja weszła na hostowany Supabase przed wdrożeniem aplikacji, za osobną zgodą użytkownika

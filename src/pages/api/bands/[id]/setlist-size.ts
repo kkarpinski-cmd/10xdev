@@ -45,7 +45,7 @@ export const POST: APIRoute = async (context) => {
 
   try {
     await setSetlistSize(supabase, bandId, size);
-    return context.redirect(`${bandPath}#setlist-size`);
+    return context.redirect(`${bandPath}?sizeSaved=1#setlist-size`);
   } catch (error) {
     if (error instanceof Error && SHOWN_ERRORS.has(error.message)) {
       return refuse(error.message);

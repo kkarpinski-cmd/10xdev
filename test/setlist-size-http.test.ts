@@ -81,7 +81,7 @@ function visibleText(page: string): string {
 function expectSaved(response: { status: number; location: string }, bandId: string): void {
   expect(response.status).toBe(302);
   const target = locationUrl(response.location);
-  expect(target.pathname + target.search + target.hash).toBe(`/bands/${bandId}#setlist-size`);
+  expect(target.pathname + target.search + target.hash).toBe(`/bands/${bandId}?sizeSaved=1#setlist-size`);
 }
 
 function expectSizeError(response: { status: number; location: string }, bandId: string, message: string): void {
@@ -108,6 +108,10 @@ describe("setlist size http", { timeout: TIMEOUT_MS }, () => {
     expect(visibleText(memberPage)).toContain("Top 5 songs from each round make the setlist");
     expect(sizeInForm(memberPage)).toBeUndefined();
 
+    const confirmation = "Setlist size saved: 5 songs";
+    expect((await request(owner, `/bands/${bandId}?sizeSaved=1`)).body).toContain(confirmation);
+    expect((await request(member, `/bands/${bandId}?sizeSaved=1`)).body).not.toContain(confirmation);
+
     expectSaved(await postSize(owner, bandId, "1"), bandId);
     expect(visibleText(await bandPage(member, bandId))).toContain("The top song from each round makes the setlist");
   });
@@ -127,7 +131,11 @@ describe("setlist size http", { timeout: TIMEOUT_MS }, () => {
     const [before, fromSizeCard] = page.body.split("Setlist size</h2>");
     const [sizeCard, inviteCard] = fromSizeCard.split("Invite link</h2>");
     expect(before).not.toContain(RANGE_ERROR);
-    expect(sizeCard).toContain(RANGE_ERROR);
+    // Island props repeat the message in an attribute, so only the text proves that the owner sees it.
+    // The plain form for a browser without JavaScript has its own copy.
+    const [form, plainForm] = sizeCard.split("</astro-island>");
+    expect(visibleText(form)).toContain(RANGE_ERROR);
+    expect(visibleText(plainForm)).toContain(RANGE_ERROR);
     expect(inviteCard).not.toContain(RANGE_ERROR);
   });
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, Minus, Plus } from "lucide-react";
 import { ServerError } from "@/components/forms/ServerError";
 import { SubmitButton } from "@/components/forms/SubmitButton";
@@ -17,11 +17,13 @@ interface Props {
 export default function SetlistSizeForm({ bandId, setlistSize, serverError }: Props) {
   const [size, setSize] = useState(setlistSize);
   const [submitted, setSubmitted] = useState(false);
+  const sentRef = useRef(false);
 
   useEffect(() => {
     // The Back button can restore this page with a saved size that is no longer current.
+    // Without a save from this page, a reload would only clear what was typed in the song form.
     function handlePageShow(event: PageTransitionEvent) {
-      if (event.persisted) window.location.reload();
+      if (event.persisted && sentRef.current) window.location.reload();
     }
     window.addEventListener("pageshow", handlePageShow);
     return () => {
@@ -37,8 +39,9 @@ export default function SetlistSizeForm({ bandId, setlistSize, serverError }: Pr
     <form
       method="POST"
       action={`/api/bands/${encodeURIComponent(bandId)}/setlist-size`}
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-4 noscript:hidden"
       onSubmit={() => {
+        sentRef.current = true;
         setSubmitted(true);
       }}
     >

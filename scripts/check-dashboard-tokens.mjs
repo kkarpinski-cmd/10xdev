@@ -23,6 +23,7 @@ const files = [
   "src/components/AppNav.astro",
   "src/components/AppNavPanel.astro",
   "src/components/Banner.astro",
+  "src/components/FlashToast.tsx",
   "src/components/auth/SignInForm.tsx",
   "src/components/auth/SignUpForm.tsx",
   "src/components/bands/AddSongCard.astro",
@@ -42,6 +43,7 @@ const files = [
   "src/components/forms/SubmitButton.tsx",
   "src/components/forms/form-button.ts",
   "src/components/ui/card.tsx",
+  "src/components/ui/sonner.tsx",
 ];
 
 // 10x-ui hardcoded-value scan.
