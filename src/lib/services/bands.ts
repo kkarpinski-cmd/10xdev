@@ -7,6 +7,7 @@ export const SETLIST_SIZE_MIN = 1;
 export const SETLIST_SIZE_MAX = 10;
 export const SETLIST_SIZE_ERROR = "Setlist size must be 1–10 songs";
 export const SETLIST_SIZE_OWNER_ONLY_ERROR = "Only the owner can change the setlist size";
+export const SETLIST_SIZE_LOCKED_ERROR = "Setlist size cannot change during a voting round";
 
 interface Database {
   public: {
@@ -125,6 +126,35 @@ interface Database {
           },
         ];
       };
+      voting_rounds: {
+        Row: {
+          id: string;
+          band_id: string;
+          song_count: number;
+          started_at: string;
+        };
+        Insert: {
+          id?: string;
+          band_id: string;
+          song_count: number;
+          started_at?: string;
+        };
+        Update: {
+          id?: string;
+          band_id?: string;
+          song_count?: number;
+          started_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "voting_rounds_band_id_fkey";
+            columns: ["band_id"];
+            isOneToOne: true;
+            referencedRelation: "bands";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: Record<string, never>;
     Functions: {
@@ -155,6 +185,18 @@ interface Database {
       set_setlist_size: {
         Args: { target_band_id: string; new_size: number };
         Returns: undefined;
+      };
+      start_voting_round: {
+        Args: { target_band_id: string };
+        Returns: string;
+      };
+      cancel_voting_round: {
+        Args: { target_band_id: string; target_round_id: string };
+        Returns: undefined;
+      };
+      count_band_members: {
+        Args: { target_band_id: string };
+        Returns: number | null;
       };
     };
   };

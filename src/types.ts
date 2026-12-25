@@ -19,3 +19,9 @@ export interface Song {
   createdAt: string;
   addedByMe: boolean;
 }
+
+export interface VotingRound {
+  id: string;
+  songCount: number;
+  startedAt: string;
+}

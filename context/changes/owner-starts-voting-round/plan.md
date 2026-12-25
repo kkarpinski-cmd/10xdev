@@ -263,7 +263,7 @@ Do czasu S-06 i S-07 rundę kończy tylko anulowanie. S-07 doda stan zakończone
 
 #### Manual
 
-- [ ] 1.5 Losowanie nie faworyzuje utworów: w 200 losowaniach z puli 20 utworów, wycofanych na końcu z lokalnej bazy, każdy utwór pojawia się i żaden nie wchodzi zawsze
+- [x] 1.5 Losowanie nie faworyzuje utworów: w 200 losowaniach z puli 20 utworów, wycofanych na końcu z lokalnej bazy, każdy utwór pojawia się i żaden nie wchodzi zawsze
 
 ### Phase 2: Interfejs i testy HTTP
 

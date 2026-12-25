@@ -1,4 +1,5 @@
 import { databaseClient, type ServerSupabase } from "@/lib/services/bands";
+import { isUuid } from "@/lib/uuid";
 import type { Song } from "@/types";
 
 // The same sentences are raised by the database functions.
@@ -8,8 +9,7 @@ export const SONG_URL_ERROR = "Link must be an http:// or https:// address witho
 export const SONG_DUPLICATE_ERROR = "This song is already in the pool";
 export const SONG_MEMBERS_ONLY_ERROR = "Only band members can add songs";
 export const SONG_REMOVE_ERROR = "You can only remove songs you added";
-
-const SONG_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const SONG_IN_ROUND_ERROR = "This song is in the voting round. You can remove it when the round ends";
 
 /** Newest first. `userId` is the signed-in user; the author's id is not returned. */
 export async function listSongs(supabase: ServerSupabase, bandId: string, userId: string): Promise<Song[]> {
@@ -52,7 +52,7 @@ export async function addSong(
 }
 
 export async function removeSong(supabase: ServerSupabase, bandId: string, songId: string): Promise<void> {
-  if (!SONG_ID_PATTERN.test(songId)) {
+  if (!isUuid(songId)) {
     throw new Error(SONG_REMOVE_ERROR);
   }
 

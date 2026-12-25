@@ -14,8 +14,7 @@ import { getBandInviteToken } from "@/lib/services/invites";
 import { listSongs } from "@/lib/services/songs";
 import { createClient } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
-
-const BAND_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+import { isUuid } from "@/lib/uuid";
 
 const bandId = Astro.params.id;
 const error = Astro.url.searchParams.get("error");
@@ -26,8 +25,7 @@ const user = Astro.locals.user;
 const supabase = createClient(Astro.request.headers, Astro.cookies);
 
 async function loadBand() {
-  // Postgres rejects any other id with an error instead of finding nothing.
-  if (!supabase || !user || !bandId || !BAND_ID_PATTERN.test(bandId)) return null;
+  if (!supabase || !user || !bandId || !isUuid(bandId)) return null;
   const band = await getMyBand(supabase, bandId);
   if (!band) return null;
   const [songs, inviteToken] = await Promise.all([
