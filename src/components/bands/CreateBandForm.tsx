@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import { Music, Plus } from "lucide-react";
-import { FormField } from "@/components/auth/FormField";
-import { ServerError } from "@/components/auth/ServerError";
-import { SubmitButton } from "@/components/auth/SubmitButton";
+import { FormField } from "@/components/forms/FormField";
+import { ServerError } from "@/components/forms/ServerError";
+import { SubmitButton } from "@/components/forms/SubmitButton";
 import { BAND_NAME_ERROR } from "@/lib/services/bands";
 
 interface Props {

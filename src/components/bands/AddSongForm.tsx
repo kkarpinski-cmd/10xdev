@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { Link, Music, Plus, User } from "lucide-react";
-import { FormField } from "@/components/auth/FormField";
-import { ServerError } from "@/components/auth/ServerError";
-import { SubmitButton } from "@/components/auth/SubmitButton";
+import { FormField } from "@/components/forms/FormField";
+import { ServerError } from "@/components/forms/ServerError";
+import { SubmitButton } from "@/components/forms/SubmitButton";
 import { SONG_ARTIST_ERROR, SONG_TITLE_ERROR, SONG_URL_ERROR } from "@/lib/services/songs";
 
 // Only ASCII whitespace is refused here; the database decides about the rest.

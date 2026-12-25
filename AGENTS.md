@@ -54,3 +54,4 @@ Archive a finished change before its PR is merged: after the implementation revi
 - Komponenty: `src/components/ui`. Zanim napiszesz nowy, sprawdź ten katalog; brakujący dodaj z rejestru shadcn (`npx shadcn add`).
 - Views use role tokens instead of literal colors or arbitrary values.
 - The dashboard kitchen sink is `src/pages/dev/dashboard-states.astro`.
+- Before coding a new view or a new layout for an existing one, look for references in Mobbin (web and mobile), then show the user the proposed desktop and mobile layout with links to the references. Start coding only after they approve it. If Mobbin is unavailable, say so and still show the layout first.
