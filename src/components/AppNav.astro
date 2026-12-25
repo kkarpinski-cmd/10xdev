@@ -4,7 +4,8 @@ import AppNavPanel from "@/components/AppNavPanel.astro";
 import type { Band } from "@/types";
 
 interface Props {
-  bands: Band[];
+  /** `null` when the list could not be loaded. */
+  bands: Band[] | null;
   currentBandId?: string;
 }
 
@@ -37,3 +38,18 @@ const logoClass =
     </div>
   </details>
 </header>
+
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>("[data-app-menu]");
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !menu?.open) return;
+    menu.open = false;
+    menu.querySelector("summary")?.focus();
+  });
+
+  // The Back button can restore this page with the menu still open.
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted && menu) menu.open = false;
+  });
+</script>

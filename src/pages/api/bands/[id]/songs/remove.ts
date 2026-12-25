@@ -10,7 +10,7 @@ export const POST: APIRoute = async (context) => {
 
   const supabase = createClient(context.request.headers, context.cookies);
   if (!supabase) {
-    return context.redirect(`${bandPath}?songError=${encodeURIComponent("Supabase is not configured")}`);
+    return context.redirect(`${bandPath}?removeError=${encodeURIComponent("Supabase is not configured")}`);
   }
 
   const {
@@ -25,11 +25,11 @@ export const POST: APIRoute = async (context) => {
     return context.redirect(bandPath);
   } catch (error) {
     if (error instanceof Error && error.message === SONG_REMOVE_ERROR) {
-      return context.redirect(`${bandPath}?songError=${encodeURIComponent(error.message)}`);
+      return context.redirect(`${bandPath}?removeError=${encodeURIComponent(error.message)}`);
     }
     // Any other message is a raw database error, for example for a malformed band id, so it is only logged.
     // eslint-disable-next-line no-console -- the only trace of an unexpected database error
     console.error("Could not remove the song", error);
-    return context.redirect(`${bandPath}?songError=${encodeURIComponent("Could not remove the song")}`);
+    return context.redirect(`${bandPath}?removeError=${encodeURIComponent("Could not remove the song")}`);
   }
 };

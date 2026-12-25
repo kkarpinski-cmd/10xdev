@@ -376,6 +376,19 @@ Strona zespołu wykonuje jedno zapytanie więcej (`listMyBands`), dlatego niezal
 
 Bez migracji danych. Wycofanie to revert PR.
 
+## Odstępstwa od planu
+
+Decyzje podjęte w trakcie wdrożenia. Gdzie przeczą wcześniejszym sekcjom, obowiązuje ta lista.
+
+- **Kolejność na stronie zespołu (użytkownik, faza 3):** nagłówek, pula, dodawanie utworu, zaproszenie. Błąd dodawania przenosi do formularza przez `#song-form`.
+- **Przycisk „Add a song” (użytkownik, faza 3):** poniżej `lg`, przy niepustej puli, obok nagłówka „Song pool”. Ma 36 px, żeby nie dotykał linii pod nagłówkiem.
+- **Kontrolki 44 px (użytkownik, faza 5):** pola i przyciski formularzy w całej aplikacji (`src/components/forms/form-button.ts`). „Remove” w wierszu puli zostaje zwarte.
+- **Mobbin (użytkownik, faza 1):** zasada o referencjach i akceptacji układu przed nowym widokiem w `AGENTS.md`.
+- **`/` jako `src/pages/index.ts`:** `Astro.redirect()` na najwyższym poziomie `.astro` wywraca regułę lintu `no-misused-promises`.
+- **Progi szerokości:** wiersz puli jest w jednej linii od ok. 1256 px, a dwie kolumny zespołów od 1280 px; między `lg` a tymi progami brakuje na to miejsca.
+- **Ramki pól (użytkownik, po przeglądzie):** `input` to `#6f5f82` zamiast `#4a3d59`, czyli 3,17:1 na karcie (WCAG 1.4.11).
+- **Po przeglądzie:** błąd bazy zostawia nawigację i pokazuje „Try again”; błąd usuwania ma własny parametr `removeError` i stoi nad listą; menu zamyka się klawiszem Escape i po powrocie; niepoprawne id zespołu daje 404.
+
 ## References
 
 - Zmiana i lista widoków: `context/changes/unify-ui-theme/change.md`

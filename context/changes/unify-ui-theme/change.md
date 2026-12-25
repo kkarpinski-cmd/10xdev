@@ -1,7 +1,7 @@
 ---
 change_id: unify-ui-theme
 title: Unify existing views under one JamSet theme
-status: implemented
+status: impl_reviewed
 created: 2026-12-25
 updated: 2026-12-25
 archived_at: null

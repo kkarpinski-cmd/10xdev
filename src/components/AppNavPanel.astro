@@ -3,7 +3,8 @@ import { House, LogOut } from "lucide-react";
 import type { Band } from "@/types";
 
 interface Props {
-  bands: Band[];
+  /** `null` when the list could not be loaded. */
+  bands: Band[] | null;
   currentBandId?: string;
 }
 
@@ -26,10 +27,9 @@ const inactiveClass = "text-muted-foreground hover:bg-sidebar-accent hover:text-
     <House className="size-4 shrink-0" />
     Dashboard
   </a>
-  <p class="mx-3 mt-4 mb-1 shrink-0 text-sm text-muted-foreground">Bands</p>
-  {bands.length === 0 ? (
-    <p class="mx-3 text-sm text-muted-foreground">None yet</p>
-  ) : (
+  {bands && <p class="mx-3 mt-4 mb-1 shrink-0 text-sm text-muted-foreground">Bands</p>}
+  {bands?.length === 0 && <p class="mx-3 text-sm text-muted-foreground">None yet</p>}
+  {bands && bands.length > 0 && (
     <ul aria-label="Bands" class="flex flex-col gap-0.5 lg:min-h-24 lg:overflow-y-auto">
       {bands.map((band) => (
         <li class="shrink-0">

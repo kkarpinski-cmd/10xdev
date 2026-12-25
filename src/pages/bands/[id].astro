@@ -13,27 +13,56 @@ import { listSongs } from "@/lib/services/songs";
 import { createClient } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 
+const BAND_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 const bandId = Astro.params.id;
 const error = Astro.url.searchParams.get("error");
 const songError = Astro.url.searchParams.get("songError");
+const removeError = Astro.url.searchParams.get("removeError");
 const user = Astro.locals.user;
 const supabase = createClient(Astro.request.headers, Astro.cookies);
 
-const [band, bands] =
-  bandId && supabase ? await Promise.all([getMyBand(supabase, bandId), listMyBands(supabase)]) : [null, []];
+async function loadBand() {
+  // Postgres rejects any other id with an error instead of finding nothing.
+  if (!supabase || !user || !bandId || !BAND_ID_PATTERN.test(bandId)) return null;
+  const band = await getMyBand(supabase, bandId);
+  if (!band) return null;
+  const [songs, inviteToken] = await Promise.all([
+    listSongs(supabase, band.id, user.id),
+    band.role === "owner" ? getBandInviteToken(supabase, band.id) : null,
+  ]);
+  return { band, songs, inviteToken };
+}
 
-if (!band) {
+// The list only feeds the navigation, so its failure must not take the band down with it.
+const [page, list] = await Promise.allSettled([loadBand(), supabase ? listMyBands(supabase) : []]);
+for (const result of [page, list]) {
+  if (result.status === "rejected") {
+    // eslint-disable-next-line no-console -- the only trace of an unexpected database error
+    console.error("Could not load the band page", result.reason);
+  }
+}
+
+const failed = page.status === "rejected";
+const loaded = page.status === "fulfilled" ? page.value : null;
+const { band, songs, inviteToken } = loaded ?? { band: null, songs: [], inviteToken: null };
+const bands = list.status === "fulfilled" ? list.value : null;
+
+if (failed) {
+  Astro.response.status = 503;
+} else if (!band) {
   Astro.response.status = 404;
 }
 
-const [songs, inviteToken] = await Promise.all([
-  supabase && band && user ? listSongs(supabase, band.id, user.id) : [],
-  supabase && band?.role === "owner" ? getBandInviteToken(supabase, band.id) : null,
-]);
 const inviteUrl = inviteToken ? new URL(`/invite/${inviteToken}`, Astro.url.origin).href : null;
+const actionClass = cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11");
 ---
 
-<AppLayout title={band ? band.name : "Not found"} bands={bands} currentBandId={band?.id}>
+<AppLayout
+  title={band ? band.name : failed ? "Could not load this band" : "Not found"}
+  bands={bands}
+  currentBandId={band?.id}
+>
   {band ? (
     <>
       <div class="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2 lg:mb-7">
@@ -46,9 +75,9 @@ const inviteUrl = inviteToken ? new URL(`/invite/${inviteToken}`, Astro.url.orig
       {/* The flexible second row takes the height of a long pool, so the invite stays right under the form. */}
       <div class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-8 lg:gap-y-5">
         <div class="lg:col-start-1 lg:row-span-2 lg:row-start-1">
-          <SongPool bandId={band.id} songs={songs} />
+          <SongPool bandId={band.id} songs={songs} serverError={removeError} />
         </div>
-        <div id="song-form" class="scroll-mt-20 lg:col-start-2 lg:row-start-1">
+        <div id="song-form" class="scroll-mt-20 lg:scroll-mt-28 lg:col-start-2 lg:row-start-1">
           <AddSongCard bandId={band.id} serverError={songError} />
         </div>
         {band.role === "owner" && (
@@ -65,11 +94,22 @@ const inviteUrl = inviteToken ? new URL(`/invite/${inviteToken}`, Astro.url.orig
     </>
   ) : (
     <div class="mx-auto flex max-w-sm flex-col items-center gap-4 py-32 text-center lg:py-60">
-      <h1 class="text-3xl font-bold tracking-tight">Not found</h1>
-      <p class="text-balance text-muted-foreground">This band doesn't exist, or you don't have access to it.</p>
-      <a href="/dashboard" class:list={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11")}>
-        Back to your bands
-      </a>
+      {failed ? (
+        <>
+          <h1 class="text-3xl font-bold tracking-tight text-balance">Could not load this band</h1>
+          <a href={Astro.url.pathname} class:list={actionClass}>
+            Try again
+          </a>
+        </>
+      ) : (
+        <>
+          <h1 class="text-3xl font-bold tracking-tight">Not found</h1>
+          <p class="text-balance text-muted-foreground">This band doesn't exist, or you don't have access to it.</p>
+          <a href="/dashboard" class:list={actionClass}>
+            Back to your bands
+          </a>
+        </>
+      )}
     </div>
   )}
 </AppLayout>

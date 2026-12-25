@@ -1,6 +1,7 @@
 ---
 import { ExternalLink, Plus } from "lucide-react";
 import RemoveSongButton from "@/components/bands/RemoveSongButton";
+import { ServerError } from "@/components/forms/ServerError";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { Song } from "@/types";
@@ -8,9 +9,10 @@ import type { Song } from "@/types";
 interface Props {
   bandId: string;
   songs: Song[];
+  serverError?: string | null;
 }
 
-const { bandId, songs } = Astro.props;
+const { bandId, songs, serverError } = Astro.props;
 
 /** The site name stays readable for any link length. */
 function linkText(url: string): string {
@@ -35,6 +37,11 @@ function linkText(url: string): string {
       </a>
     )}
   </div>
+  {serverError && (
+    <div class="mb-3">
+      <ServerError message={serverError} />
+    </div>
+  )}
   {songs.length === 0 ? (
     <p class="rounded-xl border border-dashed border-input px-5 py-8 text-center text-muted-foreground">
       No songs in the pool yet

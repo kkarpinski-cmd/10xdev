@@ -5,7 +5,8 @@ import type { Band } from "@/types";
 
 interface Props {
   title: string;
-  bands: Band[];
+  /** `null` when the list could not be loaded. */
+  bands: Band[] | null;
   currentBandId?: string;
 }
 
