@@ -441,24 +441,24 @@ Bez migracji danych. Wycofanie to revert PR.
 
 #### Automated
 
-- [x] 4.1 Lint, typy i build przechodzą
-- [x] 4.2 Testy HTTP przechodzą na preview
-- [x] 4.3 Playwright przechodzi
+- [x] 4.1 Lint, typy i build przechodzą — 0239451
+- [x] 4.2 Testy HTTP przechodzą na preview — 0239451
+- [x] 4.3 Playwright przechodzi — 0239451
 
 #### Manual
 
-- [x] 4.4 Logowanie i rejestracja sprawdzone w 1440 i 375 px: domyślne, z błędem pola, z błędem serwera i podpowiedzią hasła
-- [x] 4.5 Potwierdzenie oraz ważne i nieważne zaproszenie sprawdzone w 1440 i 375 px
+- [x] 4.4 Logowanie i rejestracja sprawdzone w 1440 i 375 px: domyślne, z błędem pola, z błędem serwera i podpowiedzią hasła — 0239451
+- [x] 4.5 Potwierdzenie oraz ważne i nieważne zaproszenie sprawdzone w 1440 i 375 px — 0239451
 
 ### Phase 5: Sprzątanie i kontrola końcowa
 
 #### Automated
 
-- [ ] 5.1 Skan kolorów nic nie zwraca
-- [ ] 5.2 `bg-cosmic` nie występuje w `src/`
-- [ ] 5.3 Pełny zestaw przechodzi
+- [x] 5.1 Skan kolorów nic nie zwraca
+- [x] 5.2 `bg-cosmic` nie występuje w `src/`
+- [x] 5.3 Pełny zestaw przechodzi
 
 #### Manual
 
-- [ ] 5.4 Wszystkie widoki obejrzane kolejno w 1440 i 375 px wyglądają jak jedna aplikacja
-- [ ] 5.5 Pełna ścieżka działa: rejestracja, logowanie, zespół, utwór, zaproszenie drugiej osoby, wylogowanie
+- [x] 5.4 Wszystkie widoki obejrzane kolejno w 1440 i 375 px wyglądają jak jedna aplikacja
+- [x] 5.5 Pełna ścieżka działa: rejestracja, logowanie, zespół, utwór, zaproszenie drugiej osoby, wylogowanie

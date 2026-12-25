@@ -1,4 +1,5 @@
-// Dependency-free palette scan for the dashboard contract.
+// Dependency-free palette scan for the JamSet theme: every layout, view, and component except
+// `ui/button.tsx`, which keeps the shadcn registry values.
 // Exits 0 when the scanned files are clean, and 1 when a hardcoded value is found.
 // node scripts/check-dashboard-tokens.mjs
 
@@ -9,23 +10,35 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 const files = [
+  "src/layouts/AppLayout.astro",
   "src/layouts/FocusLayout.astro",
+  "src/layouts/Layout.astro",
   "src/pages/auth/confirm-email.astro",
   "src/pages/auth/signin.astro",
   "src/pages/auth/signup.astro",
-  "src/pages/invite/[token].astro",
+  "src/pages/bands/[id].astro",
   "src/pages/dashboard.astro",
   "src/pages/dev/dashboard-states.astro",
+  "src/pages/invite/[token].astro",
+  "src/components/AppNav.astro",
+  "src/components/AppNavPanel.astro",
+  "src/components/Banner.astro",
   "src/components/auth/SignInForm.tsx",
   "src/components/auth/SignUpForm.tsx",
+  "src/components/bands/AddSongCard.astro",
+  "src/components/bands/AddSongForm.tsx",
   "src/components/bands/BandCard.astro",
+  "src/components/bands/CreateBandForm.tsx",
   "src/components/bands/EmptyBands.astro",
+  "src/components/bands/InviteLink.tsx",
+  "src/components/bands/RemoveSongButton.tsx",
   "src/components/bands/RoleTag.astro",
   "src/components/bands/SongPool.astro",
   "src/components/forms/FormField.tsx",
   "src/components/forms/PasswordToggle.tsx",
   "src/components/forms/ServerError.tsx",
   "src/components/forms/SubmitButton.tsx",
+  "src/components/forms/form-button.ts",
   "src/components/ui/card.tsx",
 ];
 

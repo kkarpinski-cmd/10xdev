@@ -1,5 +1,6 @@
 ---
 import { UserPlus } from "lucide-react";
+import { formButtonClass } from "@/components/forms/form-button";
 import { ServerError } from "@/components/forms/ServerError";
 import { Button, buttonVariants } from "@/components/ui/button";
 import FocusLayout from "@/layouts/FocusLayout.astro";
@@ -17,7 +18,7 @@ if (!band) {
   Astro.response.status = 404;
 }
 
-const dashboardLinkClass = cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11 w-full text-base");
+const dashboardLinkClass = cn(buttonVariants({ variant: "outline" }), formButtonClass);
 ---
 
 <FocusLayout title={band ? `Join ${band.name}` : "Invite not found"}>
@@ -31,7 +32,7 @@ const dashboardLinkClass = cn(buttonVariants({ variant: "outline", size: "lg" })
         <form method="POST" action="/api/invites/join" class="flex flex-col gap-4">
           <input type="hidden" name="token" value={token} />
           <ServerError message={error} />
-          <Button type="submit" size="lg" className="h-11 w-full text-base font-semibold">
+          <Button type="submit" className={cn(formButtonClass, "font-semibold")}>
             <span class="flex items-center gap-2">
               <UserPlus className="size-4" />
               Join band

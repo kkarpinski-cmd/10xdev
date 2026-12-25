@@ -1,5 +1,6 @@
 ---
 import { CircleCheck, MailCheck } from "lucide-react";
+import { formButtonClass } from "@/components/forms/form-button";
 import { buttonVariants } from "@/components/ui/button";
 import FocusLayout from "@/layouts/FocusLayout.astro";
 import { cn } from "@/lib/utils";
@@ -28,7 +29,7 @@ const Icon = content.icon;
     <h1 class="text-3xl font-bold tracking-tight">{content.heading}</h1>
     <p class="text-balance text-muted-foreground">{content.description}</p>
   </div>
-  <a href="/auth/signin" class:list={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11 w-full text-base")}>
+  <a href="/auth/signin" class:list={cn(buttonVariants({ variant: "outline" }), formButtonClass)}>
     {content.linkText}
   </a>
 </FocusLayout>

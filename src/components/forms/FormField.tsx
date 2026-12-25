@@ -3,7 +3,7 @@ import { CircleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const inputBase =
-  "w-full rounded-lg border bg-background px-3 py-2 pl-10 text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring";
+  "h-11 w-full rounded-md border bg-background px-3 pl-10 text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring";
 
 interface FormFieldProps {
   id: string;
@@ -18,8 +18,6 @@ interface FormFieldProps {
   hint?: ReactNode;
   icon: ReactNode;
   endContent?: ReactNode;
-  /** `lg` is the 44px control of the single-task pages. */
-  size?: "default" | "lg";
 }
 
 export function FormField({
@@ -35,7 +33,6 @@ export function FormField({
   hint,
   icon,
   endContent,
-  size = "default",
 }: FormFieldProps) {
   return (
     <div>
@@ -63,7 +60,6 @@ export function FormField({
           placeholder={placeholder}
           className={cn(
             inputBase,
-            size === "lg" && "h-11 rounded-md",
             endContent && "pr-11",
             error
               ? "border-destructive text-destructive ring-destructive focus-visible:border-destructive focus-visible:ring-destructive"
