@@ -80,6 +80,44 @@ interface Database {
           },
         ];
       };
+      songs: {
+        Row: {
+          id: string;
+          band_id: string;
+          title: string;
+          artist: string;
+          url: string;
+          added_by: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          band_id: string;
+          title: string;
+          artist: string;
+          url: string;
+          added_by: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          band_id?: string;
+          title?: string;
+          artist?: string;
+          url?: string;
+          added_by?: string;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "songs_band_id_fkey";
+            columns: ["band_id"];
+            isOneToOne: false;
+            referencedRelation: "bands";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: Record<string, never>;
     Functions: {
@@ -98,6 +136,14 @@ interface Database {
       join_band_by_invite: {
         Args: { invite_token: string };
         Returns: string | null;
+      };
+      add_song_to_pool: {
+        Args: { target_band_id: string; song_title: string; song_artist: string; song_url: string };
+        Returns: string;
+      };
+      remove_song_from_pool: {
+        Args: { target_band_id: string; target_song_id: string };
+        Returns: undefined;
       };
     };
   };

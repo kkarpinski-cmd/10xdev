@@ -69,7 +69,7 @@ export function FormField({
       </div>
       {error ? (
         <p className="text-destructive mt-1 flex items-center gap-1 text-xs">
-          <CircleAlert className="size-3" />
+          <CircleAlert className="size-3 shrink-0" />
           {error}
         </p>
       ) : (

@@ -1,0 +1,66 @@
+---
+import { ExternalLink } from "lucide-react";
+import AddSongForm from "@/components/bands/AddSongForm";
+import RemoveSongButton from "@/components/bands/RemoveSongButton";
+import { Card } from "@/components/ui/card";
+import type { Song } from "@/types";
+
+interface Props {
+  bandId: string;
+  songs: Song[];
+  serverError?: string | null;
+}
+
+const { bandId, songs, serverError } = Astro.props;
+
+/** The site name stays readable for any link length. */
+function linkText(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    // The database accepts some addresses that URL cannot parse.
+    return "Open link";
+  }
+}
+---
+
+<Card className="px-6">
+  <div class="flex flex-col gap-6">
+    <h2 class="text-lg font-semibold">Song pool</h2>
+    <AddSongForm bandId={bandId} serverError={serverError} client:load />
+    {songs.length === 0 ? (
+      <p class="text-sm text-muted-foreground">No songs in the pool yet</p>
+    ) : (
+      <ul class="flex flex-col gap-4">
+        {songs.map((song) => (
+          <li class="flex flex-col gap-1 border-t pt-4">
+            <p class="font-medium wrap-anywhere">{song.title}</p>
+            <p class="text-sm wrap-anywhere text-muted-foreground">{song.artist}</p>
+            <a
+              href={song.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${linkText(song.url)}: ${song.title} by ${song.artist} (opens in a new tab)`}
+              class="inline-flex max-w-full items-center gap-1 self-start text-sm underline underline-offset-4 transition-colors hover:text-muted-foreground"
+            >
+              <span class="min-w-0 wrap-anywhere">{linkText(song.url)}</span>
+              <ExternalLink className="size-3 shrink-0" />
+            </a>
+            {song.addedByMe && (
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-xs text-muted-foreground">Added by you</p>
+                <RemoveSongButton
+                  bandId={bandId}
+                  songId={song.id}
+                  title={song.title}
+                  artist={song.artist}
+                  client:visible={{ rootMargin: "200px" }}
+                />
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+</Card>
