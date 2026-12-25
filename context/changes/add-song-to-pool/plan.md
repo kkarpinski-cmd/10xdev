@@ -251,23 +251,23 @@ Autor naprawia własną pomyłkę, a plan testów opisuje nowe pokrycie.
 
 #### Automated
 
-- [x] 1.1 Migracja przechodzi na lokalnej bazie: `npx supabase migration up`
-- [x] 1.2 Testy danych przechodzą: `npm test`
-- [x] 1.3 Lint i typy przechodzą: `npm run lint` i `npx astro check`
+- [x] 1.1 Migracja przechodzi na lokalnej bazie: `npx supabase migration up` — bccb187
+- [x] 1.2 Testy danych przechodzą: `npm test` — bccb187
+- [x] 1.3 Lint i typy przechodzą: `npm run lint` i `npx astro check` — bccb187
 
 ### Phase 2: Dodawanie i lista na stronie zespołu
 
 #### Automated
 
-- [ ] 2.1 Build przechodzi: `npm run build`
-- [ ] 2.2 Testy HTTP przechodzą na działającym preview: `npm run test:http`
-- [ ] 2.3 Testy danych i lint nadal przechodzą: `npm test` i `npm run lint`
-- [ ] 2.4 Zrzuty strony zespołu przy 1440 px i 375 px obejmują pustą pulę, długie tytuły i błąd, bez poziomego przewijania
+- [x] 2.1 Build przechodzi: `npm run build`
+- [x] 2.2 Testy HTTP przechodzą na działającym preview: `npm run test:http`
+- [x] 2.3 Testy danych i lint nadal przechodzą: `npm test` i `npm run lint`
+- [x] 2.4 Zrzuty strony zespołu przy 1440 px i 375 px obejmują pustą pulę, długie tytuły i błąd, bez poziomego przewijania
 
 #### Manual
 
-- [ ] 2.5 Drugi członek widzi utwór dodany przez pierwszego, a „Added by you” ma tylko autor
-- [ ] 2.6 Błąd duplikatu pojawia się przy puli, a nie w karcie zaproszenia
+- [x] 2.5 Drugi członek widzi utwór dodany przez pierwszego, a „Added by you” ma tylko autor
+- [x] 2.6 Błąd duplikatu pojawia się przy puli, a nie w karcie zaproszenia
 
 ### Phase 3: Usuwanie własnego utworu i dokumentacja
 

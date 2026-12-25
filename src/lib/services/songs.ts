@@ -5,6 +5,8 @@ import type { Song } from "@/types";
 export const SONG_TITLE_ERROR = "Title must be 1–200 characters";
 export const SONG_ARTIST_ERROR = "Artist must be 1–200 characters";
 export const SONG_URL_ERROR = "Link must be an http:// or https:// address without spaces, up to 2048 characters";
+export const SONG_DUPLICATE_ERROR = "This song is already in the pool";
+export const SONG_MEMBERS_ONLY_ERROR = "Only band members can add songs";
 export const SONG_REMOVE_ERROR = "You can only remove songs you added";
 
 const SONG_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

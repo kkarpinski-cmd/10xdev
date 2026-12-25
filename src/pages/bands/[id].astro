@@ -1,13 +1,17 @@
 ---
 import InviteLink from "@/components/bands/InviteLink";
+import SongPool from "@/components/bands/SongPool.astro";
 import { Card } from "@/components/ui/card";
 import Layout from "@/layouts/Layout.astro";
 import { getMyBand } from "@/lib/services/bands";
 import { getBandInviteToken } from "@/lib/services/invites";
+import { listSongs } from "@/lib/services/songs";
 import { createClient } from "@/lib/supabase";
 
 const bandId = Astro.params.id;
 const error = Astro.url.searchParams.get("error");
+const songError = Astro.url.searchParams.get("songError");
+const user = Astro.locals.user;
 const supabase = createClient(Astro.request.headers, Astro.cookies);
 
 let band: Awaited<ReturnType<typeof getMyBand>> = null;
@@ -17,6 +21,11 @@ if (bandId && supabase) {
 
 if (!band) {
   Astro.response.status = 404;
+}
+
+let songs: Awaited<ReturnType<typeof listSongs>> = [];
+if (supabase && band && user) {
+  songs = await listSongs(supabase, band.id, user.id);
 }
 
 let inviteUrl: string | null = null;
@@ -59,6 +68,11 @@ const roleLabel = band?.role === "owner" ? "Owner" : "Member";
       </div>
     ) : (
       <p class="text-white">Not found</p>
+    )}
+    {band && (
+      <div class="dark w-full max-w-sm">
+        <SongPool bandId={band.id} songs={songs} serverError={songError} />
+      </div>
     )}
     {band?.role === "owner" && (
       <div class="dark w-full max-w-sm">
