@@ -211,29 +211,29 @@ Istniejące zespoły dostają 3 z wartości domyślnej. Kolejność wdrożenia: 
 
 #### Automated
 
-- [x] 1.1 Migracja wchodzi na lokalną bazę z istniejącymi zespołami: `npx supabase migration up`
-- [x] 1.2 Testy danych przechodzą: `npm test`
-- [x] 1.3 Lint przechodzi: `npm run lint`
-- [x] 1.4 Typy przechodzą: `npx astro check`
+- [x] 1.1 Migracja wchodzi na lokalną bazę z istniejącymi zespołami: `npx supabase migration up` — 7557bd8
+- [x] 1.2 Testy danych przechodzą: `npm test` — 7557bd8
+- [x] 1.3 Lint przechodzi: `npm run lint` — 7557bd8
+- [x] 1.4 Typy przechodzą: `npx astro check` — 7557bd8
 
 #### Manual
 
-- [x] 1.5 Zespół założony przed migracją ma w lokalnej bazie N = 3
+- [x] 1.5 Zespół założony przed migracją ma w lokalnej bazie N = 3 — 7557bd8
 
 ### Phase 2: Karta na stronie zespołu
 
 #### Automated
 
-- [ ] 2.1 Lint przechodzi: `npm run lint`
-- [ ] 2.2 Typy i build przechodzą: `npm run build`
-- [ ] 2.3 Testy danych przechodzą: `npm test`
-- [ ] 2.4 Testy HTTP przechodzą na świeżym preview: `npm run test:http`
-- [ ] 2.5 Smoke przechodzi: `BASE_URL=http://localhost:4321 npm run smoke`
-- [ ] 2.6 Skan kolorów obejmuje nowe komponenty i przechodzi: `node scripts/check-dashboard-tokens.mjs`
+- [x] 2.1 Lint przechodzi: `npm run lint`
+- [x] 2.2 Typy i build przechodzą: `npm run build`
+- [x] 2.3 Testy danych przechodzą: `npm test`
+- [x] 2.4 Testy HTTP przechodzą na świeżym preview: `npm run test:http`
+- [x] 2.5 Smoke przechodzi: `BASE_URL=http://localhost:4321 npm run smoke`
+- [x] 2.6 Skan kolorów obejmuje nowe komponenty i przechodzi: `node scripts/check-dashboard-tokens.mjs`
 
 #### Manual
 
-- [ ] 2.7 Strona zespołu w 1440 i 375 px zgadza się z mockupem dla ownera i członka, także przy długiej puli; po błędzie karta pokazuje liczbę z bazy
-- [ ] 2.8 Owner zmienia liczbę i zapisuje ją samą klawiaturą, a po zapisie widzi kartę z nową liczbą
-- [ ] 2.9 Błąd z serwera pojawia się w karcie „Setlist size”, a nie w innej karcie
+- [x] 2.7 Strona zespołu w 1440 i 375 px zgadza się z mockupem dla ownera i członka, także przy długiej puli; po błędzie karta pokazuje liczbę z bazy
+- [x] 2.8 Owner zmienia liczbę i zapisuje ją samą klawiaturą, a po zapisie widzi kartę z nową liczbą
+- [x] 2.9 Błąd z serwera pojawia się w karcie „Setlist size”, a nie w innej karcie
 - [ ] 2.10 Migracja weszła na hostowany Supabase przed wdrożeniem aplikacji, za osobną zgodą użytkownika

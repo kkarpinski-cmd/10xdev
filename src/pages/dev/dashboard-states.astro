@@ -3,6 +3,7 @@ import { createElement } from "react";
 import { Music, Plus } from "lucide-react";
 import BandCard from "@/components/bands/BandCard.astro";
 import EmptyBands from "@/components/bands/EmptyBands.astro";
+import SetlistSizeCard from "@/components/bands/SetlistSizeCard.astro";
 import SongPool from "@/components/bands/SongPool.astro";
 import { FormField } from "@/components/forms/FormField";
 import { ServerError } from "@/components/forms/ServerError";
@@ -161,6 +162,20 @@ const songs: Song[] = [
       <section class="flex flex-col gap-3">
         <h2 class="text-sm font-medium text-muted-foreground">pool with own, other and long songs</h2>
         <SongPool bandId={band.id} songs={songs} />
+      </section>
+
+      <section class="flex max-w-xs flex-col gap-3">
+        <h2 class="text-sm font-medium text-muted-foreground">setlist size: owner, lowest, highest, error, member</h2>
+        <SetlistSizeCard bandId={band.id} role={band.role} setlistSize={3} />
+        <SetlistSizeCard bandId={band.id} role={band.role} setlistSize={1} />
+        <SetlistSizeCard bandId={band.id} role={band.role} setlistSize={10} />
+        <SetlistSizeCard
+          bandId={band.id}
+          role={band.role}
+          setlistSize={3}
+          serverError="Could not save the setlist size"
+        />
+        <SetlistSizeCard bandId={band.id} role={memberBand.role} setlistSize={3} />
       </section>
 
       <p class="text-sm text-muted-foreground">

@@ -151,7 +151,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
   - Kto wchodzi do rundy, jeśli ktoś dołączy do zespołu po jej starcie? — Owner: user. Block: no.
   - Co się dzieje, gdy autor usunie z puli utwór wylosowany do trwającej rundy? — Owner: user. Block: no.
   - Losowanie musi działać w SQL, a nie na wyniku `listSongs`: API zwraca najwyżej 1000 wierszy (przegląd S-03, F3). — Owner: plan S-05. Block: no.
-- **Risk:** Runda startuje dopiero gdy da się zaprosić drugą osobę i w puli są utwory. Wcześniej „głos wszystkich” niczego nie sprawdza. Powiadomienie w aplikacji pojawia się tutaj po raz pierwszy.
+- **Risk:** Trwająca runda blokuje zmianę liczby utworów (decyzja z S-04): `set_setlist_size` odmawia, a karta „Setlist size” to pokazuje. Runda startuje dopiero gdy da się zaprosić drugą osobę i w puli są utwory. Wcześniej „głos wszystkich” niczego nie sprawdza. Powiadomienie w aplikacji pojawia się tutaj po raz pierwszy.
 - **Status:** proposed
 
 ### S-06: Rate songs in a round
@@ -176,7 +176,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
 - **Blockers:** —
 - **Unknowns:**
   - Jak uporządkować utwory o tej samej średniej ocen, żeby wynik był jednoznaczny? — Owner: user. Block: no.
-- **Risk:** To najwcześniejszy moment, w którym widać setlistę. Wcześniejsze przekroje tylko zbierają zespół, pulę, regułę i oceny.
+- **Risk:** Setlista ma min(N, liczba utworów w rundzie), więc z małej rundy wchodzą wszystkie utwory (decyzja z S-04). To najwcześniejszy moment, w którym widać setlistę. Wcześniejsze przekroje tylko zbierają zespół, pulę, regułę i oceny.
 - **Status:** proposed
 
 ## Backlog Handoff

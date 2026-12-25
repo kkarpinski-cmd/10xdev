@@ -5,7 +5,12 @@ import { loadEnv, type PluginOption } from "vite";
 const astroViteConfig = getViteConfig({
   test: {
     include: ["test/**/*.test.ts"],
-    exclude: ["test/band-http.test.ts", "test/band-invite-http.test.ts", "test/song-pool-http.test.ts"],
+    exclude: [
+      "test/band-http.test.ts",
+      "test/band-invite-http.test.ts",
+      "test/song-pool-http.test.ts",
+      "test/setlist-size-http.test.ts",
+    ],
   },
 });
 

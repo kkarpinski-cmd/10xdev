@@ -1,0 +1,40 @@
+---
+import SetlistSizeForm from "@/components/bands/SetlistSizeForm";
+import { ServerError } from "@/components/forms/ServerError";
+import { Card } from "@/components/ui/card";
+import type { BandRole } from "@/types";
+
+interface Props {
+  bandId: string;
+  role: BandRole;
+  setlistSize: number;
+  serverError?: string | null;
+}
+
+const { bandId, role, setlistSize, serverError } = Astro.props;
+---
+
+<Card className="p-5">
+  <div class="flex flex-col gap-4">
+    <h2 class="text-lg font-semibold">Setlist size</h2>
+    {role === "owner" ? (
+      <SetlistSizeForm bandId={bandId} setlistSize={setlistSize} serverError={serverError} client:load />
+    ) : (
+      <>
+        <p class="text-sm text-muted-foreground">
+          {setlistSize === 1 ? (
+            <>
+              The <strong class="font-semibold text-foreground">top song</strong> from each round makes the setlist
+            </>
+          ) : (
+            <>
+              Top <strong class="font-semibold text-foreground">{setlistSize} songs</strong> from each round make the
+              setlist
+            </>
+          )}
+        </p>
+        <ServerError message={serverError} />
+      </>
+    )}
+  </div>
+</Card>

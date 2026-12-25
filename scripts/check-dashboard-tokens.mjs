@@ -33,6 +33,8 @@ const files = [
   "src/components/bands/InviteLink.tsx",
   "src/components/bands/RemoveSongButton.tsx",
   "src/components/bands/RoleTag.astro",
+  "src/components/bands/SetlistSizeCard.astro",
+  "src/components/bands/SetlistSizeForm.tsx",
   "src/components/bands/SongPool.astro",
   "src/components/forms/FormField.tsx",
   "src/components/forms/PasswordToggle.tsx",
