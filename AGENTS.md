@@ -11,6 +11,12 @@ JamSet helps small music bands coordinate song pools and voting rounds before re
 - New Supabase tables need migrations in `supabase/migrations/` (`YYYYMMDDHHmmss_description.sql`) with RLS and granular per-operation policies.
 - Put shared types in `src/types.ts`; helpers in `src/lib/` (or `src/lib/services/`).
 
+## Change workflow
+
+- Deliver every feature, behavior change, schema change, or new view through the 10x flow: `/10x-new` → `/10x-research` (when the change needs codebase exploration) → `/10x-plan` → `/10x-plan-review` → `/10x-implement` (or `/10x-tdd`) → `/10x-impl-review` → `/10x-archive`.
+- Do not write application code before `context/changes/<change-id>/plan.md` exists and the user has approved it.
+- Exceptions: typos, docs-only edits, dependency bumps, and one-file fixes that do not change behavior. If unsure, ask.
+
 ## Project Layout
 
 - `src/pages/` — routes; API handlers in `src/pages/api/` (export uppercase `GET`/`POST`, follow @src/pages/api/auth/signin.ts).

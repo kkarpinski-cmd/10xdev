@@ -23,6 +23,7 @@ const files = [
   "src/components/AppNav.astro",
   "src/components/AppNavPanel.astro",
   "src/components/Banner.astro",
+  "src/components/SavedToast.tsx",
   "src/components/auth/SignInForm.tsx",
   "src/components/auth/SignUpForm.tsx",
   "src/components/bands/AddSongCard.astro",
@@ -33,6 +34,8 @@ const files = [
   "src/components/bands/InviteLink.tsx",
   "src/components/bands/RemoveSongButton.tsx",
   "src/components/bands/RoleTag.astro",
+  "src/components/bands/SetlistSizeCard.astro",
+  "src/components/bands/SetlistSizeForm.tsx",
   "src/components/bands/SongPool.astro",
   "src/components/forms/FormField.tsx",
   "src/components/forms/PasswordToggle.tsx",
@@ -40,6 +43,7 @@ const files = [
   "src/components/forms/SubmitButton.tsx",
   "src/components/forms/form-button.ts",
   "src/components/ui/card.tsx",
+  "src/components/ui/sonner.tsx",
 ];
 
 // 10x-ui hardcoded-value scan.

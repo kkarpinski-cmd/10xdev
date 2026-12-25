@@ -2,9 +2,11 @@
 import AddSongCard from "@/components/bands/AddSongCard.astro";
 import InviteLink from "@/components/bands/InviteLink";
 import RoleTag from "@/components/bands/RoleTag.astro";
+import SetlistSizeCard from "@/components/bands/SetlistSizeCard.astro";
 import SongPool from "@/components/bands/SongPool.astro";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Toaster } from "@/components/ui/sonner";
 import AppLayout from "@/layouts/AppLayout.astro";
 import { formatDate } from "@/lib/format-date";
 import { getMyBand, listMyBands } from "@/lib/services/bands";
@@ -19,6 +21,7 @@ const bandId = Astro.params.id;
 const error = Astro.url.searchParams.get("error");
 const songError = Astro.url.searchParams.get("songError");
 const removeError = Astro.url.searchParams.get("removeError");
+const sizeError = Astro.url.searchParams.get("sizeError");
 const user = Astro.locals.user;
 const supabase = createClient(Astro.request.headers, Astro.cookies);
 
@@ -72,16 +75,20 @@ const actionClass = cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11
           {formatDate(band.createdAt)}
         </time>
       </div>
-      {/* The flexible second row takes the height of a long pool, so the invite stays right under the form. */}
-      <div class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-8 lg:gap-y-5">
-        <div class="lg:col-start-1 lg:row-span-2 lg:row-start-1">
+      {/* The flexible last row takes the height of a long pool, so the cards stay right under each other. */}
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-x-8 lg:gap-y-5">
+        {/* Adding a song replaces this element with a fresh copy; see refresh-song-pool.ts. */}
+        <div id="song-pool" class="lg:col-start-1 lg:row-span-3 lg:row-start-1">
           <SongPool bandId={band.id} songs={songs} serverError={removeError} />
         </div>
         <div id="song-form" class="scroll-mt-20 lg:scroll-mt-28 lg:col-start-2 lg:row-start-1">
           <AddSongCard bandId={band.id} serverError={songError} />
         </div>
+        <div id="setlist-size" class="scroll-mt-20 lg:scroll-mt-28 lg:col-start-2 lg:row-start-2">
+          <SetlistSizeCard bandId={band.id} role={band.role} setlistSize={band.setlistSize} serverError={sizeError} />
+        </div>
         {band.role === "owner" && (
-          <div class="lg:col-start-2 lg:row-start-2">
+          <div class="lg:col-start-2 lg:row-start-3">
             <Card className="p-5">
               <div class="flex flex-col gap-4">
                 <h2 class="text-lg font-semibold">Invite link</h2>
@@ -91,6 +98,7 @@ const actionClass = cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11
           </div>
         )}
       </div>
+      <Toaster client:load />
     </>
   ) : (
     <div class="mx-auto flex max-w-sm flex-col items-center gap-4 py-32 text-center lg:py-60">

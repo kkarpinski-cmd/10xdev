@@ -1,8 +1,11 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Link, Music, Plus, User } from "lucide-react";
 import { FormField } from "@/components/forms/FormField";
 import { ServerError } from "@/components/forms/ServerError";
 import { SubmitButton } from "@/components/forms/SubmitButton";
+import { showSavedToast } from "@/components/SavedToast";
+import { postInPlace } from "@/lib/post-in-place";
+import { refreshSongPool } from "@/lib/refresh-song-pool";
 import { SONG_ARTIST_ERROR, SONG_TITLE_ERROR, SONG_URL_ERROR } from "@/lib/services/songs";
 
 // Only ASCII whitespace is refused here; the database decides about the rest.
@@ -30,23 +33,14 @@ interface Props {
 }
 
 export default function AddSongForm({ bandId, serverError }: Props) {
+  const action = `/api/bands/${encodeURIComponent(bandId)}/songs`;
   const [title, setTitle] = useState("");
   const [artist, setArtist] = useState("");
   const [url, setUrl] = useState("");
   const [errors, setErrors] = useState<Errors>({});
-  // useFormStatus does not report a plain POST, and a second submit would come back as a duplicate.
-  const [submitted, setSubmitted] = useState(false);
-
-  useEffect(() => {
-    // The Back button can restore this page with its old state.
-    function handlePageShow(event: PageTransitionEvent) {
-      if (event.persisted) setSubmitted(false);
-    }
-    window.addEventListener("pageshow", handlePageShow);
-    return () => {
-      window.removeEventListener("pageshow", handlePageShow);
-    };
-  }, []);
+  // A second submit would come back as a duplicate.
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState(serverError);
 
   function validate() {
     const next: Errors = {};
@@ -57,22 +51,28 @@ export default function AddSongForm({ bandId, serverError }: Props) {
     return Object.keys(next).length === 0;
   }
 
-  function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
-    if (validate()) {
-      setSubmitted(true);
+  async function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!validate()) return;
+
+    const form = event.currentTarget;
+    setSaving(true);
+    setError(null);
+    const result = await postInPlace(action, { title, artist, url }, bandId, "songError");
+    if (result.status === "saved") {
+      setTitle("");
+      setArtist("");
+      setUrl("");
+      showSavedToast(`Song added: ${title.trim()}`);
+      await refreshSongPool(result.page, form);
     } else {
-      event.preventDefault();
+      setError(result.message ?? "Could not add the song");
     }
+    setSaving(false);
   }
 
   return (
-    <form
-      method="POST"
-      action={`/api/bands/${encodeURIComponent(bandId)}/songs`}
-      className="space-y-4"
-      onSubmit={handleSubmit}
-      noValidate
-    >
+    <form method="POST" action={action} className="space-y-4" onSubmit={handleSubmit} noValidate>
       <FormField
         id="song-title"
         name="title"
@@ -116,9 +116,9 @@ export default function AddSongForm({ bandId, serverError }: Props) {
         icon={<Link className="size-4" />}
       />
 
-      <ServerError message={serverError} />
+      <ServerError message={error} />
 
-      <SubmitButton pendingText="Adding song..." forcedPending={submitted} icon={<Plus className="size-4" />}>
+      <SubmitButton pendingText="Adding song..." forcedPending={saving} icon={<Plus className="size-4" />}>
         Add song
       </SubmitButton>
     </form>
