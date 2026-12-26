@@ -1,0 +1,70 @@
+import { databaseClient, type ServerSupabase } from "@/lib/services/bands";
+import { VOTING_ROUND_ENDED_ERROR } from "@/lib/services/voting-rounds";
+import { isUuid } from "@/lib/uuid";
+import type { RoundSong } from "@/types";
+
+// The same sentences are raised by the database function.
+export const RATING_MEMBERS_ONLY_ERROR = "Only band members can rate songs";
+export const RATING_SCORE_ERROR = "Rating must be 1–5";
+export const RATING_SONG_NOT_IN_ROUND_ERROR = "This song is not in the voting round";
+
+/** In the user's own order, the same on every read. Empty for someone outside the band and for an ended round. */
+export async function listRoundSongs(supabase: ServerSupabase, roundId: string): Promise<RoundSong[]> {
+  if (!isUuid(roundId)) {
+    return [];
+  }
+
+  const { data, error } = await databaseClient(supabase).rpc("list_round_songs", { target_round_id: roundId });
+  if (error) {
+    throw new Error(error.message);
+  }
+  return data.map((row) => ({
+    id: row.id,
+    title: row.title,
+    artist: row.artist,
+    url: row.url,
+    myRating: row.my_rating,
+  }));
+}
+
+/** Adds the signed-in user's rating of the song or replaces the earlier one. */
+export async function rateSong(
+  supabase: ServerSupabase,
+  bandId: string,
+  roundId: string,
+  songId: string,
+  score: number,
+): Promise<void> {
+  if (!isUuid(bandId)) {
+    throw new Error(RATING_MEMBERS_ONLY_ERROR);
+  }
+  if (!isUuid(roundId)) {
+    throw new Error(VOTING_ROUND_ENDED_ERROR);
+  }
+  if (!isUuid(songId)) {
+    throw new Error(RATING_SONG_NOT_IN_ROUND_ERROR);
+  }
+
+  const { error } = await databaseClient(supabase).rpc("rate_song", {
+    target_band_id: bandId,
+    target_round_id: roundId,
+    target_song_id: songId,
+    new_score: score,
+  });
+  if (error) {
+    throw new Error(error.message);
+  }
+}
+
+/** Members who have rated every song of the round. `null` for someone outside the band and for an ended round. */
+export async function countRoundVoters(supabase: ServerSupabase, roundId: string): Promise<number | null> {
+  if (!isUuid(roundId)) {
+    return null;
+  }
+
+  const { data, error } = await databaseClient(supabase).rpc("count_round_voters", { target_round_id: roundId });
+  if (error) {
+    throw new Error(error.message);
+  }
+  return data;
+}

@@ -18,8 +18,18 @@ export interface Song {
   url: string;
   createdAt: string;
   addedByMe: boolean;
-  /** Drawn for the running round. Always false for someone else's song: only its author may know. */
+  /** Drawn for the running round. The whole band may know. */
   inRound: boolean;
+}
+
+/** A song of the running round, as the signed-in user sees it. */
+export interface RoundSong {
+  id: string;
+  title: string;
+  artist: string;
+  url: string;
+  /** 1–5, or `null` when the user has not rated the song yet. */
+  myRating: number | null;
 }
 
 export interface VotingRound {
