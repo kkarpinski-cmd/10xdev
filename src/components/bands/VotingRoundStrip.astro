@@ -3,25 +3,51 @@ import { Vote } from "lucide-react";
 import CancelRoundButton from "@/components/bands/CancelRoundButton";
 import StartRoundButton from "@/components/bands/StartRoundButton";
 import { ServerError } from "@/components/forms/ServerError";
+import { buttonVariants } from "@/components/ui/button";
 import { VOTING_ROUND_TITLE_ID } from "@/lib/change-voting-round";
-import { formatDate } from "@/lib/format-date";
 import { VOTING_ROUND_NOT_READY_ERROR } from "@/lib/services/voting-rounds";
-import type { BandRole, VotingRound } from "@/types";
+import { cn } from "@/lib/utils";
+import type { BandRole, RoundProgress, VotingRound } from "@/types";
 
 interface Props {
   bandId: string;
   role: BandRole;
   round: VotingRound | null;
+  /** Belongs to `round`. A number that is unknown is left out of the sentence. */
+  progress?: RoundProgress | null;
   /** The band has enough people and songs. */
   canStart: boolean;
   serverError?: string | null;
 }
 
-const { bandId, role, round, canStart, serverError } = Astro.props;
+const { bandId, role, round, progress, canStart, serverError } = Astro.props;
 const isOwner = role === "owner";
-const description = canStart
-  ? "Draw up to 10 random songs from the pool for the band to rate"
-  : VOTING_ROUND_NOT_READY_ERROR;
+const myRatings = progress?.myRatings ?? null;
+// `null` before the first rating, and when the ratings could not be read.
+const songsLeft = myRatings && myRatings.rated > 0 ? myRatings.left : null;
+const finished = songsLeft === 0;
+const rateLabel = finished ? "See your ratings" : songsLeft === null ? "Rate songs" : "Continue rating";
+
+function songCount(count: number): string {
+  return `${count} ${count === 1 ? "song" : "songs"}`;
+}
+
+function roundSummary(songs: number): string {
+  const parts = [songCount(songs)];
+  const votedCount = progress?.votedCount ?? null;
+  const memberCount = progress?.memberCount ?? null;
+  if (votedCount !== null && memberCount !== null) {
+    parts.push(`${votedCount} of ${memberCount} ${memberCount === 1 ? "person has" : "people have"} voted`);
+  }
+  if (songsLeft !== null && songsLeft > 0) parts.push(`${songCount(songsLeft)} left for you`);
+  return parts.join(" · ");
+}
+
+const description = round
+  ? roundSummary(round.songCount)
+  : canStart
+    ? "Draw up to 10 random songs from the pool for the band to rate"
+    : VOTING_ROUND_NOT_READY_ERROR;
 // Without a round the owner may already read the same sentence as the description.
 const error = !round && isOwner && serverError === description ? null : serverError;
 ---
@@ -47,25 +73,27 @@ const error = !round && isOwner && serverError === description ? null : serverEr
           <h2 id={VOTING_ROUND_TITLE_ID} tabindex="-1" class="text-lg font-semibold outline-none">
             {round ? "Voting round is on" : "Voting round"}
           </h2>
-          <p class="text-sm text-muted-foreground">
-            {round ? (
-              <>
-                {round.songCount} songs drawn from the pool · Started{" "}
-                <time datetime={round.startedAt}>{formatDate(round.startedAt)}</time>
-              </>
-            ) : (
-              description
-            )}
-          </p>
+          <p class="text-sm text-muted-foreground">{description}</p>
         </div>
       </div>
-      {isOwner && (
+      {round ? (
+        <div class="flex flex-col gap-3 lg:shrink-0 lg:flex-row-reverse lg:items-start">
+          {/* The main action is first on a phone and on the right from lg. */}
+          <a
+            href={`/bands/${encodeURIComponent(bandId)}/rate`}
+            class:list={cn(
+              buttonVariants({ variant: finished ? "outline" : "default" }),
+              "h-11 w-full px-5 lg:w-auto",
+              !finished && "text-base font-semibold",
+            )}
+          >
+            {rateLabel}
+          </a>
+          {isOwner && <CancelRoundButton bandId={bandId} roundId={round.id} client:load />}
+        </div>
+      ) : (
         <div class="lg:shrink-0">
-          {round ? (
-            <CancelRoundButton bandId={bandId} roundId={round.id} client:load />
-          ) : (
-            <StartRoundButton bandId={bandId} disabled={!canStart} client:load />
-          )}
+          <StartRoundButton bandId={bandId} disabled={!canStart} client:load />
         </div>
       )}
     </div>

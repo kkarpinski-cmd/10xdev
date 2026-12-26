@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { ServerError } from "@/components/forms/ServerError";
-import { formButtonClass } from "@/components/forms/form-button";
 import { showSavedToast } from "@/components/SavedToast";
 import { Button } from "@/components/ui/button";
 import { changeVotingRound } from "@/lib/change-voting-round";
+
+const CONFIRMATION =
+  "Cancel this voting round? All ratings will be deleted. The songs stay in the pool, and you can start a new round.";
 
 interface Props {
   bandId: string;
@@ -16,7 +18,7 @@ export default function CancelRoundButton({ bandId, roundId }: Props) {
   const [error, setError] = useState<string | null>(null);
 
   async function handleCancel() {
-    if (!window.confirm("Cancel this voting round? The songs stay in the pool, and you can start a new round.")) return;
+    if (!window.confirm(CONFIRMATION)) return;
     setCancelling(true);
     setError(null);
     setError(
@@ -29,7 +31,13 @@ export default function CancelRoundButton({ bandId, roundId }: Props) {
 
   return (
     <div className="flex flex-col gap-3">
-      <Button type="button" variant="outline" className={formButtonClass} disabled={cancelling} onClick={handleCancel}>
+      <Button
+        type="button"
+        variant="outline"
+        className="h-11 w-full px-5 lg:w-auto lg:self-end"
+        disabled={cancelling}
+        onClick={handleCancel}
+      >
         {cancelling ? "Cancelling..." : "Cancel round"}
       </Button>
       <ServerError message={error} />

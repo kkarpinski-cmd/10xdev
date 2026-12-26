@@ -1,0 +1,101 @@
+---
+import { ArrowLeft } from "lucide-react";
+import NoVotingRound from "@/components/bands/NoVotingRound";
+import RateSongs from "@/components/bands/RateSongs";
+import { buttonVariants } from "@/components/ui/button";
+import AppLayout from "@/layouts/AppLayout.astro";
+import { getMyBand, listMyBands } from "@/lib/services/bands";
+import { countVotes, listRoundSongs } from "@/lib/services/song-ratings";
+import { getVotingRound } from "@/lib/services/voting-rounds";
+import { createClient } from "@/lib/supabase";
+import { cn } from "@/lib/utils";
+import { isUuid } from "@/lib/uuid";
+
+const bandId = Astro.params.id;
+const supabase = createClient(Astro.request.headers, Astro.cookies);
+
+async function loadRound() {
+  if (!supabase || !bandId || !isUuid(bandId)) return null;
+  const band = await getMyBand(supabase, bandId);
+  if (!band) return null;
+  const round = await getVotingRound(supabase, band.id);
+  if (!round) return { band, rating: null };
+  const [songs, votes] = await Promise.all([
+    listRoundSongs(supabase, round.id),
+    countVotes(supabase, band.id, round.id),
+  ]);
+  // The round can end between the queries, and then it has no songs.
+  return { band, rating: songs.length > 0 ? { roundId: round.id, songs, ...votes } : null };
+}
+
+// The list only feeds the navigation, so its failure must not take the page down with it.
+const [page, list] = await Promise.allSettled([loadRound(), supabase ? listMyBands(supabase) : []]);
+for (const result of [page, list]) {
+  if (result.status === "rejected") {
+    // eslint-disable-next-line no-console -- the only trace of an unexpected database error
+    console.error("Could not load the rating page", result.reason);
+  }
+}
+
+const failed = page.status === "rejected";
+const { band, rating } = (page.status === "fulfilled" ? page.value : null) ?? { band: null, rating: null };
+const bands = list.status === "fulfilled" ? list.value : null;
+
+// A copy kept by the browser would show old ratings.
+Astro.response.headers.set("Cache-Control", "no-store");
+if (failed) {
+  Astro.response.status = 503;
+} else if (!band) {
+  Astro.response.status = 404;
+}
+
+const actionClass = cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11");
+---
+
+<AppLayout
+  title={band ? "Rate songs" : failed ? "Could not load the voting round" : "Not found"}
+  bands={bands}
+  currentBandId={band?.id}
+>
+  {band && rating ? (
+    <>
+      <a
+        href={`/bands/${band.id}`}
+        class="mb-3 inline-flex min-h-11 max-w-full items-center gap-2 rounded-sm text-sm text-accent-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring lg:mb-4"
+      >
+        <ArrowLeft className="size-4 shrink-0" />
+        <span class="truncate">{band.name}</span>
+      </a>
+      <RateSongs
+        bandId={band.id}
+        bandName={band.name}
+        roundId={rating.roundId}
+        songs={rating.songs}
+        votedCount={rating.votedCount}
+        memberCount={rating.memberCount}
+        client:load
+      />
+    </>
+  ) : band ? (
+    <NoVotingRound title="No voting round right now" bandId={band.id} bandName={band.name} />
+  ) : (
+    <div class="mx-auto flex max-w-sm flex-col items-center gap-4 py-32 text-center lg:py-60">
+      {failed ? (
+        <>
+          <h1 class="text-3xl font-bold tracking-tight text-balance">Could not load the voting round</h1>
+          <a href={Astro.url.pathname} class:list={actionClass}>
+            Try again
+          </a>
+        </>
+      ) : (
+        <>
+          <h1 class="text-3xl font-bold tracking-tight">Not found</h1>
+          <p class="text-balance text-muted-foreground">This band doesn't exist, or you don't have access to it.</p>
+          <a href="/dashboard" class:list={actionClass}>
+            Back to your bands
+          </a>
+        </>
+      )}
+    </div>
+  )}
+</AppLayout>

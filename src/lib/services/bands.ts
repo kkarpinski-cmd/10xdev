@@ -169,6 +169,20 @@ interface Database {
           },
         ];
       };
+      song_ratings: {
+        Row: { round_id: string; song_id: string; user_id: string; score: number };
+        Insert: { round_id: string; song_id: string; user_id: string; score: number };
+        Update: { round_id?: string; song_id?: string; user_id?: string; score?: number };
+        Relationships: [
+          {
+            foreignKeyName: "song_ratings_round_song_fkey";
+            columns: ["round_id", "song_id"];
+            isOneToOne: false;
+            referencedRelation: "voting_round_songs";
+            referencedColumns: ["round_id", "song_id"];
+          },
+        ];
+      };
     };
     Views: Record<string, never>;
     Functions: {
@@ -210,6 +224,18 @@ interface Database {
       };
       count_band_members: {
         Args: { target_band_id: string };
+        Returns: number | null;
+      };
+      list_round_songs: {
+        Args: { target_round_id: string };
+        Returns: { id: string; title: string; artist: string; url: string; my_rating: number | null }[];
+      };
+      rate_song: {
+        Args: { target_band_id: string; target_round_id: string; target_song_id: string; new_score: number };
+        Returns: undefined;
+      };
+      count_round_voters: {
+        Args: { target_round_id: string };
         Returns: number | null;
       };
     };

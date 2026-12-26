@@ -139,7 +139,7 @@ describe("voting round http", { timeout: TIMEOUT_MS }, () => {
     const memberPage = await bandPage(member, bandId);
     for (const page of [ownerPage, memberPage]) {
       expect(visibleText(page)).toContain(ROUND_ON);
-      expect(visibleText(page)).toContain("2 songs drawn from the pool");
+      expect(visibleText(page)).toContain("2 songs · 0 of 2 people have voted");
     }
     expect(visibleText(ownerPage)).toContain("Cancel round");
     expect(visibleText(memberPage)).not.toContain("Cancel round");
@@ -189,7 +189,7 @@ describe("voting round http", { timeout: TIMEOUT_MS }, () => {
     expect(roundIdOnPage(await bandPage(owner, bandId))).toBe(roundId);
   });
 
-  it("locks the setlist size and the drawn songs, and tells only their author which ones", async () => {
+  it("locks the setlist size and the drawn songs, and shows the locked removals only to their author", async () => {
     const { owner, member, bandId } = await setUpBand("Round HTTP Locks");
     await addSongs(owner, bandId, ["3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]);
     const sizeForm = /<input\b[^>]*\bname="size"/;
@@ -207,9 +207,8 @@ describe("voting round http", { timeout: TIMEOUT_MS }, () => {
     expect(lockedRemovals(page)).toHaveLength(10);
     const memberPage = await bandPage(member, bandId);
     expect(visibleText(memberPage)).not.toContain("You can change this");
-    // The member added none of these songs, so the page must not carry the result of the draw in any form.
-    expect(lockedRemovals(memberPage)).toHaveLength(0);
-    expect(memberPage).not.toContain("inRound");
+    // The whole band may know the drawn songs, but the member added none of them, so there is no removal to lock.
+    expect(memberPage).not.toContain('aria-label="Remove ');
 
     const size = await request(owner, `/api/bands/${bandId}/setlist-size`, { method: "POST", form: { size: "5" } });
     expectRedirect(size, bandId, [["sizeError", SIZE_LOCKED_ERROR]]);

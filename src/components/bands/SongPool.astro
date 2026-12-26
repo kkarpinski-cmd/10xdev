@@ -3,6 +3,7 @@ import { ExternalLink, Plus } from "lucide-react";
 import RemoveSongButton from "@/components/bands/RemoveSongButton";
 import { ServerError } from "@/components/forms/ServerError";
 import { buttonVariants } from "@/components/ui/button";
+import { siteName } from "@/lib/site-name";
 import { cn } from "@/lib/utils";
 import type { Song } from "@/types";
 
@@ -14,14 +15,8 @@ interface Props {
 
 const { bandId, songs, serverError } = Astro.props;
 
-/** The site name stays readable for any link length. */
 function linkText(url: string): string {
-  try {
-    return new URL(url).hostname.replace(/^www\./, "");
-  } catch {
-    // The database accepts some addresses that URL cannot parse.
-    return "Open link";
-  }
+  return siteName(url) ?? "Open link";
 }
 ---
 
