@@ -10,6 +10,7 @@ const astroViteConfig = getViteConfig({
       "test/band-invite-http.test.ts",
       "test/song-pool-http.test.ts",
       "test/setlist-size-http.test.ts",
+      "test/voting-round-http.test.ts",
     ],
   },
 });

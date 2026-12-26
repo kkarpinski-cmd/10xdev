@@ -5,7 +5,7 @@ import { ServerError } from "@/components/forms/ServerError";
 import { SubmitButton } from "@/components/forms/SubmitButton";
 import { showSavedToast } from "@/components/SavedToast";
 import { postInPlace } from "@/lib/post-in-place";
-import { refreshSongPool } from "@/lib/refresh-song-pool";
+import { refreshBandPage } from "@/lib/refresh-band-page";
 import { SONG_ARTIST_ERROR, SONG_TITLE_ERROR, SONG_URL_ERROR } from "@/lib/services/songs";
 
 // Only ASCII whitespace is refused here; the database decides about the rest.
@@ -64,7 +64,7 @@ export default function AddSongForm({ bandId, serverError }: Props) {
       setArtist("");
       setUrl("");
       showSavedToast(`Song added: ${title.trim()}`);
-      await refreshSongPool(result.page, form);
+      await refreshBandPage(result.page, form);
     } else {
       setError(result.message ?? "Could not add the song");
     }
@@ -80,6 +80,7 @@ export default function AddSongForm({ bandId, serverError }: Props) {
         value={title}
         onChange={(value) => {
           setTitle(value);
+          setError(null);
           if (errors.title) setErrors((prev) => ({ ...prev, title: undefined }));
         }}
         placeholder="Song title"
@@ -94,6 +95,7 @@ export default function AddSongForm({ bandId, serverError }: Props) {
         value={artist}
         onChange={(value) => {
           setArtist(value);
+          setError(null);
           if (errors.artist) setErrors((prev) => ({ ...prev, artist: undefined }));
         }}
         placeholder="Artist or band"
@@ -109,6 +111,7 @@ export default function AddSongForm({ bandId, serverError }: Props) {
         value={url}
         onChange={(value) => {
           setUrl(value);
+          setError(null);
           if (errors.url) setErrors((prev) => ({ ...prev, url: undefined }));
         }}
         placeholder="https://"

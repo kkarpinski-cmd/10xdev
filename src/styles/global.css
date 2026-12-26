@@ -118,4 +118,8 @@
   body {
     @apply bg-background text-foreground;
   }
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
 }

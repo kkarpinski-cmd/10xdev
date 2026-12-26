@@ -29,6 +29,7 @@ const files = [
   "src/components/bands/AddSongCard.astro",
   "src/components/bands/AddSongForm.tsx",
   "src/components/bands/BandCard.astro",
+  "src/components/bands/CancelRoundButton.tsx",
   "src/components/bands/CreateBandForm.tsx",
   "src/components/bands/EmptyBands.astro",
   "src/components/bands/InviteLink.tsx",
@@ -37,6 +38,8 @@ const files = [
   "src/components/bands/SetlistSizeCard.astro",
   "src/components/bands/SetlistSizeForm.tsx",
   "src/components/bands/SongPool.astro",
+  "src/components/bands/StartRoundButton.tsx",
+  "src/components/bands/VotingRoundStrip.astro",
   "src/components/forms/FormField.tsx",
   "src/components/forms/PasswordToggle.tsx",
   "src/components/forms/ServerError.tsx",
@@ -44,6 +47,7 @@ const files = [
   "src/components/forms/form-button.ts",
   "src/components/ui/card.tsx",
   "src/components/ui/sonner.tsx",
+  "src/components/ui/tooltip.tsx",
 ];
 
 // 10x-ui hardcoded-value scan.

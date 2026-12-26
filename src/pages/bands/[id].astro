@@ -4,6 +4,7 @@ import InviteLink from "@/components/bands/InviteLink";
 import RoleTag from "@/components/bands/RoleTag.astro";
 import SetlistSizeCard from "@/components/bands/SetlistSizeCard.astro";
 import SongPool from "@/components/bands/SongPool.astro";
+import VotingRoundStrip from "@/components/bands/VotingRoundStrip.astro";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Toaster } from "@/components/ui/sonner";
@@ -12,6 +13,12 @@ import { formatDate } from "@/lib/format-date";
 import { getMyBand, listMyBands } from "@/lib/services/bands";
 import { getBandInviteToken } from "@/lib/services/invites";
 import { listSongs } from "@/lib/services/songs";
+import {
+  countBandMembers,
+  getVotingRound,
+  VOTING_ROUND_MIN_MEMBERS,
+  VOTING_ROUND_MIN_SONGS,
+} from "@/lib/services/voting-rounds";
 import { createClient } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 import { isUuid } from "@/lib/uuid";
@@ -21,6 +28,7 @@ const error = Astro.url.searchParams.get("error");
 const songError = Astro.url.searchParams.get("songError");
 const removeError = Astro.url.searchParams.get("removeError");
 const sizeError = Astro.url.searchParams.get("sizeError");
+const roundError = Astro.url.searchParams.get("roundError");
 const user = Astro.locals.user;
 const supabase = createClient(Astro.request.headers, Astro.cookies);
 
@@ -28,11 +36,15 @@ async function loadBand() {
   if (!supabase || !user || !bandId || !isUuid(bandId)) return null;
   const band = await getMyBand(supabase, bandId);
   if (!band) return null;
-  const [songs, inviteToken] = await Promise.all([
+  const isOwner = band.role === "owner";
+  const [songs, round, inviteToken, memberCount] = await Promise.all([
     listSongs(supabase, band.id, user.id),
-    band.role === "owner" ? getBandInviteToken(supabase, band.id) : null,
+    getVotingRound(supabase, band.id),
+    isOwner ? getBandInviteToken(supabase, band.id) : null,
+    isOwner ? countBandMembers(supabase, band.id) : null,
   ]);
-  return { band, songs, inviteToken };
+  const canStart = songs.length >= VOTING_ROUND_MIN_SONGS && (memberCount ?? 0) >= VOTING_ROUND_MIN_MEMBERS;
+  return { band, songs, round, canStart, inviteToken };
 }
 
 // The list only feeds the navigation, so its failure must not take the band down with it.
@@ -46,7 +58,13 @@ for (const result of [page, list]) {
 
 const failed = page.status === "rejected";
 const loaded = page.status === "fulfilled" ? page.value : null;
-const { band, songs, inviteToken } = loaded ?? { band: null, songs: [], inviteToken: null };
+const { band, songs, round, canStart, inviteToken } = loaded ?? {
+  band: null,
+  songs: [],
+  round: null,
+  canStart: false,
+  inviteToken: null,
+};
 const bands = list.status === "fulfilled" ? list.value : null;
 
 if (failed) {
@@ -73,17 +91,38 @@ const actionClass = cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11
           {formatDate(band.createdAt)}
         </time>
       </div>
+      {/* Forms on this page save in the background, then refresh-band-page.ts takes the contents of voting-round, song-pool,
+          and setlist-size from a fresh copy of the page. */}
+      <div id="voting-round">
+        <VotingRoundStrip
+          bandId={band.id}
+          role={band.role}
+          round={round}
+          canStart={canStart}
+          serverError={roundError}
+        />
+      </div>
       {/* The flexible last row takes the height of a long pool, so the cards stay right under each other. */}
       <div class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-x-8 lg:gap-y-5">
-        {/* Adding a song replaces this element with a fresh copy; see refresh-song-pool.ts. */}
         <div id="song-pool" class="lg:col-start-1 lg:row-span-3 lg:row-start-1">
           <SongPool bandId={band.id} songs={songs} serverError={removeError} />
         </div>
         <div id="song-form" class="scroll-mt-20 lg:scroll-mt-28 lg:col-start-2 lg:row-start-1">
           <AddSongCard bandId={band.id} serverError={songError} />
         </div>
-        <div id="setlist-size" class="scroll-mt-20 lg:scroll-mt-28 lg:col-start-2 lg:row-start-2">
-          <SetlistSizeCard bandId={band.id} role={band.role} setlistSize={band.setlistSize} serverError={sizeError} />
+        <div
+          id="setlist-size"
+          data-size={band.setlistSize}
+          data-locked={String(round !== null)}
+          class="scroll-mt-20 lg:scroll-mt-28 lg:col-start-2 lg:row-start-2"
+        >
+          <SetlistSizeCard
+            bandId={band.id}
+            role={band.role}
+            setlistSize={band.setlistSize}
+            locked={round !== null}
+            serverError={sizeError}
+          />
         </div>
         {band.role === "owner" && (
           <div class="lg:col-start-2 lg:row-start-3">

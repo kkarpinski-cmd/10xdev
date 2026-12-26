@@ -12,16 +12,18 @@ interface Props {
   bandId: string;
   role: BandRole;
   setlistSize: number;
+  /** A running voting round keeps the size as it is. */
+  locked?: boolean;
   serverError?: string | null;
 }
 
-const { bandId, role, setlistSize, serverError } = Astro.props;
+const { bandId, role, setlistSize, locked = false, serverError } = Astro.props;
 ---
 
 <Card className="p-5">
   <div class="flex flex-col gap-4">
     <h2 class="text-lg font-semibold">Setlist size</h2>
-    {role === "owner" ? (
+    {role === "owner" && !locked ? (
       <>
         <SetlistSizeForm bandId={bandId} setlistSize={setlistSize} serverError={serverError} client:load />
         {/* The buttons of the form above need JavaScript, so without it this plain field takes its place. */}
@@ -62,6 +64,9 @@ const { bandId, role, setlistSize, serverError } = Astro.props;
             </>
           )}
         </p>
+        {role === "owner" && (
+          <p class="text-sm text-muted-foreground">You can change this when the voting round ends</p>
+        )}
         <ServerError message={serverError} />
       </>
     )}

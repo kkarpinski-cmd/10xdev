@@ -2,6 +2,7 @@ import type { APIRoute } from "astro";
 import {
   setSetlistSize,
   SETLIST_SIZE_ERROR,
+  SETLIST_SIZE_LOCKED_ERROR,
   SETLIST_SIZE_MAX,
   SETLIST_SIZE_MIN,
   SETLIST_SIZE_OWNER_ONLY_ERROR,
@@ -9,7 +10,7 @@ import {
 import { createClient } from "@/lib/supabase";
 
 // Any other message is a raw database error, for example for a malformed band id, so it is only logged.
-const SHOWN_ERRORS = new Set([SETLIST_SIZE_ERROR, SETLIST_SIZE_OWNER_ONLY_ERROR]);
+const SHOWN_ERRORS = new Set([SETLIST_SIZE_ERROR, SETLIST_SIZE_OWNER_ONLY_ERROR, SETLIST_SIZE_LOCKED_ERROR]);
 
 /** Checked here too, because a number too big for a Postgres integer fails before the database rule runs. */
 function parseSize(value: FormDataEntryValue | null): number | null {

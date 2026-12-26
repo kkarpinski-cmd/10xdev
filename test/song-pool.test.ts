@@ -87,8 +87,9 @@ describe("song pool", { timeout: TIMEOUT_MS }, () => {
         url: "http://example.com/zombie",
         createdAt: expect.any(String) as string,
         addedByMe: false,
+        inRound: false,
       },
-      { id: ownerSongId, ...CREEP, createdAt: expect.any(String) as string, addedByMe: true },
+      { id: ownerSongId, ...CREEP, createdAt: expect.any(String) as string, addedByMe: true, inRound: false },
     ]);
 
     const seenByMember = await pool(member, bandId);

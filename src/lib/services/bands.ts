@@ -155,6 +155,20 @@ interface Database {
           },
         ];
       };
+      voting_round_songs: {
+        Row: { round_id: string; song_id: string };
+        Insert: { round_id: string; song_id: string };
+        Update: { round_id?: string; song_id?: string };
+        Relationships: [
+          {
+            foreignKeyName: "voting_round_songs_song_id_fkey";
+            columns: ["song_id"];
+            isOneToOne: false;
+            referencedRelation: "songs";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: Record<string, never>;
     Functions: {

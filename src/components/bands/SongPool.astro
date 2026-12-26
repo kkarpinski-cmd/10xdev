@@ -55,7 +55,7 @@ function linkText(url: string): string {
           </span>
           <p class="min-w-0 font-medium wrap-anywhere lg:@xl:flex-3">{song.title}</p>
           <p class="min-w-0 text-sm wrap-anywhere text-muted-foreground lg:@xl:flex-2">{song.artist}</p>
-          <div class="flex items-center justify-between gap-3 lg:min-h-8 lg:@xl:w-75 lg:@xl:shrink-0 lg:@2xl:w-83">
+          <div class="flex items-center justify-between gap-3 lg:min-h-8 lg:@xl:w-56 lg:@xl:shrink-0 lg:@2xl:w-64">
             <a
               href={song.url}
               target="_blank"
@@ -67,16 +67,14 @@ function linkText(url: string): string {
               <ExternalLink className="size-3 shrink-0" />
             </a>
             {song.addedByMe && (
-              <div class="flex shrink-0 items-center gap-2">
-                <p class="text-xs whitespace-nowrap text-muted-foreground">Added by you</p>
-                <RemoveSongButton
-                  bandId={bandId}
-                  songId={song.id}
-                  title={song.title}
-                  artist={song.artist}
-                  client:visible={{ rootMargin: "200px" }}
-                />
-              </div>
+              <RemoveSongButton
+                bandId={bandId}
+                songId={song.id}
+                title={song.title}
+                artist={song.artist}
+                inRound={song.inRound}
+                client:visible={{ rootMargin: "200px" }}
+              />
             )}
           </div>
         </li>

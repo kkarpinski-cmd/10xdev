@@ -15,7 +15,7 @@ export const SONG_IN_ROUND_ERROR = "This song is in the voting round. You can re
 export async function listSongs(supabase: ServerSupabase, bandId: string, userId: string): Promise<Song[]> {
   const { data, error } = await databaseClient(supabase)
     .from("songs")
-    .select("id, title, artist, url, added_by, created_at")
+    .select("id, title, artist, url, added_by, created_at, voting_round_songs(song_id)")
     .eq("band_id", bandId)
     .order("created_at", { ascending: false })
     .order("id", { ascending: true });
@@ -31,6 +31,7 @@ export async function listSongs(supabase: ServerSupabase, bandId: string, userId
     url: row.url,
     createdAt: new Date(row.created_at).toISOString(),
     addedByMe: row.added_by === userId,
+    inRound: row.voting_round_songs.length > 0,
   }));
 }
 

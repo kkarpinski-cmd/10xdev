@@ -41,6 +41,7 @@ export default function SetlistSizeForm({ bandId, setlistSize, serverError }: Pr
   }
 
   function changeBy(step: number) {
+    setError(null);
     setSize((current) => Math.min(SETLIST_SIZE_MAX, Math.max(SETLIST_SIZE_MIN, current + step)));
   }
 

@@ -173,13 +173,15 @@ describe("voting round", { timeout: TIMEOUT_MS }, () => {
     expect(await countBandMembers(stranger, bandId)).toBeNull();
   });
 
-  it("hides the drawn songs and ignores direct writes, even from the owner", async () => {
+  it("shows a drawn song only to its author and ignores direct writes, even from the owner", async () => {
     const { owner, member, bandId, songIds } = await setUpBand("Round Direct", 11);
     const roundId = await startVotingRound(owner, bandId);
 
-    for (const client of [owner, member]) {
-      expect((await client.from("voting_round_songs").select("song_id")).data).toEqual([]);
-    }
+    const ownerId = (await owner.auth.getUser()).data.user?.id ?? "";
+    const seenByOwner = await listSongs(owner, bandId, ownerId);
+    const drawnIds = seenByOwner.filter((song) => song.inRound).map((song) => song.id);
+    expect(drawnIds).toHaveLength(10);
+    expect((await member.from("voting_round_songs").select("song_id")).data).toEqual([]);
     await owner.from("voting_rounds").update({ song_count: 5 }).eq("id", roundId);
     await owner.from("voting_rounds").delete().eq("id", roundId);
     await owner.from("voting_round_songs").delete().eq("round_id", roundId);
@@ -193,7 +195,7 @@ describe("voting round", { timeout: TIMEOUT_MS }, () => {
 
     expect(await getVotingRound(owner, bandId)).toMatchObject({ id: roundId, songCount: 10 });
     expect(await getVotingRound(owner, quietBandId)).toBeNull();
-    expect((await removeAndSplit(owner, bandId, songIds)).drawn).toHaveLength(10);
+    expect((await removeAndSplit(owner, bandId, songIds)).drawn.sort()).toEqual(drawnIds.sort());
   });
 
   it("leaves a song added during the round out of it", async () => {
@@ -208,7 +210,14 @@ describe("voting round", { timeout: TIMEOUT_MS }, () => {
 
   it("does not tell anyone but the author that a song was drawn", async () => {
     const { owner, member, bandId, songIds } = await setUpBand("Round Secret", 2);
+    const [memberSongId] = await addSongs(member, bandId, 1, "Member");
     await startVotingRound(owner, bandId);
+
+    // The pool of 3 is drawn whole, so each of them could see all 3 if the rule leaked.
+    const drawnFor = async (client: Client) =>
+      (await listSongs(client, bandId, "")).filter((song) => song.inRound).map((song) => song.id);
+    expect((await drawnFor(owner)).sort()).toEqual([...songIds].sort());
+    expect(await drawnFor(member)).toEqual([memberSongId]);
 
     await expect(removeSong(member, bandId, songIds[0])).rejects.toThrow(REMOVE_ERROR);
     await expect(removeSong(owner, bandId, songIds[0])).rejects.toThrow(SONG_IN_ROUND_ERROR);

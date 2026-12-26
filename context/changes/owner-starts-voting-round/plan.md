@@ -20,7 +20,7 @@ Owner zespołu z co najmniej 2 osobami i 2 utworami klika „Start voting round�
 ### Key Discoveries:
 
 - Pasek musi się odświeżyć także po dodaniu utworu w tle, bo drugi utwór odblokowuje start.
-- Lista wylosowanych utworów jest ukryta do głosowania (decyzja użytkownika), więc interfejs nie może jej zdradzić wyglądem przycisków „Remove”.
+- Lista wylosowanych utworów jest ukryta do głosowania (decyzja użytkownika), więc interfejs nie może jej zdradzić wyglądem przycisków „Remove”. Zmiana po fazie 2 (prośba użytkownika): autor widzi to przy własnych utworach, zob. „Uzupełnienie”.
 - Klucz service role służy tylko do sprzątania po testach, więc testy sprawdzają losowanie przez zachowanie: autor usuwa niewylosowane utwory, a wylosowanych nie może.
 
 ## What We're NOT Doing
@@ -158,7 +158,7 @@ Start i anulowanie idą w tle przez `postInPlace` z parametrem `roundError`, a p
 
 **Intent**: Podłączyć pasek i zablokować kartę na czas rundy.
 
-**Contract**: Strona czyta rundę, a dla ownera także liczbę osób. Kontener paska ma stałe `id="voting-round"` i istnieje także, gdy jest pusty. Po każdym zapisie, który odświeża stronę (dodanie utworu, start, anulowanie), podmieniają się pula i pasek, a użyty formularz lub pasek zostaje na tej samej wysokości ekranu. Karta „Setlist size” podmienia się tylko wtedy, gdy zmieniła się jej blokada, więc niezapisana liczba nie ginie po dodaniu utworu. W trakcie rundy karta ownera pokazuje zdanie z liczbą i „You can change this when the voting round ends” zamiast formularza, także w wersji bez JavaScriptu, oraz błąd serwera, jeśli jest. Przyciski „Remove” się nie zmieniają.
+**Contract**: Strona czyta rundę, a dla ownera także liczbę osób. Kontener paska ma stałe `id="voting-round"` i istnieje także, gdy jest pusty. Po każdym zapisie, który odświeża stronę (dodanie utworu, start, anulowanie), podmieniają się pula i pasek, a użyty formularz lub pasek zostaje na tej samej wysokości ekranu. Karta „Setlist size” podmienia się tylko wtedy, gdy zmieniła się jej blokada, więc niezapisana liczba nie ginie po dodaniu utworu. W trakcie rundy karta ownera pokazuje zdanie z liczbą i „You can change this when the voting round ends” zamiast formularza, także w wersji bez JavaScriptu, oraz błąd serwera, jeśli jest. Przyciski „Remove” zmieniają się tylko autorowi wylosowanego utworu (zob. „Uzupełnienie”).
 
 #### 4. Dashboard
 
@@ -174,7 +174,15 @@ Start i anulowanie idą w tle przez `postInPlace` z parametrem `roundError`, a p
 
 **Intent**: Sprawdzić przekierowania, komunikaty i różnice między rolami.
 
-**Contract**: Owner startuje, a on i członek widzą pasek z liczbą utworów i znacznik na dashboardzie; tylko owner ma „Cancel round”. Przed startem członek nie widzi paska. Za mało osób lub utworów daje nieaktywny przycisk, a bezpośredni `POST` odmowę. `POST` startu i anulowania od członka jest odrzucony. W trakcie rundy karta „Setlist size” nie ma formularza, a `POST` rozmiaru i usunięcia wylosowanego utworu wraca z wyjaśnieniem. Strona nie zdradza, które utwory wylosowano. Po anulowaniu pasek i znacznik znikają u członka. Brak sesji prowadzi do logowania. Zły identyfikator zespołu lub rundy nie ujawnia komunikatu bazy. Plik jest dopisany do `test:http` i `exclude`.
+**Contract**: Owner startuje, a on i członek widzą pasek z liczbą utworów i znacznik na dashboardzie; tylko owner ma „Cancel round”. Przed startem członek nie widzi paska. Za mało osób lub utworów daje nieaktywny przycisk, a bezpośredni `POST` odmowę. `POST` startu i anulowania od członka jest odrzucony. W trakcie rundy karta „Setlist size” nie ma formularza, a `POST` rozmiaru i usunięcia wylosowanego utworu wraca z wyjaśnieniem. Strona zdradza wylosowany utwór tylko jego autorowi. Po anulowaniu pasek i znacznik znikają u członka. Brak sesji prowadzi do logowania. Zły identyfikator zespołu lub rundy nie ujawnia komunikatu bazy. Plik jest dopisany do `test:http` i `exclude`.
+
+#### 5a. Uzupełnienie po obejrzeniu przez użytkownika
+
+**File**: `supabase/migrations/20261227130000_show_own_drawn_songs.sql`, `src/lib/services/songs.ts`, `src/components/bands/RemoveSongButton.tsx`, `src/components/ui/tooltip.tsx`, `src/components/bands/AddSongForm.tsx`, `src/components/bands/SetlistSizeForm.tsx`, `src/layouts/Layout.astro`, `src/styles/global.css`
+
+**Intent**: Powiedzieć z góry, dlaczego utworu nie da się usunąć, i nie pokazywać nieaktualnych błędów.
+
+**Contract**: `Song.inRound` jest prawdą tylko dla autora wylosowanego utworu; pilnuje tego RLS. Autor nie dowiaduje się niczego nowego, bo to samo mówi mu odmowa usunięcia. Jego „Remove” ma `aria-disabled` i tooltip z powodem po najechaniu, fokusie i dotknięciu. Błąd z adresu pokazuje się raz: `Layout.astro` usuwa go z adresu. Błąd w „Add a song” i „Setlist size” znika przy edycji. Aktywne przyciski mają `cursor: pointer`.
 
 #### 6. Kitchen sink i dokumentacja
 
@@ -256,31 +264,31 @@ Do czasu S-06 i S-07 rundę kończy tylko anulowanie. S-07 doda stan zakończone
 
 #### Automated
 
-- [x] 1.1 Migracja wchodzi na lokalną bazę z istniejącymi danymi: `npx supabase migration up`
-- [x] 1.2 Testy danych przechodzą: `npm test`
-- [x] 1.3 Lint przechodzi: `npm run lint`
-- [x] 1.4 Typy przechodzą: `npx astro check`
+- [x] 1.1 Migracja wchodzi na lokalną bazę z istniejącymi danymi: `npx supabase migration up` — 01e5cdb
+- [x] 1.2 Testy danych przechodzą: `npm test` — 01e5cdb
+- [x] 1.3 Lint przechodzi: `npm run lint` — 01e5cdb
+- [x] 1.4 Typy przechodzą: `npx astro check` — 01e5cdb
 
 #### Manual
 
-- [x] 1.5 Losowanie nie faworyzuje utworów: w 200 losowaniach z puli 20 utworów, wycofanych na końcu z lokalnej bazy, każdy utwór pojawia się i żaden nie wchodzi zawsze
+- [x] 1.5 Losowanie nie faworyzuje utworów: w 200 losowaniach z puli 20 utworów, wycofanych na końcu z lokalnej bazy, każdy utwór pojawia się i żaden nie wchodzi zawsze — 01e5cdb
 
 ### Phase 2: Interfejs i testy HTTP
 
 #### Automated
 
-- [ ] 2.1 Lint przechodzi: `npm run lint`
-- [ ] 2.2 Typy i build przechodzą: `npm run build`
-- [ ] 2.3 Testy danych przechodzą: `npm test`
-- [ ] 2.4 Testy HTTP przechodzą na świeżym preview: `npm run test:http`
-- [ ] 2.5 Smoke przechodzi: `BASE_URL=http://localhost:4321 npm run smoke`
-- [ ] 2.6 Skan kolorów obejmuje nowe komponenty i przechodzi: `node scripts/check-dashboard-tokens.mjs`
+- [x] 2.1 Lint przechodzi: `npm run lint`
+- [x] 2.2 Typy i build przechodzą: `npm run build`
+- [x] 2.3 Testy danych przechodzą: `npm test`
+- [x] 2.4 Testy HTTP przechodzą na świeżym preview: `npm run test:http`
+- [x] 2.5 Smoke przechodzi: `BASE_URL=http://localhost:4321 npm run smoke`
+- [x] 2.6 Skan kolorów obejmuje nowe komponenty i przechodzi: `node scripts/check-dashboard-tokens.mjs`
 
 #### Manual
 
-- [ ] 2.7 Strona zespołu i dashboard w 1440 i 375 px zgadzają się z mockupem dla ownera i członka
-- [ ] 2.8 Dodanie drugiego utworu odblokowuje „Start voting round” bez przeładowania i bez przeskoku strony
-- [ ] 2.9 Owner uruchamia i anuluje rundę samą klawiaturą, a anulowanie wymaga potwierdzenia
-- [ ] 2.10 Podwójne kliknięcie startu nie pokazuje błędu, a strona po starcie i anulowaniu nie przeskakuje
-- [ ] 2.11 Niezapisana liczba w „Setlist size” zostaje po dodaniu utworu, a toast po starcie podaje liczbę zapisaną
+- [x] 2.7 Strona zespołu i dashboard w 1440 i 375 px zgadzają się z mockupem dla ownera i członka
+- [x] 2.8 Dodanie drugiego utworu odblokowuje „Start voting round” bez przeładowania i bez przeskoku strony
+- [x] 2.9 Owner uruchamia i anuluje rundę samą klawiaturą, a anulowanie wymaga potwierdzenia
+- [x] 2.10 Podwójne kliknięcie startu nie pokazuje błędu, a strona po starcie i anulowaniu nie przeskakuje
+- [x] 2.11 Niezapisana liczba w „Setlist size” zostaje po dodaniu utworu, a toast po starcie podaje liczbę zapisaną
 - [ ] 2.12 Migracja weszła na hostowany Supabase przed wdrożeniem aplikacji, za osobną zgodą użytkownika
