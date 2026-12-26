@@ -1,10 +1,9 @@
 import { databaseClient, type ServerSupabase } from "@/lib/services/bands";
+import { isUuid } from "@/lib/uuid";
 import type { InvitedBand } from "@/types";
 
-const INVITE_TOKEN_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 export function isInviteToken(value: string): boolean {
-  return INVITE_TOKEN_PATTERN.test(value);
+  return isUuid(value);
 }
 
 export async function getBandInviteToken(supabase: ServerSupabase, bandId: string): Promise<string | null> {

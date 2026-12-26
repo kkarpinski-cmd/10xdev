@@ -6,6 +6,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import AppLayout from "@/layouts/AppLayout.astro";
 import { listMyBands } from "@/lib/services/bands";
+import { listBandIdsInVoting } from "@/lib/services/voting-rounds";
 import { createClient } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 
@@ -13,14 +14,23 @@ const error = Astro.url.searchParams.get("error");
 const supabase = createClient(Astro.request.headers, Astro.cookies);
 
 let bands: Awaited<ReturnType<typeof listMyBands>> | null = [];
+let votingBandIds = new Set<string>();
 if (supabase) {
-  try {
-    bands = await listMyBands(supabase);
-  } catch (cause) {
+  const [list, voting] = await Promise.allSettled([listMyBands(supabase), listBandIdsInVoting(supabase)]);
+  if (list.status === "fulfilled") {
+    bands = list.value;
+  } else {
     // eslint-disable-next-line no-console -- the only trace of an unexpected database error
-    console.error("Could not load the bands", cause);
+    console.error("Could not load the bands", list.reason);
     bands = null;
     Astro.response.status = 503;
+  }
+  // Without the rounds the list only lacks its "Voting" tags.
+  if (voting.status === "fulfilled") {
+    votingBandIds = voting.value;
+  } else {
+    // eslint-disable-next-line no-console -- the only trace of an unexpected database error
+    console.error("Could not load the voting rounds", voting.reason);
   }
 }
 ---
@@ -41,7 +51,7 @@ if (supabase) {
       <ul class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-1 lg:gap-4 xl:grid-cols-2">
         {bands.map((band) => (
           <li>
-            <BandCard band={band} />
+            <BandCard band={band} voting={votingBandIds.has(band.id)} />
           </li>
         ))}
       </ul>

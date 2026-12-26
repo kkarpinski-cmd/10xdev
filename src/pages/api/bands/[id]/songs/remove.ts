@@ -1,6 +1,9 @@
 import type { APIRoute } from "astro";
-import { removeSong, SONG_REMOVE_ERROR } from "@/lib/services/songs";
+import { removeSong, SONG_IN_ROUND_ERROR, SONG_REMOVE_ERROR } from "@/lib/services/songs";
 import { createClient } from "@/lib/supabase";
+
+// Any other message is a raw database error, for example for a malformed band id, so it is only logged.
+const SHOWN_ERRORS = new Set([SONG_REMOVE_ERROR, SONG_IN_ROUND_ERROR]);
 
 export const POST: APIRoute = async (context) => {
   const bandId = context.params.id ?? "";
@@ -24,10 +27,9 @@ export const POST: APIRoute = async (context) => {
     await removeSong(supabase, bandId, typeof songId === "string" ? songId : "");
     return context.redirect(bandPath);
   } catch (error) {
-    if (error instanceof Error && error.message === SONG_REMOVE_ERROR) {
+    if (error instanceof Error && SHOWN_ERRORS.has(error.message)) {
       return context.redirect(`${bandPath}?removeError=${encodeURIComponent(error.message)}`);
     }
-    // Any other message is a raw database error, for example for a malformed band id, so it is only logged.
     // eslint-disable-next-line no-console -- the only trace of an unexpected database error
     console.error("Could not remove the song", error);
     return context.redirect(`${bandPath}?removeError=${encodeURIComponent("Could not remove the song")}`);

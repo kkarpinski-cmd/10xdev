@@ -90,11 +90,11 @@ plus the MCP/tools actually exposed in the current session. If a useful docs
 or search MCP such as Context7 or Exa.ai is not available, say that instead
 of assuming access.
 
-Test-base profile: `vitest-local-supabase`. Vitest 5 via Astro `getViteConfig()` (`vitest.config.ts`, `npm test`); HTTP mapping uses `npm run test:http` against preview (`test/band-http.test.ts`, `test/band-invite-http.test.ts`, `test/song-pool-http.test.ts`, and `test/setlist-size-http.test.ts`). `scripts/smoke.mjs` checks the sign-in redirect. Playwright runs locally (`npx playwright test`). CI on `main` runs the data tests, smoke, and the HTTP tests in the `smoke` job. `test/agent-hooks.test.ts` and Playwright stay local.
+Test-base profile: `vitest-local-supabase`. Vitest 5 via Astro `getViteConfig()` (`vitest.config.ts`, `npm test`); HTTP mapping uses `npm run test:http` against preview (`test/band-http.test.ts`, `test/band-invite-http.test.ts`, `test/song-pool-http.test.ts`, `test/setlist-size-http.test.ts`, and `test/voting-round-http.test.ts`). `scripts/smoke.mjs` checks the sign-in redirect. Playwright runs locally (`npx playwright test`). CI on `main` runs the data tests, smoke, and the HTTP tests in the `smoke` job. `test/agent-hooks.test.ts` and Playwright stay local.
 
 | Layer | Tool | Version | Notes |
 |-------|------|---------|-------|
-| unit + integration | Vitest via Astro `getViteConfig()` | 5.x (see package.json) | `test/own-band-read.test.ts`, `test/rejected-band-write.test.ts`, `test/band-invite.test.ts`, `test/song-pool.test.ts`, `test/setlist-size.test.ts`; over HTTP: `test/band-http.test.ts`, `test/band-invite-http.test.ts`, `test/song-pool-http.test.ts`, `test/setlist-size-http.test.ts`; local Supabase only. Cloudflare Vite plugins stripped so tests run in Node. `@cloudflare/vitest-plugin` only if a future test needs the Workers runtime. checked: 2026-10-19 |
+| unit + integration | Vitest via Astro `getViteConfig()` | 5.x (see package.json) | `test/own-band-read.test.ts`, `test/rejected-band-write.test.ts`, `test/band-invite.test.ts`, `test/song-pool.test.ts`, `test/setlist-size.test.ts`, `test/voting-round.test.ts`; over HTTP: `test/band-http.test.ts`, `test/band-invite-http.test.ts`, `test/song-pool-http.test.ts`, `test/setlist-size-http.test.ts`, `test/voting-round-http.test.ts`; local Supabase only. Cloudflare Vite plugins stripped so tests run in Node. `@cloudflare/vitest-plugin` only if a future test needs the Workers runtime. checked: 2026-10-19 |
 | API mocking | none | — | Real local Supabase sessions; do not assert hosted Supabase. See §6 |
 | e2e | Playwright Test | 1.65.1 | `tests/e2e/seed.spec.ts` (auth redirect), `tests/e2e/own-band-boundary.spec.ts` (Risk #2); local only, no rollout phase. Setup details in `context/foundation/test-stack.md`. checked: 2026-12-24 |
 | mutation | Stryker with the Vitest runner | 10.x (see package.json) | Selective, on risk-critical modules; not a gate. Rules in `AGENTS.md`. checked: 2026-12-24 |
@@ -141,7 +141,8 @@ the relevant rollout phase ships; before that, the sub-section reads
 - **Also in this rollout:** `test/rejected-band-write.test.ts` covers a direct `band_members` insert/update that must not let user B read user A's band or change A's visible role.
 - **Invite rule (Risk #7):** `test/band-invite.test.ts` — only the band's current token admits a user, as `member`, and only to that band. Unknown, malformed, and rotated tokens return `null` and leave the band list unchanged.
 - **Song pool (Risks #2 and #3, pool part):** `test/song-pool.test.ts` — only band members read the pool or add songs, a song outside the server rule or a duplicate is not stored, and only the author removes a song. Direct `songs` writes change nothing.
-- **Setlist size (input of Risk #6):** `test/setlist-size.test.ts` — a band starts at 3, only its owner changes the size, and only within 1–10. A direct `bands` update changes nothing. How the size shapes a setlist is not covered: rounds do not exist yet.
+- **Setlist size (input of Risk #6):** `test/setlist-size.test.ts` — a band starts at 3, only its owner changes the size, and only within 1–10. A direct `bands` update changes nothing. How the size shapes a setlist is not covered: setlists do not exist yet.
+- **Voting round (Risk #2, start part of Risk #5, draw part of Risk #6):** `test/voting-round.test.ts` — only the owner starts and cancels a round, a pool of 12 gives 10 songs, a smaller pool gives all, and only members see the round. Only the author of a drawn song can read that it was drawn; the refused removals confirm the same songs. Votes and setlists are not covered.
 
 ### 6.3 Adding an e2e test
 
@@ -158,6 +159,7 @@ the relevant rollout phase ships; before that, the sub-section reads
 - **Example with a sign-in redirect:** `test/band-invite-http.test.ts` — the invite link on the band page, the return to `/invite/{token}` after sign-in, and joining through `POST /api/invites/join`. Opening the invite alone must leave `/bands/{id}` at 404.
 - **Example with a form error on the band page:** `test/song-pool-http.test.ts` — adding through `POST /api/bands/{id}/songs` and removing through `POST /api/bands/{id}/songs/remove`. A refusal redirects to `/bands/{id}?songError=`; the owner and another member cannot remove someone else's song, although neither sees a remove button.
 - **Example with a different view per role:** `test/setlist-size-http.test.ts` — saving through `POST /api/bands/{id}/setlist-size`. A refusal redirects to `/bands/{id}?sizeError=`; the owner gets the form, a member only the sentence with the size.
+- **Example with a state that locks other forms:** `test/voting-round-http.test.ts` — `POST /api/bands/{id}/voting-round` and `POST /api/bands/{id}/voting-round/cancel`. A refusal redirects to `/bands/{id}?roundError=`; during a round the setlist size and the drawn songs are locked, and only the author of a drawn song sees its removal disabled.
 - **Command:** `npm run test:http` with `vitest.http.config.ts`. It runs every HTTP file listed in that script. **`npm test` excludes them** so the data suite does not require preview. A new HTTP file must be added to the `test:http` script in `package.json` and to `exclude` in `vitest.config.ts`.
 - **Prerequisite:** build and start preview (`npm run build`, then `npm run preview`) against the same local Supabase. `BASE_URL` defaults to `http://localhost:4321`; set it when preview runs elsewhere.
 - **Shape:** cookie jars and `redirect: "manual"`, like `scripts/smoke.mjs`; the shared functions are in `test/helpers/http-session.ts` — do not fold these checks into smoke.
@@ -172,7 +174,8 @@ the relevant rollout phase ships; before that, the sub-section reads
 - **Rollout §3 Phase 4 (`join-band-by-invite`):** Risk #7 is covered on two layers. `test/band-invite.test.ts` proves the join rule and RLS on the data; `test/band-invite-http.test.ts` proves the invite cookie, the redirects, and that `GET /invite/{token}` writes nothing. Invites need no teardown of their own: they are deleted with the band.
 - **Rollout §3 Phase 5 (`testing-ci-floor`):** the `smoke` job in `.github/workflows/ci.yml` runs `npm test` without `test/agent-hooks.test.ts` (it checks the Cursor hooks, not the app), then builds, starts preview, and runs `npm run smoke` and `npm run test:http`. `npm test` picks up a new `test/*.test.ts` file by itself. A new HTTP test file must also be added to the `test:http` script and to the `exclude` list in `vitest.config.ts`. `SUPABASE_SERVICE_ROLE_KEY` is set only in the two test steps.
 - **Outside the rollout (`add-song-to-pool`):** the pool part of Risk #2 (reading) and Risk #3 (rejected song writes) is covered on two layers. `test/song-pool.test.ts` proves the rules and RLS on the data; `test/song-pool-http.test.ts` proves the redirects, the error messages, and what the band page shows. Rounds and setlists are not covered. Songs need no teardown of their own: they are deleted with the band.
-- **Outside the rollout (`owner-sets-setlist-size`):** only the setting is covered, on the data and over HTTP. Risk #6 stays open until rounds and setlists exist.
+- **Outside the rollout (`owner-sets-setlist-size`):** only the setting is covered, on the data and over HTTP. Risk #6 stays open until setlists exist.
+- **Outside the rollout (`owner-starts-voting-round`):** starting, cancelling, the draw size, and the locks are covered on the data and over HTTP. The draw's fairness was checked once by hand, because a random result needs no permanent test. Rating (Risk #5), the setlist (Risks #4 and #6), and the current-round song list (Risk #1) stay open. Rounds need no teardown of their own: they are deleted with the band.
 
 ## 7. What We Deliberately Don't Test
 
@@ -186,7 +189,7 @@ contributors should respect these unless the underlying assumption changes.
 
 ## 8. Freshness Ledger
 
-- Strategy (§1–§5) last reviewed: 2026-10-18 (2026-12-24: only status, stack, and gate facts in §3–§5 synced with the repo; risks not re-reviewed; later that day §3 Phase 4, §4, and §6 synced with the invite tests from `join-band-by-invite`; 2026-12-25: only facts in §4 and §6 synced with the song pool tests from `add-song-to-pool` and the setlist size tests from `owner-sets-setlist-size`; risks not re-reviewed)
+- Strategy (§1–§5) last reviewed: 2026-10-18 (2026-12-24: only status, stack, and gate facts in §3–§5 synced with the repo; risks not re-reviewed; later that day §3 Phase 4, §4, and §6 synced with the invite tests from `join-band-by-invite`; 2026-12-25: only facts in §4 and §6 synced with the song pool tests from `add-song-to-pool` the setlist size tests from `owner-sets-setlist-size`, and the voting round tests from `owner-starts-voting-round`; risks not re-reviewed)
 - Stack versions last verified: 2026-12-24 (Vitest, Playwright, Stryker, from installed packages)
 - AI-native tool references last verified: 2026-10-18
 

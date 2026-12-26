@@ -18,4 +18,12 @@ export interface Song {
   url: string;
   createdAt: string;
   addedByMe: boolean;
+  /** Drawn for the running round. Always false for someone else's song: only its author may know. */
+  inRound: boolean;
+}
+
+export interface VotingRound {
+  id: string;
+  songCount: number;
+  startedAt: string;
 }

@@ -5,12 +5,13 @@ import BandCard from "@/components/bands/BandCard.astro";
 import EmptyBands from "@/components/bands/EmptyBands.astro";
 import SetlistSizeCard from "@/components/bands/SetlistSizeCard.astro";
 import SongPool from "@/components/bands/SongPool.astro";
+import VotingRoundStrip from "@/components/bands/VotingRoundStrip.astro";
 import { FormField } from "@/components/forms/FormField";
 import { ServerError } from "@/components/forms/ServerError";
 import { SubmitButton } from "@/components/forms/SubmitButton";
 import { Card } from "@/components/ui/card";
 import Layout from "@/layouts/Layout.astro";
-import type { Band, BandRole, Song } from "@/types";
+import type { Band, BandRole, Song, VotingRound } from "@/types";
 
 const musicIcon = createElement(Music, { className: "size-4" });
 const plusIcon = createElement(Plus, { className: "size-4" });
@@ -35,6 +36,12 @@ const memberBand: Band & { role: BandRole } = {
   createdAt: "2026-05-02T09:30:00.000Z",
 };
 
+const round: VotingRound = {
+  id: "f6a7b8c9-d0e1-2345-f123-456789012345",
+  songCount: 10,
+  startedAt: "2026-12-25T18:00:00.000Z",
+};
+
 const songs: Song[] = [
   {
     id: "c3d4e5f6-a7b8-9012-cdef-123456789012",
@@ -43,6 +50,7 @@ const songs: Song[] = [
     url: "https://www.youtube.com/watch?v=example",
     createdAt: "2026-05-03T18:00:00.000Z",
     addedByMe: true,
+    inRound: false,
   },
   {
     id: "d4e5f6a7-b8c9-0123-def1-234567890123",
@@ -51,6 +59,7 @@ const songs: Song[] = [
     url: "https://open.spotify.com/track/example",
     createdAt: "2026-05-02T18:00:00.000Z",
     addedByMe: false,
+    inRound: false,
   },
   {
     id: "e5f6a7b8-c9d0-1234-ef12-345678901234",
@@ -60,6 +69,7 @@ const songs: Song[] = [
     url: "https://a-very-long-subdomain-for-a-music-archive.recordings.example.com/live",
     createdAt: "2026-05-01T18:00:00.000Z",
     addedByMe: true,
+    inRound: true,
   },
 ];
 ---
@@ -77,6 +87,9 @@ const songs: Song[] = [
           </li>
           <li>
             <BandCard band={memberBand} />
+          </li>
+          <li>
+            <BandCard band={memberBand} voting />
           </li>
         </ul>
       </section>
@@ -165,7 +178,9 @@ const songs: Song[] = [
       </section>
 
       <section class="flex max-w-xs flex-col gap-3">
-        <h2 class="text-sm font-medium text-muted-foreground">setlist size: owner, lowest, highest, error, member</h2>
+        <h2 class="text-sm font-medium text-muted-foreground">
+          setlist size: owner, lowest, highest, error, member, owner during a round
+        </h2>
         <SetlistSizeCard bandId={band.id} role={band.role} setlistSize={3} />
         <SetlistSizeCard bandId={band.id} role={band.role} setlistSize={1} />
         <SetlistSizeCard bandId={band.id} role={band.role} setlistSize={10} />
@@ -176,6 +191,31 @@ const songs: Song[] = [
           serverError="Could not save the setlist size"
         />
         <SetlistSizeCard bandId={band.id} role={memberBand.role} setlistSize={3} />
+        <SetlistSizeCard bandId={band.id} role={band.role} setlistSize={3} locked />
+      </section>
+
+      <section class="flex flex-col">
+        <h2 class="mb-3 text-sm font-medium text-muted-foreground">
+          voting round: ready, not ready, on, on with an error, on for a member, member's error
+        </h2>
+        <VotingRoundStrip bandId={band.id} role={band.role} round={null} canStart={true} />
+        <VotingRoundStrip bandId={band.id} role={band.role} round={null} canStart={false} />
+        <VotingRoundStrip bandId={band.id} role={band.role} round={round} canStart={true} />
+        <VotingRoundStrip
+          bandId={band.id}
+          role={band.role}
+          round={round}
+          canStart={true}
+          serverError="A voting round is already on"
+        />
+        <VotingRoundStrip bandId={band.id} role={memberBand.role} round={round} canStart={false} />
+        <VotingRoundStrip
+          bandId={band.id}
+          role={memberBand.role}
+          round={null}
+          canStart={false}
+          serverError="Only the owner can start a voting round"
+        />
       </section>
 
       <p class="text-sm text-muted-foreground">

@@ -1,0 +1,80 @@
+---
+import { Vote } from "lucide-react";
+import CancelRoundButton from "@/components/bands/CancelRoundButton";
+import StartRoundButton from "@/components/bands/StartRoundButton";
+import { ServerError } from "@/components/forms/ServerError";
+import { VOTING_ROUND_TITLE_ID } from "@/lib/change-voting-round";
+import { formatDate } from "@/lib/format-date";
+import { VOTING_ROUND_NOT_READY_ERROR } from "@/lib/services/voting-rounds";
+import type { BandRole, VotingRound } from "@/types";
+
+interface Props {
+  bandId: string;
+  role: BandRole;
+  round: VotingRound | null;
+  /** The band has enough people and songs. */
+  canStart: boolean;
+  serverError?: string | null;
+}
+
+const { bandId, role, round, canStart, serverError } = Astro.props;
+const isOwner = role === "owner";
+const description = canStart
+  ? "Draw up to 10 random songs from the pool for the band to rate"
+  : VOTING_ROUND_NOT_READY_ERROR;
+// Without a round the owner may already read the same sentence as the description.
+const error = !round && isOwner && serverError === description ? null : serverError;
+---
+
+{round || isOwner ? (
+  <section
+    class:list={[
+      "mb-6 flex flex-col gap-4 rounded-xl border p-5 lg:mb-7",
+      round ? "border-accent-foreground/50 bg-accent" : "bg-card shadow-sm",
+    ]}
+  >
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+      <div class="flex min-w-0 items-start gap-3">
+        <span
+          class:list={[
+            "flex size-11 shrink-0 items-center justify-center rounded-full",
+            round ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
+          ]}
+        >
+          <Vote className="size-5" />
+        </span>
+        <div class="min-w-0">
+          <h2 id={VOTING_ROUND_TITLE_ID} tabindex="-1" class="text-lg font-semibold outline-none">
+            {round ? "Voting round is on" : "Voting round"}
+          </h2>
+          <p class="text-sm text-muted-foreground">
+            {round ? (
+              <>
+                {round.songCount} songs drawn from the pool · Started{" "}
+                <time datetime={round.startedAt}>{formatDate(round.startedAt)}</time>
+              </>
+            ) : (
+              description
+            )}
+          </p>
+        </div>
+      </div>
+      {isOwner && (
+        <div class="lg:shrink-0">
+          {round ? (
+            <CancelRoundButton bandId={bandId} roundId={round.id} client:load />
+          ) : (
+            <StartRoundButton bandId={bandId} disabled={!canStart} client:load />
+          )}
+        </div>
+      )}
+    </div>
+    <ServerError message={error} />
+  </section>
+) : (
+  error && (
+    <div class="mb-6 lg:mb-7">
+      <ServerError message={error} />
+    </div>
+  )
+)}

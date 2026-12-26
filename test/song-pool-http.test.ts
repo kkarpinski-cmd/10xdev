@@ -19,7 +19,6 @@ const REMOVE_ERROR = "You can only remove songs you added";
 const UNEXPECTED_ERROR = "Could not add the song";
 const UNEXPECTED_REMOVE_ERROR = "Could not remove the song";
 const EMPTY_POOL = "No songs in the pool yet";
-const ADDED_BY_ME = "Added by you";
 const INVITE_TOKEN = /\/invite\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i;
 const TIMEOUT_MS = 30_000;
 
@@ -127,7 +126,7 @@ function expectSongError(response: { status: number; location: string }, bandId:
 }
 
 describe("song pool http", { timeout: TIMEOUT_MS }, () => {
-  it("shows a member's song to the whole band and marks it only for its author", async () => {
+  it("shows a member's song to the whole band and lets only its author remove it", async () => {
     const owner = await signIn();
     const bandId = await createBandOverHttp(owner, "Song HTTP Member");
     const member = await joinAsMember(owner, bandId);
@@ -144,8 +143,9 @@ describe("song pool http", { timeout: TIMEOUT_MS }, () => {
       expect(page).toContain(`href="${song.url}"`);
       expect(page).not.toContain(EMPTY_POOL);
     }
-    expect(memberPage).toContain(ADDED_BY_ME);
-    expect(ownerPage).not.toContain(ADDED_BY_ME);
+    const control = `aria-label="Remove ${song.title} by ${song.artist}"`;
+    expect(memberPage).toContain(control);
+    expect(ownerPage).not.toContain(control);
   });
 
   it("returns a duplicate as a song error shown before the invite card, not in it", async () => {

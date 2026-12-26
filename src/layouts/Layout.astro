@@ -37,6 +37,18 @@ const { title = "JamSet" } = Astro.props;
   </body>
 </html>
 
+<script>
+  // A refused form puts the reason in the address. It is already on the page, so a refresh must not show it again.
+  const url = new URL(window.location.href);
+  const errorParams = ["error", "songError", "removeError", "sizeError", "roundError"];
+  if (errorParams.some((param) => url.searchParams.has(param))) {
+    errorParams.forEach((param) => {
+      url.searchParams.delete(param);
+    });
+    window.history.replaceState(window.history.state, "", url);
+  }
+</script>
+
 <style>
   html,
   body {
