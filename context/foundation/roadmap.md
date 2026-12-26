@@ -3,7 +3,7 @@ project: JamSet
 version: 1
 status: draft
 created: 2026-10-04
-updated: 2026-12-25
+updated: 2026-12-26
 prd_version: 1
 main_goal: speed
 top_blocker: time
@@ -46,7 +46,7 @@ Małe zespoły przed jamem albo próbą nie mają jednego miejsca na utwory — 
 | S-02 | join-band-by-invite          | użytkownik może dołączyć do zespołu przez link zaproszenia                                                               | S-01          | US-01, FR-003                                  | done        |
 | S-03 | add-song-to-pool             | członek może dodać utwór do puli zespołu i ją zobaczyć                                                                   | S-01          | US-01, FR-004                                  | done |
 | S-04 | owner-sets-setlist-size      | owner może ustawić, ile utworów z rundy wchodzi na setlistę                                                              | S-01          | US-01, FR-011                                  | done        |
-| S-05 | owner-starts-voting-round    | owner może uruchomić rundę głosowania, a członkowie widzą w aplikacji powiadomienie o starcie                            | S-02, S-03, S-04 | US-01, FR-005, FR-006                          | in-progress |
+| S-05 | owner-starts-voting-round    | owner może uruchomić rundę głosowania, a członkowie widzą w aplikacji powiadomienie o starcie                            | S-02, S-03, S-04 | US-01, FR-005, FR-006                          | done |
 | S-06 | member-rates-round-songs     | członek, w tym owner, może ocenić każdy wylosowany utwór w skali 1–5, po kolei                                           | S-05          | US-01, FR-007                                  | proposed |
 | S-08 | skip-member-in-round | członek może oznaczyć, że nie głosuje w bieżącej rundzie, a owner może pominąć osobę, która nie głosuje | S-06 | US-01, FR-007, FR-008 | proposed |
 | S-07 | rehearsal-setlist-from-votes | użytkownik może zobaczyć setlistę na próbę po głosach wszystkich; utwory spoza niej zostają w puli, a członkowie dostają powiadomienie z wynikiem | S-04, S-06, S-08 | US-01, FR-008, FR-009, FR-010, FR-012          | proposed |
@@ -154,7 +154,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
   - Rozstrzygnięte 2026-12-25: start od 2 osób i 2 utworów; owner może anulować rundę, a utwory zostają w puli.
   - Rozstrzygnięte 2026-12-25: losowanie działa w SQL, a nie na wyniku `listSongs`, bo API zwraca najwyżej 1000 wierszy (przegląd S-03, F3).
 - **Risk:** Trwająca runda blokuje zmianę liczby utworów (decyzja z S-04): `set_setlist_size` odmawia, a karta „Setlist size” to pokazuje. Runda startuje dopiero gdy da się zaprosić drugą osobę i w puli są utwory. Wcześniej „głos wszystkich” niczego nie sprawdza. Powiadomienie w aplikacji pojawia się tutaj po raz pierwszy.
-- **Status:** in-progress
+- **Status:** done
 
 ### S-06: Rate songs in a round
 
@@ -241,3 +241,4 @@ Brak. Wersja PRD nie zawiera otwartych pytań, a ten przebieg nie dodał pytania
 - **S-02: użytkownik może dołączyć do zespołu przez link zaproszenia** — Archived 2026-12-24 → `context/archive/2026-12-24-join-band-by-invite/`. Lesson: —.
 - **S-03: członek może dodać utwór do puli zespołu i ją zobaczyć** — Archived 2026-12-25 → `context/archive/2026-12-25-add-song-to-pool/`. Lesson: —.
 - **S-04: owner może ustawić, ile utworów z rundy wchodzi na setlistę** — Archived 2026-12-25 → `context/archive/2026-12-25-owner-sets-setlist-size/`. Lesson: —.
+- **S-05: owner może uruchomić rundę głosowania, a członkowie widzą w aplikacji powiadomienie o starcie** — Archived 2026-12-26 → `context/archive/2026-12-25-owner-starts-voting-round/`. Lesson: —.
