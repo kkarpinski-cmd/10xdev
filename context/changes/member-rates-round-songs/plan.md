@@ -284,23 +284,23 @@ Migracja tylko dodaje tabelę i funkcje oraz poszerza odczyt utworów rundy. Na 
 
 #### Automated
 
-- [x] 2.1 Lint, typy i build przechodzą: `npm run lint`, `npx astro check` i `npm run build`
-- [x] 2.2 Kontrola kolorów przechodzi: `node scripts/check-dashboard-tokens.mjs`
-- [x] 2.3 Testy HTTP przechodzą na świeżym podglądzie: `npm run test:http`
+- [x] 2.1 Lint, typy i build przechodzą: `npm run lint`, `npx astro check` i `npm run build` — a414320
+- [x] 2.2 Kontrola kolorów przechodzi: `node scripts/check-dashboard-tokens.mjs` — a414320
+- [x] 2.3 Testy HTTP przechodzą na świeżym podglądzie: `npm run test:http` — a414320
 
 #### Manual
 
-- [x] 2.4 Ekran w 1440 i 375 px zgadza się z mockupem, także z bardzo długim tytułem
-- [x] 2.5 Przesuwanie na telefonie zmienia utwór, nie zapisuje oceny i nie blokuje przewijania strony
-- [x] 2.6 Pominięcie utworu, powrót, zmiana oceny i podsumowanie działają
+- [x] 2.4 Ekran w 1440 i 375 px zgadza się z mockupem, także z bardzo długim tytułem — a414320
+- [x] 2.5 Przesuwanie na telefonie zmienia utwór, nie zapisuje oceny i nie blokuje przewijania strony — a414320
+- [x] 2.6 Pominięcie utworu, powrót, zmiana oceny i podsumowanie działają — a414320
 
 ### Phase 3: Strona zespołu
 
 #### Automated
 
-- [ ] 3.1 Pełny zestaw przechodzi: `npm test`, `npm run test:http`, `npm run smoke`, `npm run lint`, `npx astro check` i `npm run build`
+- [x] 3.1 Pełny zestaw przechodzi: `npm test`, `npm run test:http`, `npm run smoke`, `npm run lint`, `npx astro check` i `npm run build`
 
 #### Manual
 
-- [ ] 3.2 Pasek w 1440 i 375 px zgadza się z mockupem u ownera i u członka
-- [ ] 3.3 Pełny przebieg dwóch osób działa: start, ocenianie, liczba osób, anulowanie rundy
+- [x] 3.2 Pasek w 1440 i 375 px zgadza się z mockupem u ownera i u członka
+- [x] 3.3 Pełny przebieg dwóch osób działa: start, ocenianie, liczba osób, anulowanie rundy

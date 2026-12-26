@@ -12,6 +12,7 @@ import AppLayout from "@/layouts/AppLayout.astro";
 import { formatDate } from "@/lib/format-date";
 import { getMyBand, listMyBands } from "@/lib/services/bands";
 import { getBandInviteToken } from "@/lib/services/invites";
+import { getRoundProgress } from "@/lib/services/song-ratings";
 import { listSongs } from "@/lib/services/songs";
 import {
   countBandMembers,
@@ -37,9 +38,12 @@ async function loadBand() {
   const band = await getMyBand(supabase, bandId);
   if (!band) return null;
   const isOwner = band.role === "owner";
-  const [songs, round, inviteToken, memberCount] = await Promise.all([
+  const [songs, { round, progress }, inviteToken, memberCount] = await Promise.all([
     listSongs(supabase, band.id, user.id),
-    getVotingRound(supabase, band.id),
+    getVotingRound(supabase, band.id).then(async (running) => ({
+      round: running,
+      progress: running ? await getRoundProgress(supabase, band.id, running.id) : null,
+    })),
     isOwner ? getBandInviteToken(supabase, band.id) : null,
     isOwner
       ? countBandMembers(supabase, band.id).catch((reason: unknown) => {
@@ -52,7 +56,7 @@ async function loadBand() {
   // An unknown number does not block the start: the database checks it too.
   const canStart =
     songs.length >= VOTING_ROUND_MIN_SONGS && (memberCount === null || memberCount >= VOTING_ROUND_MIN_MEMBERS);
-  return { band, songs, round, canStart, inviteToken };
+  return { band, songs, round, progress, canStart, inviteToken };
 }
 
 // The list only feeds the navigation, so its failure must not take the band down with it.
@@ -66,15 +70,18 @@ for (const result of [page, list]) {
 
 const failed = page.status === "rejected";
 const loaded = page.status === "fulfilled" ? page.value : null;
-const { band, songs, round, canStart, inviteToken } = loaded ?? {
+const { band, songs, round, progress, canStart, inviteToken } = loaded ?? {
   band: null,
   songs: [],
   round: null,
+  progress: null,
   canStart: false,
   inviteToken: null,
 };
 const bands = list.status === "fulfilled" ? list.value : null;
 
+// A copy kept by the browser would show an old state of the round.
+Astro.response.headers.set("Cache-Control", "no-store");
 if (failed) {
   Astro.response.status = 503;
 } else if (!band) {
@@ -101,11 +108,12 @@ const actionClass = cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11
       </div>
       {/* Forms on this page save in the background, then refresh-band-page.ts takes the contents of voting-round, song-pool,
           and setlist-size from a fresh copy of the page. */}
-      <div id="voting-round">
+      <div id="voting-round" data-running={String(round !== null)}>
         <VotingRoundStrip
           bandId={band.id}
           role={band.role}
           round={round}
+          progress={progress}
           canStart={canStart}
           serverError={roundError}
         />
@@ -166,3 +174,13 @@ const actionClass = cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11
     </div>
   )}
 </AppLayout>
+
+<script>
+  // The Back button can restore this page from memory, with the progress from before the person rated the songs.
+  // The attribute is read at that moment, because a round can start or end here without a page load.
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted && document.getElementById("voting-round")?.dataset.running === "true") {
+      window.location.reload();
+    }
+  });
+</script>

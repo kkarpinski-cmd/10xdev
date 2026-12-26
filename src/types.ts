@@ -38,6 +38,12 @@ export interface VotingProgress {
   memberCount: number | null;
 }
 
+/** What the band page shows about a running round. Of the ratings, only the signed-in user's own are counted here. */
+export interface RoundProgress extends VotingProgress {
+  /** `null` when the user's ratings could not be read. */
+  myRatings: { rated: number; left: number } | null;
+}
+
 export interface VotingRound {
   id: string;
   songCount: number;

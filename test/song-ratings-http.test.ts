@@ -91,6 +91,30 @@ async function rate(jar: Jar, bandId: string, form: Record<string, string>) {
   return { status: response.status, body: JSON.parse(response.body) as unknown };
 }
 
+function bandPage(jar: Jar, bandId: string) {
+  return request(jar, `/bands/${bandId}`);
+}
+
+/** The text and the links of the strip, the only part of the band page that tells how the rating goes. */
+async function roundStrip(jar: Jar, bandId: string): Promise<{ text: string; links: string[] }> {
+  const page = await bandPage(jar, bandId);
+  expect(page.status).toBe(200);
+  expect(page.cacheControl).toBe("no-store");
+  const strip = /<div id="voting-round"[\s\S]*?(?=<div id="song-pool")/.exec(page.body)?.[0];
+  if (strip === undefined) {
+    throw new Error("round strip is required");
+  }
+  return {
+    // Button classes contain ">", so quoted attributes are skipped as a whole.
+    text: strip
+      .replace(/<(script|style)\b[\s\S]*?<\/\1>/g, " ")
+      .replace(/<(?:"[^"]*"|[^">])*>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim(),
+    links: [...strip.matchAll(/<a href="([^"]*)"/g)].map((match) => match[1]),
+  };
+}
+
 function visibleText(page: string): string {
   return page
     .replace(/<(script|style)\b[\s\S]*?<\/\1>/g, "")
@@ -132,6 +156,49 @@ describe("song ratings http", { timeout: TIMEOUT_MS }, () => {
       body: { votedCount: 2, memberCount: 2 },
     });
     expect(visibleText((await ratePage(member, bandId)).body)).toContain("Everyone has voted.");
+  });
+
+  it("leads each person from the band page to their next step, without anyone's scores", async () => {
+    const { owner, member, bandId, roundId, songIds } = await setUpRound("Ratings HTTP Strip");
+    const [first, second] = songIds;
+    const links = [`/bands/${bandId}/rate`];
+    // The whole text is compared, so a score, an average, or a member's cancel button would fail the test.
+    const strip = (sentence: string, buttons: string) => ({ text: `Voting round is on ${sentence} ${buttons}`, links });
+
+    const nobodyVoted = "2 songs · 0 of 2 people have voted";
+    expect(await roundStrip(owner, bandId)).toEqual(strip(nobodyVoted, "Rate songs Cancel round"));
+    expect(await roundStrip(member, bandId)).toEqual(strip(nobodyVoted, "Rate songs"));
+
+    await rate(member, bandId, { roundId, songId: first, score: "4" });
+    expect(await roundStrip(member, bandId)).toEqual(strip(`${nobodyVoted} · 1 song left for you`, "Continue rating"));
+    expect(await roundStrip(owner, bandId)).toEqual(strip(nobodyVoted, "Rate songs Cancel round"));
+
+    await rate(member, bandId, { roundId, songId: second, score: "5" });
+    const oneVoted = "2 songs · 1 of 2 people have voted";
+    expect(await roundStrip(member, bandId)).toEqual(strip(oneVoted, "See your ratings"));
+
+    await rate(owner, bandId, { roundId, songId: first, score: "2" });
+    expect(await roundStrip(owner, bandId)).toEqual(
+      strip(`${oneVoted} · 1 song left for you`, "Continue rating Cancel round"),
+    );
+    await rate(owner, bandId, { roundId, songId: second, score: "1" });
+    expect(await roundStrip(owner, bandId)).toEqual(
+      strip("2 songs · 2 of 2 people have voted", "See your ratings Cancel round"),
+    );
+
+    const token = INVITE_TOKEN.exec((await bandPage(owner, bandId)).body)?.[1] ?? "";
+    const latecomer = await signIn();
+    await request(latecomer, "/api/invites/join", { method: "POST", form: { token } });
+    expect(await roundStrip(latecomer, bandId)).toEqual(strip("2 songs · 2 of 3 people have voted", "Rate songs"));
+  });
+
+  it("keeps the band page out of the browser cache also without a round and for a stranger", async () => {
+    const { member, bandId } = await setUpBand("Ratings HTTP No Store");
+    expect(await roundStrip(member, bandId)).toEqual({ text: "", links: [] });
+
+    const hidden = await bandPage(await signIn(), bandId);
+    expect(hidden.status).toBe(404);
+    expect(hidden.cacheControl).toBe("no-store");
   });
 
   it("refuses a wrong score, a song outside the round, and a stranger, and stores nothing", async () => {

@@ -13,7 +13,7 @@ import { ServerError } from "@/components/forms/ServerError";
 import { SubmitButton } from "@/components/forms/SubmitButton";
 import { Card } from "@/components/ui/card";
 import Layout from "@/layouts/Layout.astro";
-import type { Band, BandRole, RoundSong, Song, VotingRound } from "@/types";
+import type { Band, BandRole, RoundProgress, RoundSong, Song, VotingRound } from "@/types";
 
 const musicIcon = createElement(Music, { className: "size-4" });
 const plusIcon = createElement(Plus, { className: "size-4" });
@@ -40,9 +40,15 @@ const memberBand: Band & { role: BandRole } = {
 
 const round: VotingRound = {
   id: "f6a7b8c9-d0e1-2345-f123-456789012345",
-  songCount: 10,
+  songCount: 5,
   startedAt: "2026-12-25T18:00:00.000Z",
 };
+
+const notRated: RoundProgress = { votedCount: 1, memberCount: 4, myRatings: { rated: 0, left: 5 } };
+const partlyRated: RoundProgress = { votedCount: 1, memberCount: 4, myRatings: { rated: 3, left: 2 } };
+const allRated: RoundProgress = { votedCount: 2, memberCount: 4, myRatings: { rated: 5, left: 0 } };
+const oneLeftAlone: RoundProgress = { votedCount: 0, memberCount: 1, myRatings: { rated: 4, left: 1 } };
+const unknownProgress: RoundProgress = { votedCount: null, memberCount: null, myRatings: null };
 
 const songs: Song[] = [
   {
@@ -202,19 +208,11 @@ function roundSongs(ratings: (number | null)[]): RoundSong[] {
 
       <section class="flex flex-col">
         <h2 class="mb-3 text-sm font-medium text-muted-foreground">
-          voting round: ready, not ready, on, on with an error, on for a member, member's error
+          voting round: ready, not ready, member's error; on for the owner: not rated, partly rated, all rated, error;
+          on for a member: not rated, partly rated, all rated, one song left in a band of one, unknown progress
         </h2>
         <VotingRoundStrip bandId={band.id} role={band.role} round={null} canStart={true} />
         <VotingRoundStrip bandId={band.id} role={band.role} round={null} canStart={false} />
-        <VotingRoundStrip bandId={band.id} role={band.role} round={round} canStart={true} />
-        <VotingRoundStrip
-          bandId={band.id}
-          role={band.role}
-          round={round}
-          canStart={true}
-          serverError="A voting round is already on"
-        />
-        <VotingRoundStrip bandId={band.id} role={memberBand.role} round={round} canStart={false} />
         <VotingRoundStrip
           bandId={band.id}
           role={memberBand.role}
@@ -222,6 +220,26 @@ function roundSongs(ratings: (number | null)[]): RoundSong[] {
           canStart={false}
           serverError="Only the owner can start a voting round"
         />
+        {[notRated, partlyRated, allRated].map((progress) => (
+          <VotingRoundStrip bandId={band.id} role={band.role} round={round} progress={progress} canStart={true} />
+        ))}
+        <VotingRoundStrip
+          bandId={band.id}
+          role={band.role}
+          round={round}
+          progress={notRated}
+          canStart={true}
+          serverError="A voting round is already on"
+        />
+        {[notRated, partlyRated, allRated, oneLeftAlone, unknownProgress].map((progress) => (
+          <VotingRoundStrip
+            bandId={band.id}
+            role={memberBand.role}
+            round={round}
+            progress={progress}
+            canStart={false}
+          />
+        ))}
       </section>
 
       <section class="flex flex-col gap-8">
