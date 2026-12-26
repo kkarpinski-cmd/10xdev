@@ -272,28 +272,28 @@ Migracje wchodzą przed nową wersją aplikacji. `count_round_voters` znika w fa
 
 #### Automated
 
-- [x] 1.1 Migracja wchodzi na lokalną bazę bez błędów: `npx supabase migration up`
-- [x] 1.2 Testy danych przechodzą: `npm test`
-- [x] 1.3 Lint, typy, build i kontrola kolorów przechodzą: `npm run lint`, `npx astro check`, `npm run build` i `node scripts/check-dashboard-tokens.mjs`
-- [x] 1.4 Smoke i testy HTTP przechodzą na świeżym podglądzie: `npm run smoke` i `npm run test:http`
+- [x] 1.1 Migracja wchodzi na lokalną bazę bez błędów: `npx supabase migration up` — 5321068
+- [x] 1.2 Testy danych przechodzą: `npm test` — 5321068
+- [x] 1.3 Lint, typy, build i kontrola kolorów przechodzą: `npm run lint`, `npx astro check`, `npm run build` i `node scripts/check-dashboard-tokens.mjs` — 5321068
+- [x] 1.4 Smoke i testy HTTP przechodzą na świeżym podglądzie: `npm run smoke` i `npm run test:http` — 5321068
 
 #### Manual
 
-- [x] 1.5 Rejestracja i `/account/name` wyglądają dobrze w 1440 i 375 px, także z błędem
-- [x] 1.6 Istniejące konto podaje imię raz i wraca do strony, na którą szło
+- [x] 1.5 Rejestracja i `/account/name` wyglądają dobrze w 1440 i 375 px, także z błędem — 5321068
+- [x] 1.6 Istniejące konto podaje imię raz i wraca do strony, na którą szło — 5321068
 
 ### Phase 2: Zasady pomijania w bazie
 
 #### Automated
 
-- [ ] 2.1 Migracja wchodzi na lokalną bazę bez błędów: `npx supabase migration up`
-- [ ] 2.2 Testy danych przechodzą: `npm test`
-- [ ] 2.3 Lint, typy i build przechodzą: `npm run lint`, `npx astro check` i `npm run build`
-- [ ] 2.4 Dotychczasowe testy HTTP przechodzą: `npm run test:http`
+- [x] 2.1 Migracja wchodzi na lokalną bazę bez błędów: `npx supabase migration up`
+- [x] 2.2 Testy danych przechodzą: `npm test`
+- [x] 2.3 Lint, typy i build przechodzą: `npm run lint`, `npx astro check` i `npm run build`
+- [x] 2.4 Dotychczasowe testy HTTP przechodzą: `npm run test:http`
 
 #### Manual
 
-- [ ] 2.5 Użytkownik potwierdza reguły sprawdzone testami
+- [x] 2.5 Użytkownik potwierdza reguły sprawdzone testami
 
 ### Phase 3: Ekrany
 

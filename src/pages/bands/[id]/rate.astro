@@ -20,10 +20,7 @@ async function loadRound() {
   if (!band) return null;
   const round = await getVotingRound(supabase, band.id);
   if (!round) return { band, rating: null };
-  const [songs, votes] = await Promise.all([
-    listRoundSongs(supabase, round.id),
-    countVotes(supabase, band.id, round.id),
-  ]);
+  const [songs, votes] = await Promise.all([listRoundSongs(supabase, round.id), countVotes(supabase, round.id)]);
   // The round can end between the queries, and then it has no songs.
   return { band, rating: songs.length > 0 ? { roundId: round.id, songs, ...votes } : null };
 }

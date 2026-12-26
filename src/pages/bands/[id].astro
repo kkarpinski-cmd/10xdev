@@ -42,7 +42,7 @@ async function loadBand() {
     listSongs(supabase, band.id, user.id),
     getVotingRound(supabase, band.id).then(async (running) => ({
       round: running,
-      progress: running ? await getRoundProgress(supabase, band.id, running.id) : null,
+      progress: running ? await getRoundProgress(supabase, running.id) : null,
     })),
     isOwner ? getBandInviteToken(supabase, band.id) : null,
     isOwner

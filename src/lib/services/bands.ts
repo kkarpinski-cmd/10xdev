@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { createClient } from "@/lib/supabase";
-import type { Band, BandRole } from "@/types";
+import type { Band, BandRole, RoundMemberStatus } from "@/types";
 
 export const BAND_NAME_ERROR = "Band name must be 1–80 characters";
 export const SETLIST_SIZE_MIN = 1;
@@ -244,9 +244,23 @@ interface Database {
         Args: { target_band_id: string; target_round_id: string; target_song_id: string; new_score: number };
         Returns: undefined;
       };
-      count_round_voters: {
+      skip_round_member: {
+        Args: { target_band_id: string; target_round_id: string; target_user_id: string };
+        Returns: undefined;
+      };
+      return_to_round: {
+        Args: { target_band_id: string; target_round_id: string };
+        Returns: undefined;
+      };
+      list_round_members: {
         Args: { target_round_id: string };
-        Returns: number | null;
+        Returns: {
+          user_id: string;
+          name: string | null;
+          role: BandRole;
+          status: RoundMemberStatus;
+          is_me: boolean;
+        }[];
       };
     };
   };
