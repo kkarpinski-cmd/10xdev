@@ -185,8 +185,9 @@ Foundations below assume these are present and do NOT re-scaffold them.
   5. Nie można pominąć wszystkich; ktoś musi zagłosować.
   6. Pominięcie ostatniej brakującej osoby kończy rundę i od razu tworzy setlistę (setlistę dostarcza S-07).
 - **Unknowns:**
-  - Owner musi rozpoznać osobę, a aplikacja nie ma listy członków ani imion; przy rejestracji podaje się tylko e-mail i hasło. Skąd wziąć imię i kto je widzi? — Owner: user. Block: no.
-  - Co z ocenami osoby, która zaczęła głosować i została pominięta przed końcem? — Owner: user. Block: no.
+  - Rozstrzygnięte 2026-12-26: imię należy do konta, podaje się je przy rejestracji, a istniejące konta uzupełniają je raz. Widzi je zespół.
+  - Rozstrzygnięte 2026-12-26: oceny pominiętej osoby zostają, ale nie liczą się do setlisty, dopóki jest pominięta (wdraża S-07).
+  - Rozstrzygnięte 2026-12-26: cały zespół widzi, kto zagłosował, kto jeszcze nie i kto nie głosuje, bez ocen.
 - **Risk:** Zmienia regułę z PRD: setlista powstaje po głosach wszystkich głosujących, a nie wszystkich członków. Plan tego przekroju aktualizuje PRD (US-01, FR-008).
 - **Status:** in-progress
 

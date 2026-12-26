@@ -1,0 +1,57 @@
+---
+import RoundMemberButton from "@/components/bands/RoundMemberButton";
+import type { RoundMember } from "@/types";
+
+interface Props {
+  bandId: string;
+  roundId: string;
+  members: RoundMember[];
+}
+
+const { bandId, roundId, members } = Astro.props;
+const iAmOwner = members.some((member) => member.isMe && member.role === "owner");
+const votingCount = members.filter((member) => member.status !== "skipped").length;
+const statusLabels = { voted: "Voted", waiting: "Not voted yet", skipped: "Not voting" };
+
+/** The database refuses the same: someone has to vote, and a person who finished stays. Coming back is in the strip. */
+function canSkip(member: RoundMember): boolean {
+  return member.status === "waiting" && votingCount > 1 && (member.isMe || iAmOwner);
+}
+
+function details(member: RoundMember): string {
+  return [member.isMe && "You", member.role === "owner" && "Owner"].filter(Boolean).join(" · ");
+}
+---
+
+<ul
+  id="round-members"
+  aria-label="People in this round"
+  class="-mb-3 divide-y divide-accent-foreground/20 border-t border-accent-foreground/20"
+>
+  {members.map((member) => (
+    <li class="flex min-h-14 items-center gap-3 py-1.5">
+      <div class="min-w-0 flex-1 lg:grid lg:grid-cols-[minmax(0,1fr)_9rem] lg:items-center lg:gap-4">
+        <p class="wrap-anywhere">
+          <span class:list={["font-medium", member.name === null && "text-muted-foreground italic"]}>
+            {member.name ?? "No name yet"}
+          </span>
+          {details(member) && <span class="text-sm text-muted-foreground"> {details(member)}</span>}
+        </p>
+        <p class:list={["text-sm", member.status === "voted" ? "text-accent-foreground" : "text-muted-foreground"]}>
+          {statusLabels[member.status]}
+        </p>
+      </div>
+      <div class="flex shrink-0 justify-end lg:w-36">
+        {canSkip(member) && (
+          <RoundMemberButton
+            bandId={bandId}
+            roundId={roundId}
+            kind={member.isMe ? "leave" : "skip"}
+            member={{ id: member.id, name: member.name }}
+            client:load
+          />
+        )}
+      </div>
+    </li>
+  ))}
+</ul>

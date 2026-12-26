@@ -1,9 +1,9 @@
 ---
 change_id: skip-member-in-round
 title: Skip a member who does not vote in the current round
-status: implementing
+status: implemented
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-27
 archived_at: null
 ---
 

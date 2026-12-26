@@ -286,22 +286,22 @@ Migracje wchodzą przed nową wersją aplikacji. `count_round_voters` znika w fa
 
 #### Automated
 
-- [x] 2.1 Migracja wchodzi na lokalną bazę bez błędów: `npx supabase migration up`
-- [x] 2.2 Testy danych przechodzą: `npm test`
-- [x] 2.3 Lint, typy i build przechodzą: `npm run lint`, `npx astro check` i `npm run build`
-- [x] 2.4 Dotychczasowe testy HTTP przechodzą: `npm run test:http`
+- [x] 2.1 Migracja wchodzi na lokalną bazę bez błędów: `npx supabase migration up` — 4b8a24d
+- [x] 2.2 Testy danych przechodzą: `npm test` — 4b8a24d
+- [x] 2.3 Lint, typy i build przechodzą: `npm run lint`, `npx astro check` i `npm run build` — 4b8a24d
+- [x] 2.4 Dotychczasowe testy HTTP przechodzą: `npm run test:http` — 4b8a24d
 
 #### Manual
 
-- [x] 2.5 Użytkownik potwierdza reguły sprawdzone testami
+- [x] 2.5 Użytkownik potwierdza reguły sprawdzone testami — 4b8a24d
 
 ### Phase 3: Ekrany
 
 #### Automated
 
-- [ ] 3.1 Pełny zestaw przechodzi: `npm test`, `npm run test:http`, `npm run smoke`, `npm run lint`, `npx astro check`, `npm run build` i `node scripts/check-dashboard-tokens.mjs`
+- [x] 3.1 Pełny zestaw przechodzi: `npm test`, `npm run test:http`, `npm run smoke`, `npm run lint`, `npx astro check`, `npm run build` i `node scripts/check-dashboard-tokens.mjs`
 
 #### Manual
 
-- [ ] 3.2 Pasek i ekran osoby pominiętej wyglądają dobrze w 1440 i 375 px, także z długim imieniem
-- [ ] 3.3 Pełny przebieg działa: pominięcie przez ownera, własne wypisanie, powrót i dokończenie oceniania
+- [x] 3.2 Pasek i ekran osoby pominiętej wyglądają dobrze w 1440 i 375 px, także z długim imieniem
+- [x] 3.3 Pełny przebieg działa: pominięcie przez ownera, własne wypisanie, powrót i dokończenie oceniania

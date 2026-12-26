@@ -53,6 +53,8 @@ export interface VotingProgress {
 
 /** What the band page shows about a running round. Of the ratings, only the signed-in user's own are counted here. */
 export interface RoundProgress extends VotingProgress {
+  /** Empty when the list could not be read. */
+  members: RoundMember[];
   /** `null` when the user's ratings could not be read. */
   myRatings: { rated: number; left: number } | null;
 }

@@ -27,7 +27,7 @@ Wspólna playlista w zewnętrznej usłudze streamingowej lub notatka w Docs nie 
 
 ### Primary
 
-- Zespół przechodzi pełny cykl: logowanie → zespół → asynchroniczne dodawanie utworów do puli → owner uruchamia głosowanie (losowe 10 z puli) → członkowie głosują po kolei → po głosach wszystkich: wynik setlisty na próbę; niewybrane utwory zostają w puli.
+- Zespół przechodzi pełny cykl: logowanie → zespół → asynchroniczne dodawanie utworów do puli → owner uruchamia głosowanie (losowe 10 z puli) → członkowie głosują po kolei → po głosach wszystkich głosujących: wynik setlisty na próbę; niewybrane utwory zostają w puli.
 
 ### Secondary
 
@@ -43,16 +43,18 @@ Wspólna playlista w zewnętrznej usłudze streamingowej lub notatka w Docs nie 
 ### US-01: Zespół ustala setlistę przez pulę i rundę głosowania
 
 - **Given** zalogowany członek zespołu i utwory dodane do puli we własnym czasie
-- **When** owner uruchamia głosowanie (system losuje 10 utworów z puli), członkowie dostają powiadomienie i głosują po kolei przez utwory, a po oddaniu głosów przez wszystkich system stosuje regułę zespołu
+- **When** owner uruchamia głosowanie (system losuje 10 utworów z puli), członkowie dostają powiadomienie i głosują po kolei przez utwory, a po oddaniu głosów przez wszystkich głosujących system stosuje regułę zespołu
 - **Then** wszyscy członkowie dostają wiadomość z utworami wchodzącymi na następną próbę; utwory niewybrane zostają w puli
 
 #### Acceptance Criteria
 
 - Tylko owner może uruchomić rundę głosowania
 - Gdy pula ≥ 10: losowane jest 10 utworów; gdy pula < 10: głosowanie obejmuje wszystkie dostępne utwory z puli
-- Każdy członek (w tym owner) ocenia każdy wylosowany utwór skalą 1–5, przechodząc po kolei
+- Każdy głosujący członek (w tym owner) ocenia każdy wylosowany utwór skalą 1–5, przechodząc po kolei
+- Członek może zaznaczyć, że nie głosuje w bieżącej rundzie, a owner może pominąć osobę, która jeszcze nie skończyła; ktoś musi głosować
+- Pominięta osoba może wrócić do końca rundy; dopóki jest pominięta, jej oceny nie liczą się do setlisty
 - Setlista = top N utworów z rundy według średniej ocen (np. 3 z 10), zgodnie z regułą zespołu
-- Setlista powstaje dopiero po zagłosowaniu przez wszystkich członków
+- Setlista powstaje dopiero po zagłosowaniu przez wszystkich głosujących członków, czyli bez osób pominiętych
 - Niewybrane utwory wracają do puli na następną rundę
 - Tylko członkowie zespołu widzą pulę, głosowanie i wyniki
 
@@ -60,7 +62,7 @@ Wspólna playlista w zewnętrznej usłudze streamingowej lub notatka w Docs nie 
 
 ### Authentication
 
-- FR-001: User can register and log in with email and password. Priority: must-have
+- FR-001: User can register with a name, email and password, and log in with email and password. Band members see the name. Priority: must-have
   > Socrates: No counter-argument; it stands as written.
 
 ### Bands
@@ -85,9 +87,9 @@ Wspólna playlista w zewnętrznej usłudze streamingowej lub notatka w Docs nie 
   > Socrates: No counter-argument; it stands as written.
 - FR-006: Member receives notification when a voting round starts. Priority: must-have
   > Socrates: No counter-argument; it stands as written.
-- FR-007: Member (including owner) can rate each song in the active round 1–5, proceeding through songs one by one. Priority: must-have
+- FR-007: Member (including owner) can rate each song in the active round 1–5, proceeding through songs one by one, or opt out of the round; the owner can skip a member who has not finished. Priority: must-have
   > Socrates: No counter-argument; it stands as written.
-- FR-008: System builds rehearsal setlist when all members have voted, selecting top N songs from the round by average rating per the band's rule (e.g. top 3 of 10). Priority: must-have
+- FR-008: System builds rehearsal setlist when all members who vote in the round have voted, selecting top N songs from the round by average rating per the band's rule (e.g. top 3 of 10). Priority: must-have
   > Socrates: No counter-argument; it stands as written.
 - FR-009: All members receive notification with the setlist result after voting completes. Priority: must-have
   > Socrates: No counter-argument; it stands as written.
@@ -104,9 +106,9 @@ Wspólna playlista w zewnętrznej usłudze streamingowej lub notatka w Docs nie 
 
 ## Business Logic
 
-Aplikacja wybiera utwory na następną próbę, losując do 10 pozycji z puli zespołu, zbierając oceny 1–5 od wszystkich członków i promując top N według średniej do setlisty, a niewybrane utwory zostawiając w puli.
+Aplikacja wybiera utwory na następną próbę, losując do 10 pozycji z puli zespołu, zbierając oceny 1–5 od wszystkich głosujących członków i promując top N według średniej do setlisty, a niewybrane utwory zostawiając w puli.
 
-Wejścia: pula utworów zespołu, reguła wyboru (N), losowy podzbiór (do 10), oceny członków 1–5. Wynik: setlista na następną próbę + utwory pozostałe w puli. Użytkownik napotyka regułę, gdy owner uruchamia głosowanie, a po głosach wszystkich widzi wynik setlisty.
+Wejścia: pula utworów zespołu, reguła wyboru (N), losowy podzbiór (do 10), oceny członków 1–5. Wynik: setlista na następną próbę + utwory pozostałe w puli. Użytkownik napotyka regułę, gdy owner uruchamia głosowanie, a po głosach wszystkich głosujących widzi wynik setlisty.
 
 ## Access Control
 

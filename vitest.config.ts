@@ -13,6 +13,7 @@ const astroViteConfig = getViteConfig({
       "test/voting-round-http.test.ts",
       "test/song-ratings-http.test.ts",
       "test/account-name-http.test.ts",
+      "test/round-members-http.test.ts",
     ],
   },
 });

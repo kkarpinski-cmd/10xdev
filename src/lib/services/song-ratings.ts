@@ -2,7 +2,7 @@ import { databaseClient, type ServerSupabase } from "@/lib/services/bands";
 import { listRoundMembers } from "@/lib/services/round-members";
 import { VOTING_ROUND_ENDED_ERROR } from "@/lib/services/voting-rounds";
 import { isUuid } from "@/lib/uuid";
-import type { RoundProgress, RoundSong, VotingProgress } from "@/types";
+import type { RoundMember, RoundProgress, RoundSong, VotingProgress } from "@/types";
 
 // The same sentences are raised by the database function.
 export const RATING_MEMBERS_ONLY_ERROR = "Only band members can rate songs";
@@ -58,13 +58,16 @@ export async function rateSong(
   }
 }
 
-/** The numbers are extra information, so a failure is only logged and gives `null`. */
-export async function countVotes(supabase: ServerSupabase, roundId: string): Promise<VotingProgress> {
-  const members = await listRoundMembers(supabase, roundId).catch((reason: unknown) => {
+/** The list is extra information on every page, so a failure is only logged and gives an empty one. */
+export async function loadRoundMembers(supabase: ServerSupabase, roundId: string): Promise<RoundMember[]> {
+  return listRoundMembers(supabase, roundId).catch((reason: unknown) => {
     // eslint-disable-next-line no-console -- the only trace of an unexpected database error
-    console.error("Could not count the votes", reason);
+    console.error("Could not list the people in the round", reason);
     return [];
   });
+}
+
+export function votesOf(members: RoundMember[]): VotingProgress {
   // The person asking is in the band, so an empty list means a failure or a round that has just ended.
   if (members.length === 0) return { votedCount: null, memberCount: null };
   return {
@@ -73,10 +76,14 @@ export async function countVotes(supabase: ServerSupabase, roundId: string): Pro
   };
 }
 
-/** Like `countVotes`, with the signed-in user's own progress. No failure here may take the band page down. */
+export async function countVotes(supabase: ServerSupabase, roundId: string): Promise<VotingProgress> {
+  return votesOf(await loadRoundMembers(supabase, roundId));
+}
+
+/** The people in the round and the signed-in user's own progress. No failure here may take the band page down. */
 export async function getRoundProgress(supabase: ServerSupabase, roundId: string): Promise<RoundProgress> {
-  const [votes, songs] = await Promise.all([
-    countVotes(supabase, roundId),
+  const [members, songs] = await Promise.all([
+    loadRoundMembers(supabase, roundId),
     listRoundSongs(supabase, roundId).catch((reason: unknown) => {
       // eslint-disable-next-line no-console -- the only trace of an unexpected database error
       console.error("Could not read the user's ratings", reason);
@@ -85,5 +92,5 @@ export async function getRoundProgress(supabase: ServerSupabase, roundId: string
   ]);
   const left = songs.filter((song) => song.myRating === null).length;
   // A round that ended between the queries has no songs either.
-  return { ...votes, myRatings: songs.length > 0 ? { rated: songs.length - left, left } : null };
+  return { ...votesOf(members), members, myRatings: songs.length > 0 ? { rated: songs.length - left, left } : null };
 }

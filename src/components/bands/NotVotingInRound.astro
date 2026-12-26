@@ -1,0 +1,27 @@
+---
+import BackToBandLink from "@/components/bands/BackToBandLink";
+import { Button } from "@/components/ui/button";
+
+interface Props {
+  bandId: string;
+  bandName: string;
+  roundId: string;
+}
+
+const { bandId, bandName, roundId } = Astro.props;
+---
+
+<div class="mx-auto flex max-w-sm flex-col items-center gap-4 py-32 text-center lg:py-60">
+  <h1 class="text-3xl font-bold tracking-tight text-balance">You're not voting in this round</h1>
+  <p class="text-balance text-muted-foreground">
+    You can come back until the round ends. Any ratings you gave are saved.
+  </p>
+  <form method="POST" action={`/api/bands/${encodeURIComponent(bandId)}/voting-round/return`} class="w-full lg:w-auto">
+    <input type="hidden" name="roundId" value={roundId} />
+    <input type="hidden" name="from" value="rate" />
+    <Button type="submit" className="h-11 w-full px-5 text-base font-semibold lg:w-auto">
+      Vote in this round
+    </Button>
+  </form>
+  <BackToBandLink bandId={bandId} bandName={bandName} className="max-lg:w-full" />
+</div>
