@@ -48,7 +48,7 @@ Małe zespoły przed jamem albo próbą nie mają jednego miejsca na utwory — 
 | S-04 | owner-sets-setlist-size      | owner może ustawić, ile utworów z rundy wchodzi na setlistę                                                                                       | S-01             | US-01, FR-011                         | done        |
 | S-05 | owner-starts-voting-round    | owner może uruchomić rundę głosowania, a członkowie widzą w aplikacji powiadomienie o starcie                                                     | S-02, S-03, S-04 | US-01, FR-005, FR-006                 | done        |
 | S-06 | member-rates-round-songs     | członek, w tym owner, może ocenić każdy wylosowany utwór w skali 1–5, po kolei                                                                    | S-05             | US-01, FR-007                         | done        |
-| S-08 | skip-member-in-round         | członek może oznaczyć, że nie głosuje w bieżącej rundzie, a owner może pominąć osobę, która nie głosuje                                           | S-06             | US-01, FR-007, FR-008                 | in-progress |
+| S-08 | skip-member-in-round         | członek może oznaczyć, że nie głosuje w bieżącej rundzie, a owner może pominąć osobę, która nie głosuje                                           | S-06             | US-01, FR-007, FR-008                 | done        |
 | S-07 | rehearsal-setlist-from-votes | użytkownik może zobaczyć setlistę na próbę po głosach wszystkich; utwory spoza niej zostają w puli, a członkowie dostają powiadomienie z wynikiem | S-04, S-06, S-08 | US-01, FR-008, FR-009, FR-010, FR-012 | proposed    |
 
 ## Streams
@@ -189,7 +189,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
   - Rozstrzygnięte 2026-12-26: oceny pominiętej osoby zostają, ale nie liczą się do setlisty, dopóki jest pominięta (wdraża S-07).
   - Rozstrzygnięte 2026-12-26: cały zespół widzi, kto zagłosował, kto jeszcze nie i kto nie głosuje, bez ocen.
 - **Risk:** Zmienia regułę z PRD: setlista powstaje po głosach wszystkich głosujących, a nie wszystkich członków. Plan tego przekroju aktualizuje PRD (US-01, FR-008).
-- **Status:** in-progress
+- **Status:** done
 
 ### S-07: Rehearsal setlist
 
@@ -244,3 +244,4 @@ Brak. Wersja PRD nie zawiera otwartych pytań, a ten przebieg nie dodał pytania
 - **S-04: owner może ustawić, ile utworów z rundy wchodzi na setlistę** — Archived 2026-12-25 → `context/archive/2026-12-25-owner-sets-setlist-size/`. Lesson: —.
 - **S-05: owner może uruchomić rundę głosowania, a członkowie widzą w aplikacji powiadomienie o starcie** — Archived 2026-12-26 → `context/archive/2026-12-25-owner-starts-voting-round/`. Lesson: —.
 - **S-06: członek, w tym owner, może ocenić każdy wylosowany utwór w skali 1–5, po kolei** — Archived 2026-12-26 → `context/archive/2026-12-26-member-rates-round-songs/`. Lesson: —.
+- **S-08: członek może oznaczyć, że nie głosuje w bieżącej rundzie, a owner może pominąć osobę, która nie głosuje** — Archived 2026-12-26 → `context/archive/2026-12-26-skip-member-in-round/`. Lesson: —.

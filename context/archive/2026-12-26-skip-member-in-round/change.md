@@ -1,10 +1,10 @@
 ---
 change_id: skip-member-in-round
 title: Skip a member who does not vote in the current round
-status: impl_reviewed
+status: archived
 created: 2026-12-26
-updated: 2026-12-27
-archived_at: null
+updated: 2026-12-26
+archived_at: 2026-12-26T23:19:39Z
 ---
 
 ## Notes
