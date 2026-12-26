@@ -1,7 +1,7 @@
 ---
 change_id: member-rates-round-songs
 title: Members rate the drawn songs one by one
-status: implemented
+status: impl_reviewed
 created: 2026-12-26
 updated: 2026-12-26
 archived_at: null

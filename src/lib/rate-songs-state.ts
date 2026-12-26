@@ -12,6 +12,8 @@ export interface RateSongsState extends VotingProgress {
   queue: QueuedRating[];
   /** Reasons of failed saves by song id. */
   errors: Record<string, string>;
+  /** Songs whose last save failed. The server may still have stored it, so their `myRating` can be out of date. */
+  uncertain: string[];
   view: "rating" | "summary";
   index: number;
   /** The side the current card came from: 1 next, -1 previous, 0 when it was there from the start. */
@@ -43,6 +45,7 @@ export function initialRateSongsState({
     memberCount,
     queue: [],
     errors: {},
+    uncertain: [],
     view: firstUnrated === -1 ? "summary" : "rating",
     index: Math.max(firstUnrated, 0),
     direction: 0,
@@ -89,7 +92,9 @@ export function rateSongsReducer(state: RateSongsState, action: RateSongsAction)
       const errors = withoutError(state.errors, songId);
       const song = state.songs.find(({ id }) => id === songId);
       if (!song || state.ended) return state;
-      if (shownRating(state, song) === score) return { ...state, errors };
+      const waiting = state.queue.some((rating) => rating.songId === songId);
+      const known = waiting || !state.uncertain.includes(songId);
+      if (known && shownRating(state, song) === score) return { ...state, errors };
       const missing = state.songs.filter((other) => shownRating(state, other) === null);
       const completes = missing.length === 1 && missing[0].id === songId;
       return {
@@ -104,6 +109,7 @@ export function rateSongsReducer(state: RateSongsState, action: RateSongsAction)
       return settle({
         ...state,
         queue,
+        uncertain: state.uncertain.filter((id) => id !== saved.songId),
         songs: state.songs.map((song) => (song.id === saved.songId ? { ...song, myRating: saved.score } : song)),
         votedCount: action.votedCount,
         memberCount: action.memberCount,
@@ -114,7 +120,8 @@ export function rateSongsReducer(state: RateSongsState, action: RateSongsAction)
       // A newer click on the same song is still waiting, and its own result will count.
       const replaced = queue.some((rating) => rating.songId === failed.songId);
       const errors = replaced ? state.errors : { ...state.errors, [failed.songId]: action.message };
-      return settle({ ...state, queue, errors });
+      const uncertain = [...state.uncertain.filter((id) => id !== failed.songId), failed.songId];
+      return settle({ ...state, queue, errors, uncertain });
     }
     case "ended":
       return { ...state, queue: [], ended: true };
