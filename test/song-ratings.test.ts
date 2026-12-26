@@ -2,7 +2,8 @@ import { createHash, randomUUID } from "node:crypto";
 import { afterEach, describe, expect, it } from "vitest";
 import { createBand, type listMyBands } from "@/lib/services/bands";
 import { joinBandByInvite, rotateBandInvite } from "@/lib/services/invites";
-import { countRoundVoters, listRoundSongs, rateSong } from "@/lib/services/song-ratings";
+import { listRoundMembers } from "@/lib/services/round-members";
+import { listRoundSongs, rateSong } from "@/lib/services/song-ratings";
 import { addSong } from "@/lib/services/songs";
 import { cancelVotingRound, startVotingRound } from "@/lib/services/voting-rounds";
 import { withJwtSkewRetry } from "./helpers/jwt-skew-retry";
@@ -97,6 +98,12 @@ async function roundSongMarks(client: Client, roundId: string): Promise<string[]
   return data.map((row: Record<string, unknown>) => String(row.xmax));
 }
 
+/** `null` when the person may not see the round. */
+async function countVoters(client: Client, roundId: string): Promise<number | null> {
+  const members = await listRoundMembers(client, roundId);
+  return members.length === 0 ? null : members.filter((member) => member.status === "voted").length;
+}
+
 async function songOrder(user: SignedInUser, roundId: string): Promise<string[]> {
   return (await listRoundSongs(user.client, roundId)).map((song) => song.id);
 }
@@ -162,7 +169,7 @@ describe("song ratings", { timeout: TIMEOUT_MS }, () => {
     const ownBandId = await createTrackedBand(stranger, "Ratings Stranger");
 
     expect(await listRoundSongs(stranger.client, roundId)).toEqual([]);
-    expect(await countRoundVoters(stranger.client, roundId)).toBeNull();
+    expect(await countVoters(stranger.client, roundId)).toBeNull();
     expect(await readRatings(stranger.client)).toEqual([]);
     for (const score of [3, 0]) {
       await expect(rateSong(stranger.client, bandId, roundId, songId, score)).rejects.toThrow(MEMBERS_ONLY_ERROR);
@@ -173,7 +180,7 @@ describe("song ratings", { timeout: TIMEOUT_MS }, () => {
 
     const signedOut = signedOutClient();
     await expect(listRoundSongs(signedOut, roundId)).rejects.toThrow();
-    await expect(countRoundVoters(signedOut, roundId)).rejects.toThrow();
+    await expect(listRoundMembers(signedOut, roundId)).rejects.toThrow();
     await expect(rateSong(signedOut, bandId, roundId, songId, 3)).rejects.toThrow();
     expect(await readRatings(signedOut)).toEqual([]);
 
@@ -265,25 +272,25 @@ describe("song ratings", { timeout: TIMEOUT_MS }, () => {
   it("counts a person only after they rate every song, also one who joined after the start", async () => {
     const { owner, member, bandId, songIds, roundId } = await setUpRound("Ratings Count", 2);
     const [firstSongId, secondSongId] = songIds;
-    expect(await countRoundVoters(owner.client, roundId)).toBe(0);
+    expect(await countVoters(owner.client, roundId)).toBe(0);
 
     await rateSong(owner.client, bandId, roundId, firstSongId, 3);
     await rateSong(owner.client, bandId, roundId, firstSongId, 4);
     // Two ratings of the round from two people do not make one finished person.
     await rateSong(member.client, bandId, roundId, secondSongId, 3);
-    expect(await countRoundVoters(owner.client, roundId)).toBe(0);
+    expect(await countVoters(owner.client, roundId)).toBe(0);
 
     await rateSong(owner.client, bandId, roundId, secondSongId, 5);
-    expect(await countRoundVoters(owner.client, roundId)).toBe(1);
-    expect(await countRoundVoters(member.client, roundId)).toBe(1);
+    expect(await countVoters(owner.client, roundId)).toBe(1);
+    expect(await countVoters(member.client, roundId)).toBe(1);
 
     const lateMember = await joinAsMember(owner, bandId);
-    expect(await countRoundVoters(lateMember.client, roundId)).toBe(1);
+    expect(await countVoters(lateMember.client, roundId)).toBe(1);
     expect((await songOrder(lateMember, roundId)).sort()).toEqual([...songIds].sort());
     for (const songId of songIds) {
       await rateSong(lateMember.client, bandId, roundId, songId, 1);
     }
-    expect(await countRoundVoters(owner.client, roundId)).toBe(2);
+    expect(await countVoters(owner.client, roundId)).toBe(2);
   });
 
   it("deletes the ratings with a cancelled round and starts the next one without any", async () => {
@@ -293,14 +300,14 @@ describe("song ratings", { timeout: TIMEOUT_MS }, () => {
         await rateSong(user.client, bandId, roundId, songId, 5);
       }
     }
-    expect(await countRoundVoters(owner.client, roundId)).toBe(2);
+    expect(await countVoters(owner.client, roundId)).toBe(2);
 
     await cancelVotingRound(owner.client, bandId, roundId);
 
     for (const user of [owner, member]) {
       expect(await readRatings(user.client)).toEqual([]);
       expect(await listRoundSongs(user.client, roundId)).toEqual([]);
-      expect(await countRoundVoters(user.client, roundId)).toBeNull();
+      expect(await countVoters(user.client, roundId)).toBeNull();
     }
 
     const nextRoundId = await startVotingRound(owner.client, bandId);
@@ -311,6 +318,6 @@ describe("song ratings", { timeout: TIMEOUT_MS }, () => {
       expect(await readRatings(user.client)).toEqual([]);
       expect((await listRoundSongs(user.client, nextRoundId)).map((song) => song.myRating)).toEqual([null, null]);
     }
-    expect(await countRoundVoters(owner.client, nextRoundId)).toBe(0);
+    expect(await countVoters(owner.client, nextRoundId)).toBe(0);
   });
 });

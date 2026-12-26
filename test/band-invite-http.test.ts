@@ -98,7 +98,10 @@ function redirectTarget(response: { status: number; location: string }): string 
 /** Creates an account from this browser. The caller signs in with an explicit request. */
 async function signUp(jar: Jar): Promise<string> {
   const email = `band-invite-http-${randomUUID()}@example.com`;
-  const signedUp = await request(jar, "/api/auth/signup", { method: "POST", form: { email, password: PASSWORD } });
+  const signedUp = await request(jar, "/api/auth/signup", {
+    method: "POST",
+    form: { name: "Test User", email, password: PASSWORD },
+  });
   expect(redirectTarget(signedUp)).toBe("/auth/confirm-email");
   createdEmails.push(email);
   return email;

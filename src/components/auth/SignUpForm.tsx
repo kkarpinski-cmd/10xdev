@@ -1,9 +1,11 @@
 import React, { useState } from "react";
 import { Mail, Lock, UserPlus } from "lucide-react";
+import NameField from "@/components/auth/NameField";
 import { FormField } from "@/components/forms/FormField";
 import { PasswordToggle } from "@/components/forms/PasswordToggle";
 import { SubmitButton } from "@/components/forms/SubmitButton";
 import { ServerError } from "@/components/forms/ServerError";
+import { isValidName, NAME_ERROR } from "@/lib/services/profiles";
 
 const MIN_PASSWORD_LENGTH = 6;
 
@@ -12,15 +14,22 @@ interface Props {
 }
 
 export default function SignUpForm({ serverError }: Props) {
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [errors, setErrors] = useState<{ email?: string; password?: string; confirmPassword?: string }>({});
+  const [errors, setErrors] = useState<{ name?: string; email?: string; password?: string; confirmPassword?: string }>(
+    {},
+  );
 
   function validate() {
     const next: typeof errors = {};
+
+    if (!isValidName(name)) {
+      next.name = NAME_ERROR;
+    }
 
     if (!email.trim()) {
       next.email = "Email is required";
@@ -64,6 +73,15 @@ export default function SignUpForm({ serverError }: Props) {
 
   return (
     <form method="POST" action="/api/auth/signup" className="space-y-4" onSubmit={handleSubmit} noValidate>
+      <NameField
+        value={name}
+        onChange={(v) => {
+          setName(v);
+          clearError("name");
+        }}
+        error={errors.name}
+      />
+
       <FormField
         id="email"
         type="email"

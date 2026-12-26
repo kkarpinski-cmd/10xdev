@@ -6,7 +6,8 @@ let lastPost: Promise<unknown> = Promise.resolve();
 /**
  * Sends a form without leaving the page, so the page keeps its scroll position. The endpoint answers with a redirect
  * to the band page, as it does for a plain POST, so the final address carries the result.
- * `message` is null when the server gave no reason; `page` is null when it gave no band page. A signed-out user goes to sign-in.
+ * `message` is null when the server gave no reason; `page` is null when it gave no band page. A signed-out user goes to sign-in,
+ * and an account without a name to the page that asks for it, which leads back to the band.
  * Posts go one after another, so an older copy of the page cannot arrive last and cover a newer one.
  */
 export function postInPlace(
@@ -29,7 +30,7 @@ async function send(
   try {
     const response = await fetch(action, { method: "POST", body: new URLSearchParams(fields) });
     const target = new URL(response.url);
-    if (target.pathname === "/auth/signin") {
+    if (target.pathname === "/auth/signin" || target.pathname === "/account/name") {
       window.location.assign(target);
       return { status: "refused", message: null, page: null };
     }

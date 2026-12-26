@@ -1,11 +1,13 @@
 import { databaseClient, type ServerSupabase } from "@/lib/services/bands";
-import { countBandMembers, VOTING_ROUND_ENDED_ERROR } from "@/lib/services/voting-rounds";
+import { listRoundMembers } from "@/lib/services/round-members";
+import { VOTING_ROUND_ENDED_ERROR } from "@/lib/services/voting-rounds";
 import { isUuid } from "@/lib/uuid";
-import type { RoundProgress, RoundSong, VotingProgress } from "@/types";
+import type { RoundMember, RoundProgress, RoundSong, VotingProgress } from "@/types";
 
 // The same sentences are raised by the database function.
 export const RATING_MEMBERS_ONLY_ERROR = "Only band members can rate songs";
 export const RATING_SCORE_ERROR = "Rating must be 1–5";
+export const RATING_SKIPPED_ERROR = "You are not voting in this round";
 export const RATING_SONG_NOT_IN_ROUND_ERROR = "This song is not in the voting round";
 
 /** In the user's own order, the same on every read. Empty for someone outside the band and for an ended round. */
@@ -56,41 +58,32 @@ export async function rateSong(
   }
 }
 
-/** Members who have rated every song of the round. `null` for someone outside the band and for an ended round. */
-export async function countRoundVoters(supabase: ServerSupabase, roundId: string): Promise<number | null> {
-  if (!isUuid(roundId)) {
-    return null;
-  }
-
-  const { data, error } = await databaseClient(supabase).rpc("count_round_voters", { target_round_id: roundId });
-  if (error) {
-    throw new Error(error.message);
-  }
-  return data;
-}
-
-/** The numbers are extra information, so a failure is only logged and gives `null`. */
-export async function countVotes(supabase: ServerSupabase, bandId: string, roundId: string): Promise<VotingProgress> {
-  const orNull = (reason: unknown) => {
+/** The list is extra information on every page, so a failure is only logged and gives an empty one. */
+export async function loadRoundMembers(supabase: ServerSupabase, roundId: string): Promise<RoundMember[]> {
+  return listRoundMembers(supabase, roundId).catch((reason: unknown) => {
     // eslint-disable-next-line no-console -- the only trace of an unexpected database error
-    console.error("Could not count the votes", reason);
-    return null;
-  };
-  const [votedCount, memberCount] = await Promise.all([
-    countRoundVoters(supabase, roundId).catch(orNull),
-    countBandMembers(supabase, bandId).catch(orNull),
-  ]);
-  return { votedCount, memberCount };
+    console.error("Could not list the people in the round", reason);
+    return [];
+  });
 }
 
-/** Like `countVotes`, with the signed-in user's own progress. No failure here may take the band page down. */
-export async function getRoundProgress(
-  supabase: ServerSupabase,
-  bandId: string,
-  roundId: string,
-): Promise<RoundProgress> {
-  const [votes, songs] = await Promise.all([
-    countVotes(supabase, bandId, roundId),
+export function votesOf(members: RoundMember[]): VotingProgress {
+  // The person asking is in the band, so an empty list means a failure or a round that has just ended.
+  if (members.length === 0) return { votedCount: null, memberCount: null };
+  return {
+    votedCount: members.filter((member) => member.status === "voted").length,
+    memberCount: members.filter((member) => member.status !== "skipped").length,
+  };
+}
+
+export async function countVotes(supabase: ServerSupabase, roundId: string): Promise<VotingProgress> {
+  return votesOf(await loadRoundMembers(supabase, roundId));
+}
+
+/** The people in the round and the signed-in user's own progress. No failure here may take the band page down. */
+export async function getRoundProgress(supabase: ServerSupabase, roundId: string): Promise<RoundProgress> {
+  const [members, songs] = await Promise.all([
+    loadRoundMembers(supabase, roundId),
     listRoundSongs(supabase, roundId).catch((reason: unknown) => {
       // eslint-disable-next-line no-console -- the only trace of an unexpected database error
       console.error("Could not read the user's ratings", reason);
@@ -99,5 +92,5 @@ export async function getRoundProgress(
   ]);
   const left = songs.filter((song) => song.myRating === null).length;
   // A round that ended between the queries has no songs either.
-  return { ...votes, myRatings: songs.length > 0 ? { rated: songs.length - left, left } : null };
+  return { ...votesOf(members), members, myRatings: songs.length > 0 ? { rated: songs.length - left, left } : null };
 }

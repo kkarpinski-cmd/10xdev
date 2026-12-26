@@ -39,28 +39,28 @@ Małe zespoły przed jamem albo próbą nie mają jednego miejsca na utwory — 
 
 ## At a glance
 
-| ID   | Change ID                    | Outcome (user can …)                                                                                                      | Prerequisites | PRD refs                                       | Status   |
-| ---- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------- | ---------------------------------------------- | -------- |
-| F-01 | first-workers-deploy         | (foundation) drugi członek może otworzyć aplikację pod stałym adresem                                                    | —             | US-01                                          | done     |
-| S-01 | owner-creates-band           | użytkownik może utworzyć zespół i zostaje jego ownerem                                                                   | —             | US-01, FR-001, FR-002                          | done |
-| S-02 | join-band-by-invite          | użytkownik może dołączyć do zespołu przez link zaproszenia                                                               | S-01          | US-01, FR-003                                  | done        |
-| S-03 | add-song-to-pool             | członek może dodać utwór do puli zespołu i ją zobaczyć                                                                   | S-01          | US-01, FR-004                                  | done |
-| S-04 | owner-sets-setlist-size      | owner może ustawić, ile utworów z rundy wchodzi na setlistę                                                              | S-01          | US-01, FR-011                                  | done        |
-| S-05 | owner-starts-voting-round    | owner może uruchomić rundę głosowania, a członkowie widzą w aplikacji powiadomienie o starcie                            | S-02, S-03, S-04 | US-01, FR-005, FR-006                          | done |
-| S-06 | member-rates-round-songs     | członek, w tym owner, może ocenić każdy wylosowany utwór w skali 1–5, po kolei                                           | S-05          | US-01, FR-007                                  | done |
-| S-08 | skip-member-in-round | członek może oznaczyć, że nie głosuje w bieżącej rundzie, a owner może pominąć osobę, która nie głosuje | S-06 | US-01, FR-007, FR-008 | proposed |
-| S-07 | rehearsal-setlist-from-votes | użytkownik może zobaczyć setlistę na próbę po głosach wszystkich; utwory spoza niej zostają w puli, a członkowie dostają powiadomienie z wynikiem | S-04, S-06, S-08 | US-01, FR-008, FR-009, FR-010, FR-012          | proposed |
+| ID   | Change ID                    | Outcome (user can …)                                                                                                                              | Prerequisites    | PRD refs                              | Status   |
+| ---- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ------------------------------------- | -------- |
+| F-01 | first-workers-deploy         | (foundation) drugi członek może otworzyć aplikację pod stałym adresem                                                                             | —                | US-01                                 | done     |
+| S-01 | owner-creates-band           | użytkownik może utworzyć zespół i zostaje jego ownerem                                                                                            | —                | US-01, FR-001, FR-002                 | done     |
+| S-02 | join-band-by-invite          | użytkownik może dołączyć do zespołu przez link zaproszenia                                                                                        | S-01             | US-01, FR-003                         | done     |
+| S-03 | add-song-to-pool             | członek może dodać utwór do puli zespołu i ją zobaczyć                                                                                            | S-01             | US-01, FR-004                         | done     |
+| S-04 | owner-sets-setlist-size      | owner może ustawić, ile utworów z rundy wchodzi na setlistę                                                                                       | S-01             | US-01, FR-011                         | done     |
+| S-05 | owner-starts-voting-round    | owner może uruchomić rundę głosowania, a członkowie widzą w aplikacji powiadomienie o starcie                                                     | S-02, S-03, S-04 | US-01, FR-005, FR-006                 | done     |
+| S-06 | member-rates-round-songs     | członek, w tym owner, może ocenić każdy wylosowany utwór w skali 1–5, po kolei                                                                    | S-05             | US-01, FR-007                         | done     |
+| S-08 | skip-member-in-round         | członek może oznaczyć, że nie głosuje w bieżącej rundzie, a owner może pominąć osobę, która nie głosuje                                           | S-06             | US-01, FR-007, FR-008                 | done     |
+| S-07 | rehearsal-setlist-from-votes | użytkownik może zobaczyć setlistę na próbę po głosach wszystkich; utwory spoza niej zostają w puli, a członkowie dostają powiadomienie z wynikiem | S-04, S-06, S-08 | US-01, FR-008, FR-009, FR-010, FR-012 | proposed |
 
 ## Streams
 
 Navigation aid — groups items that share a Prerequisites chain. Canonical ordering still lives in the dependency graph below; this table is the proposed reading order across parallel tracks.
 
-| Stream | Theme                    | Chain                                      | Note                                                                                          |
-| ------ | ------------------------ | ------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| A      | Od zespołu do setlisty   | `S-01` → `S-02` → `S-05` → `S-06` → `S-08` → `S-07` | Przy szybkości dojścia do działającej wersji ta linia idzie pierwsza, bo kończy się setlistą. |
-| B      | Pula utworów             | `S-03`                                     | Dołącza do strumienia A przy `S-05` — runda potrzebuje utworów w puli.                       |
-| C      | Reguła wyboru            | `S-04`                                     | Dołącza do strumienia A przy `S-05` — trwająca runda blokuje zmianę liczby utworów. |
-| D      | Adres dla członków       | `F-01`                                     | Równolegle ze strumieniem A; pozwala sprawdzić cykl drugą osobą i nie blokuje planowania przekrojów. |
+| Stream | Theme                  | Chain                                               | Note                                                                                                 |
+| ------ | ---------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| A      | Od zespołu do setlisty | `S-01` → `S-02` → `S-05` → `S-06` → `S-08` → `S-07` | Przy szybkości dojścia do działającej wersji ta linia idzie pierwsza, bo kończy się setlistą.        |
+| B      | Pula utworów           | `S-03`                                              | Dołącza do strumienia A przy `S-05` — runda potrzebuje utworów w puli.                               |
+| C      | Reguła wyboru          | `S-04`                                              | Dołącza do strumienia A przy `S-05` — trwająca runda blokuje zmianę liczby utworów.                  |
+| D      | Adres dla członków     | `F-01`                                              | Równolegle ze strumieniem A; pozwala sprawdzić cykl drugą osobą i nie blokuje planowania przekrojów. |
 
 ## Baseline
 
@@ -185,10 +185,11 @@ Foundations below assume these are present and do NOT re-scaffold them.
   5. Nie można pominąć wszystkich; ktoś musi zagłosować.
   6. Pominięcie ostatniej brakującej osoby kończy rundę i od razu tworzy setlistę (setlistę dostarcza S-07).
 - **Unknowns:**
-  - Owner musi rozpoznać osobę, a aplikacja nie ma listy członków ani imion; przy rejestracji podaje się tylko e-mail i hasło. Skąd wziąć imię i kto je widzi? — Owner: user. Block: no.
-  - Co z ocenami osoby, która zaczęła głosować i została pominięta przed końcem? — Owner: user. Block: no.
+  - Rozstrzygnięte 2026-12-26: imię należy do konta, podaje się je przy rejestracji, a istniejące konta uzupełniają je raz. Widzi je zespół.
+  - Rozstrzygnięte 2026-12-26: oceny pominiętej osoby zostają, ale nie liczą się do setlisty, dopóki jest pominięta (wdraża S-07).
+  - Rozstrzygnięte 2026-12-26: cały zespół widzi, kto zagłosował, kto jeszcze nie i kto nie głosuje, bez ocen.
 - **Risk:** Zmienia regułę z PRD: setlista powstaje po głosach wszystkich głosujących, a nie wszystkich członków. Plan tego przekroju aktualizuje PRD (US-01, FR-008).
-- **Status:** proposed
+- **Status:** done
 
 ### S-07: Rehearsal setlist
 
@@ -208,17 +209,17 @@ Foundations below assume these are present and do NOT re-scaffold them.
 GitHub milestone: [M-1: First rehearsal setlist](https://github.com/kkarpinski-cmd/10xdev/milestone/1)
 Linear project: [JamSet](https://linear.app/10xxxdev/project/jamset-fdfef5c27265) — milestone [M-1: First rehearsal setlist](https://linear.app/10xxxdev/project/jamset-fdfef5c27265)
 
-| Roadmap ID | Change ID                    | GitHub | Linear | Suggested issue title                                      | Ready for `/10x-plan` | Notes                                                                 |
-| ---------- | ---------------------------- | ------ | ------ | ---------------------------------------------------------- | --------------------- | --------------------------------------------------------------------- |
-| F-01       | first-workers-deploy         | #1     | 10X-7  | Publish the app at an address a second member can open    | no                    | Wdrożone: https://jam-set.k-karpinski.workers.dev/ |
-| S-01       | owner-creates-band           | #2     | 10X-6  | Signed-in user creates a band                             | yes                   | —                                                                     |
-| S-02       | join-band-by-invite          | #3     | 10X-8  | Join a band with an invite link                           | no                    | Czeka na S-01.                                                        |
-| S-03       | add-song-to-pool             | #4     | 10X-5  | Add a song to the band pool                               | no                    | Czeka na S-01.                                                        |
-| S-04       | owner-sets-setlist-size      | #5     | 10X-9  | Set how many songs from a round make the setlist          | no                    | Czeka na S-01. Może iść równolegle z S-02 i S-03.                     |
-| S-05       | owner-starts-voting-round    | #6     | 10X-10 | Start a voting round and notify in the app                | no                    | Czeka na S-02, S-03 i S-04.                                            |
-| S-06       | member-rates-round-songs     | #7     | 10X-11 | Rate drawn songs on a 1–5 scale                           | no                    | Czeka na S-05.                                                        |
-| S-08       | skip-member-in-round         | —      | —      | Skip a member who does not vote in a round                | no                    | Czeka na S-06. Issue jeszcze nie utworzone.                           |
-| S-07       | rehearsal-setlist-from-votes | #8     | 10X-12 | Rehearsal setlist after every member has voted            | no                    | Czeka na S-04, S-06 i S-08.                                                |
+| Roadmap ID | Change ID                    | GitHub | Linear | Suggested issue title                                  | Ready for `/10x-plan` | Notes                                              |
+| ---------- | ---------------------------- | ------ | ------ | ------------------------------------------------------ | --------------------- | -------------------------------------------------- |
+| F-01       | first-workers-deploy         | #1     | 10X-7  | Publish the app at an address a second member can open | no                    | Wdrożone: https://jam-set.k-karpinski.workers.dev/ |
+| S-01       | owner-creates-band           | #2     | 10X-6  | Signed-in user creates a band                          | yes                   | —                                                  |
+| S-02       | join-band-by-invite          | #3     | 10X-8  | Join a band with an invite link                        | no                    | Czeka na S-01.                                     |
+| S-03       | add-song-to-pool             | #4     | 10X-5  | Add a song to the band pool                            | no                    | Czeka na S-01.                                     |
+| S-04       | owner-sets-setlist-size      | #5     | 10X-9  | Set how many songs from a round make the setlist       | no                    | Czeka na S-01. Może iść równolegle z S-02 i S-03.  |
+| S-05       | owner-starts-voting-round    | #6     | 10X-10 | Start a voting round and notify in the app             | no                    | Czeka na S-02, S-03 i S-04.                        |
+| S-06       | member-rates-round-songs     | #7     | 10X-11 | Rate drawn songs on a 1–5 scale                        | no                    | Czeka na S-05.                                     |
+| S-08       | skip-member-in-round         | —      | —      | Skip a member who does not vote in a round             | no                    | Czeka na S-06. Issue jeszcze nie utworzone.        |
+| S-07       | rehearsal-setlist-from-votes | #8     | 10X-12 | Rehearsal setlist after every member has voted         | no                    | Czeka na S-04, S-06 i S-08.                        |
 
 ## Open Roadmap Questions
 
@@ -243,3 +244,4 @@ Brak. Wersja PRD nie zawiera otwartych pytań, a ten przebieg nie dodał pytania
 - **S-04: owner może ustawić, ile utworów z rundy wchodzi na setlistę** — Archived 2026-12-25 → `context/archive/2026-12-25-owner-sets-setlist-size/`. Lesson: —.
 - **S-05: owner może uruchomić rundę głosowania, a członkowie widzą w aplikacji powiadomienie o starcie** — Archived 2026-12-26 → `context/archive/2026-12-25-owner-starts-voting-round/`. Lesson: —.
 - **S-06: członek, w tym owner, może ocenić każdy wylosowany utwór w skali 1–5, po kolei** — Archived 2026-12-26 → `context/archive/2026-12-26-member-rates-round-songs/`. Lesson: —.
+- **S-08: członek może oznaczyć, że nie głosuje w bieżącej rundzie, a owner może pominąć osobę, która nie głosuje** — Archived 2026-12-26 → `context/archive/2026-12-26-skip-member-in-round/`. Lesson: —.

@@ -4,6 +4,7 @@ import {
   rateSong,
   RATING_MEMBERS_ONLY_ERROR,
   RATING_SCORE_ERROR,
+  RATING_SKIPPED_ERROR,
   RATING_SONG_NOT_IN_ROUND_ERROR,
 } from "@/lib/services/song-ratings";
 import { VOTING_ROUND_ENDED_ERROR } from "@/lib/services/voting-rounds";
@@ -13,6 +14,7 @@ import { createClient } from "@/lib/supabase";
 const REFUSAL_STATUS = new Map([
   [RATING_MEMBERS_ONLY_ERROR, 400],
   [RATING_SCORE_ERROR, 400],
+  [RATING_SKIPPED_ERROR, 400],
   [RATING_SONG_NOT_IN_ROUND_ERROR, 400],
   [VOTING_ROUND_ENDED_ERROR, 409],
 ]);
@@ -61,5 +63,5 @@ export const POST: APIRoute = async (context) => {
     return refuse(500, "Could not save the rating");
   }
 
-  return Response.json(await countVotes(supabase, bandId, roundId));
+  return Response.json(await countVotes(supabase, roundId));
 };

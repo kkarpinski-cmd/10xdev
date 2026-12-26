@@ -1,0 +1,16 @@
+---
+import NameForm from "@/components/auth/NameForm";
+import FocusLayout from "@/layouts/FocusLayout.astro";
+import { safeNextPath } from "@/lib/next-path";
+
+const next = safeNextPath(Astro.url.searchParams.get("next"));
+const error = Astro.url.searchParams.get("error");
+---
+
+<FocusLayout title="Add your name">
+  <div class="flex flex-col gap-1.5">
+    <h1 class="text-3xl font-bold tracking-tight">What's your name?</h1>
+    <p class="text-balance text-muted-foreground">Add it once, so your band knows who's who.</p>
+  </div>
+  <NameForm next={next} serverError={error} client:load />
+</FocusLayout>

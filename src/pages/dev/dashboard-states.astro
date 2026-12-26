@@ -3,6 +3,7 @@ import { createElement } from "react";
 import { Music, Plus } from "lucide-react";
 import BandCard from "@/components/bands/BandCard.astro";
 import EmptyBands from "@/components/bands/EmptyBands.astro";
+import NotVotingInRound from "@/components/bands/NotVotingInRound.astro";
 import NoVotingRound from "@/components/bands/NoVotingRound";
 import RateSongs from "@/components/bands/RateSongs";
 import SetlistSizeCard from "@/components/bands/SetlistSizeCard.astro";
@@ -13,7 +14,7 @@ import { ServerError } from "@/components/forms/ServerError";
 import { SubmitButton } from "@/components/forms/SubmitButton";
 import { Card } from "@/components/ui/card";
 import Layout from "@/layouts/Layout.astro";
-import type { Band, BandRole, RoundProgress, RoundSong, Song, VotingRound } from "@/types";
+import type { Band, BandRole, RoundMember, RoundProgress, RoundSong, Song, VotingRound } from "@/types";
 
 const musicIcon = createElement(Music, { className: "size-4" });
 const plusIcon = createElement(Plus, { className: "size-4" });
@@ -44,11 +45,25 @@ const round: VotingRound = {
   startedAt: "2026-12-25T18:00:00.000Z",
 };
 
-const notRated: RoundProgress = { votedCount: 1, memberCount: 4, myRatings: { rated: 0, left: 5 } };
-const partlyRated: RoundProgress = { votedCount: 1, memberCount: 4, myRatings: { rated: 3, left: 2 } };
-const allRated: RoundProgress = { votedCount: 2, memberCount: 4, myRatings: { rated: 5, left: 0 } };
-const oneLeftAlone: RoundProgress = { votedCount: 0, memberCount: 1, myRatings: { rated: 4, left: 1 } };
-const unknownProgress: RoundProgress = { votedCount: null, memberCount: null, myRatings: null };
+function person(id: number, name: string | null, status: RoundMember["status"], isMe = false): RoundMember {
+  return { id: `00000000-0000-4000-8000-00000000000${id}`, name, role: id === 1 ? "owner" : "member", status, isMe };
+}
+
+const longName = "Bartholomew-Maximilian Featherstonehaugh";
+const seenByOwner = [
+  person(1, "Anna", "waiting", true),
+  person(2, "Kuba", "voted"),
+  person(3, longName, "waiting"),
+  person(4, null, "skipped"),
+];
+const seenBySkipped = [person(1, "Anna", "voted"), person(2, "Kuba", "skipped", true), person(3, longName, "waiting")];
+const seenByLastVoter = [person(1, "Anna", "waiting", true), person(2, "Kuba", "skipped")];
+
+const notRated: RoundProgress = { members: [], votedCount: 1, memberCount: 4, myRatings: { rated: 0, left: 5 } };
+const partlyRated: RoundProgress = { members: [], votedCount: 1, memberCount: 4, myRatings: { rated: 3, left: 2 } };
+const allRated: RoundProgress = { members: [], votedCount: 2, memberCount: 4, myRatings: { rated: 5, left: 0 } };
+const oneLeftAlone: RoundProgress = { members: [], votedCount: 0, memberCount: 1, myRatings: { rated: 4, left: 1 } };
+const unknownProgress: RoundProgress = { members: [], votedCount: null, memberCount: null, myRatings: null };
 
 const songs: Song[] = [
   {
@@ -240,6 +255,34 @@ function roundSongs(ratings: (number | null)[]): RoundSong[] {
             canStart={false}
           />
         ))}
+      </section>
+
+      <section class="flex flex-col">
+        <h2 class="mb-3 text-sm font-medium text-muted-foreground">
+          people in the round: owner with a long and a missing name, skipped member, owner as the last one voting
+        </h2>
+        <VotingRoundStrip
+          bandId={band.id}
+          role={band.role}
+          round={round}
+          progress={{ votedCount: 1, memberCount: 3, myRatings: { rated: 0, left: 5 }, members: seenByOwner }}
+          canStart={true}
+        />
+        <VotingRoundStrip
+          bandId={band.id}
+          role={memberBand.role}
+          round={round}
+          progress={{ votedCount: 1, memberCount: 2, myRatings: { rated: 3, left: 2 }, members: seenBySkipped }}
+          canStart={false}
+        />
+        <VotingRoundStrip
+          bandId={band.id}
+          role={band.role}
+          round={round}
+          progress={{ votedCount: 0, memberCount: 1, myRatings: { rated: 0, left: 5 }, members: seenByLastVoter }}
+          canStart={true}
+        />
+        <NotVotingInRound bandId={band.id} bandName={band.name} roundId={round.id} />
       </section>
 
       <section class="flex flex-col gap-8">

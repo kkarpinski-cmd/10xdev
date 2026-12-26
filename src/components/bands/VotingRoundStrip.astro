@@ -1,6 +1,8 @@
 ---
 import { Vote } from "lucide-react";
 import CancelRoundButton from "@/components/bands/CancelRoundButton";
+import RoundMemberButton from "@/components/bands/RoundMemberButton";
+import RoundMembers from "@/components/bands/RoundMembers.astro";
 import StartRoundButton from "@/components/bands/StartRoundButton";
 import { ServerError } from "@/components/forms/ServerError";
 import { buttonVariants } from "@/components/ui/button";
@@ -22,7 +24,9 @@ interface Props {
 
 const { bandId, role, round, progress, canStart, serverError } = Astro.props;
 const isOwner = role === "owner";
-const myRatings = progress?.myRatings ?? null;
+const members = progress?.members ?? [];
+const skipped = members.some((member) => member.isMe && member.status === "skipped");
+const myRatings = skipped ? null : (progress?.myRatings ?? null);
 // `null` before the first rating, and when the ratings could not be read.
 const songsLeft = myRatings && myRatings.rated > 0 ? myRatings.left : null;
 const finished = songsLeft === 0;
@@ -74,21 +78,26 @@ const error = !round && isOwner && serverError === description ? null : serverEr
             {round ? "Voting round is on" : "Voting round"}
           </h2>
           <p class="text-sm text-muted-foreground">{description}</p>
+          {skipped && <p class="mt-1 text-sm font-medium">You're not voting in this round</p>}
         </div>
       </div>
       {round ? (
         <div class="flex flex-col gap-3 lg:shrink-0 lg:flex-row-reverse lg:items-start">
           {/* The main action is first on a phone and on the right from lg. */}
-          <a
-            href={`/bands/${encodeURIComponent(bandId)}/rate`}
-            class:list={cn(
-              buttonVariants({ variant: finished ? "outline" : "default" }),
-              "h-11 w-full px-5 lg:w-auto",
-              !finished && "text-base font-semibold",
-            )}
-          >
-            {rateLabel}
-          </a>
+          {skipped ? (
+            <RoundMemberButton bandId={bandId} roundId={round.id} kind="return" client:load />
+          ) : (
+            <a
+              href={`/bands/${encodeURIComponent(bandId)}/rate`}
+              class:list={cn(
+                buttonVariants({ variant: finished ? "outline" : "default" }),
+                "h-11 w-full px-5 lg:w-auto",
+                !finished && "text-base font-semibold",
+              )}
+            >
+              {rateLabel}
+            </a>
+          )}
           {isOwner && <CancelRoundButton bandId={bandId} roundId={round.id} client:load />}
         </div>
       ) : (
@@ -98,6 +107,7 @@ const error = !round && isOwner && serverError === description ? null : serverEr
       )}
     </div>
     <ServerError message={error} />
+    {round && members.length > 0 && <RoundMembers bandId={bandId} roundId={round.id} members={members} />}
   </section>
 ) : (
   error && (

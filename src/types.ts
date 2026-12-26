@@ -32,7 +32,20 @@ export interface RoundSong {
   myRating: number | null;
 }
 
-/** How many people finished rating, out of how many in the band. `null` when the number is unknown. */
+/** `voted` rated every song, `skipped` does not vote in this round. */
+export type RoundMemberStatus = "voted" | "waiting" | "skipped";
+
+/** A person of the band during a round. Never carries their ratings. */
+export interface RoundMember {
+  id: string;
+  /** `null` for an account that has not given a name yet. */
+  name: string | null;
+  role: BandRole;
+  status: RoundMemberStatus;
+  isMe: boolean;
+}
+
+/** How many people finished rating, out of how many vote in the round. `null` when the number is unknown. */
 export interface VotingProgress {
   votedCount: number | null;
   memberCount: number | null;
@@ -40,6 +53,8 @@ export interface VotingProgress {
 
 /** What the band page shows about a running round. Of the ratings, only the signed-in user's own are counted here. */
 export interface RoundProgress extends VotingProgress {
+  /** Empty when the list could not be read. */
+  members: RoundMember[];
   /** `null` when the user's ratings could not be read. */
   myRatings: { rated: number; left: number } | null;
 }

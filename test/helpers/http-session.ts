@@ -125,10 +125,11 @@ export async function signInThroughApp(
   email: string,
   password: string,
   createdEmails: string[],
+  name = "Test User",
 ): Promise<void> {
   const signedUp = await request(jar, "/api/auth/signup", {
     method: "POST",
-    form: { email, password },
+    form: { name, email, password },
   });
   if (
     signedUp.status === 302 &&

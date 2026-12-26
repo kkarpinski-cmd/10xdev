@@ -95,12 +95,12 @@ function bandPage(jar: Jar, bandId: string) {
   return request(jar, `/bands/${bandId}`);
 }
 
-/** The text and the links of the strip, the only part of the band page that tells how the rating goes. */
+/** The text and the links of the strip above the list of people, which round-members-http.test.ts covers. */
 async function roundStrip(jar: Jar, bandId: string): Promise<{ text: string; links: string[] }> {
   const page = await bandPage(jar, bandId);
   expect(page.status).toBe(200);
   expect(page.cacheControl).toBe("no-store");
-  const strip = /<div id="voting-round"[\s\S]*?(?=<div id="song-pool")/.exec(page.body)?.[0];
+  const strip = /<div id="voting-round"[\s\S]*?(?=<ul id="round-members"|<div id="song-pool")/.exec(page.body)?.[0];
   if (strip === undefined) {
     throw new Error("round strip is required");
   }

@@ -70,7 +70,7 @@ export async function createForeignBandFixture(): Promise<ForeignBandFixture> {
 
   const signedUp = await request(jar, "/api/auth/signup", {
     method: "POST",
-    form: { email: ownerEmail, password: PASSWORD },
+    form: { name: "E2E Foreign", email: ownerEmail, password: PASSWORD },
   });
   if (signedUp.status !== 302) {
     throw new Error(`signup failed: ${signedUp.status}`);
