@@ -48,7 +48,7 @@ const steps = [
   ],
   [
     "signup creates account",
-    () => request("/api/auth/signup", { method: "POST", form: { email, password } }),
+    () => request("/api/auth/signup", { method: "POST", form: { name: "Smoke", email, password } }),
     { status: 302, location: "/auth/confirm-email" },
   ],
   [

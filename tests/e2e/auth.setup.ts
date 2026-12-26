@@ -25,6 +25,14 @@ setup("sign in once and save the session", async ({ page }) => {
     await page.waitForURL((url) => !url.pathname.startsWith("/auth/signin"), { timeout: 5_000 });
   }).toPass();
 
+  // An account from before names existed is asked for one once.
+  if (new URL(page.url()).pathname === "/account/name") {
+    await waitForAstroIslands(page);
+    await page.getByLabel("Name").fill("E2E User");
+    await page.getByRole("button", { name: "Continue" }).click();
+    await page.waitForURL("**/dashboard");
+  }
+
   await expect(page.getByRole("link", { name: "Dashboard" })).toBeVisible();
 
   await page.context().storageState({ path: authFile });

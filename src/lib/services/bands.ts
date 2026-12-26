@@ -12,6 +12,12 @@ export const SETLIST_SIZE_LOCKED_ERROR = "Setlist size cannot change during a vo
 interface Database {
   public: {
     Tables: {
+      profiles: {
+        Row: { user_id: string; name: string };
+        Insert: { user_id: string; name: string };
+        Update: { user_id?: string; name?: string };
+        Relationships: [];
+      };
       bands: {
         Row: {
           id: string;
@@ -186,6 +192,10 @@ interface Database {
     };
     Views: Record<string, never>;
     Functions: {
+      set_my_name: {
+        Args: { new_name: string };
+        Returns: undefined;
+      };
       create_band: {
         Args: { band_name: string };
         Returns: string;
