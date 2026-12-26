@@ -11,6 +11,7 @@ const astroViteConfig = getViteConfig({
       "test/song-pool-http.test.ts",
       "test/setlist-size-http.test.ts",
       "test/voting-round-http.test.ts",
+      "test/song-ratings-http.test.ts",
     ],
   },
 });

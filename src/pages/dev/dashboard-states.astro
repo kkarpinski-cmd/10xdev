@@ -3,6 +3,8 @@ import { createElement } from "react";
 import { Music, Plus } from "lucide-react";
 import BandCard from "@/components/bands/BandCard.astro";
 import EmptyBands from "@/components/bands/EmptyBands.astro";
+import NoVotingRound from "@/components/bands/NoVotingRound";
+import RateSongs from "@/components/bands/RateSongs";
 import SetlistSizeCard from "@/components/bands/SetlistSizeCard.astro";
 import SongPool from "@/components/bands/SongPool.astro";
 import VotingRoundStrip from "@/components/bands/VotingRoundStrip.astro";
@@ -11,7 +13,7 @@ import { ServerError } from "@/components/forms/ServerError";
 import { SubmitButton } from "@/components/forms/SubmitButton";
 import { Card } from "@/components/ui/card";
 import Layout from "@/layouts/Layout.astro";
-import type { Band, BandRole, Song, VotingRound } from "@/types";
+import type { Band, BandRole, RoundSong, Song, VotingRound } from "@/types";
 
 const musicIcon = createElement(Music, { className: "size-4" });
 const plusIcon = createElement(Plus, { className: "size-4" });
@@ -72,6 +74,10 @@ const songs: Song[] = [
     inRound: true,
   },
 ];
+
+function roundSongs(ratings: (number | null)[]): RoundSong[] {
+  return songs.map(({ id, title, artist, url }, index) => ({ id, title, artist, url, myRating: ratings[index] }));
+}
 ---
 
 <Layout title="Dashboard states">
@@ -216,6 +222,53 @@ const songs: Song[] = [
           canStart={false}
           serverError="Only the owner can start a voting round"
         />
+      </section>
+
+      <section class="flex flex-col gap-8">
+        <h2 class="text-sm font-medium text-muted-foreground">
+          rating: first song, last song with a long title, all rated, everyone voted, no round
+        </h2>
+        <div>
+          <RateSongs
+            bandId={band.id}
+            bandName={band.name}
+            roundId={round.id}
+            songs={roundSongs([null, 4, null])}
+            votedCount={1}
+            memberCount={4}
+          />
+        </div>
+        <div>
+          <RateSongs
+            bandId={band.id}
+            bandName={band.name}
+            roundId={round.id}
+            songs={roundSongs([5, 4, null])}
+            votedCount={1}
+            memberCount={4}
+          />
+        </div>
+        <div>
+          <RateSongs
+            bandId={band.id}
+            bandName={band.name}
+            roundId={round.id}
+            songs={roundSongs([5, 4, 3])}
+            votedCount={2}
+            memberCount={4}
+          />
+        </div>
+        <div>
+          <RateSongs
+            bandId={memberBand.id}
+            bandName={memberBand.name}
+            roundId={round.id}
+            songs={roundSongs([5, 4, 3])}
+            votedCount={4}
+            memberCount={4}
+          />
+        </div>
+        <NoVotingRound title="No voting round right now" bandId={band.id} bandName={band.name} />
       </section>
 
       <p class="text-sm text-muted-foreground">

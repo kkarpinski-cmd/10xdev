@@ -1,7 +1,7 @@
 import { databaseClient, type ServerSupabase } from "@/lib/services/bands";
-import { VOTING_ROUND_ENDED_ERROR } from "@/lib/services/voting-rounds";
+import { countBandMembers, VOTING_ROUND_ENDED_ERROR } from "@/lib/services/voting-rounds";
 import { isUuid } from "@/lib/uuid";
-import type { RoundSong } from "@/types";
+import type { RoundSong, VotingProgress } from "@/types";
 
 // The same sentences are raised by the database function.
 export const RATING_MEMBERS_ONLY_ERROR = "Only band members can rate songs";
@@ -67,4 +67,18 @@ export async function countRoundVoters(supabase: ServerSupabase, roundId: string
     throw new Error(error.message);
   }
   return data;
+}
+
+/** The numbers are extra information, so a failure is only logged and gives `null`. */
+export async function countVotes(supabase: ServerSupabase, bandId: string, roundId: string): Promise<VotingProgress> {
+  const orNull = (reason: unknown) => {
+    // eslint-disable-next-line no-console -- the only trace of an unexpected database error
+    console.error("Could not count the votes", reason);
+    return null;
+  };
+  const [votedCount, memberCount] = await Promise.all([
+    countRoundVoters(supabase, roundId).catch(orNull),
+    countBandMembers(supabase, bandId).catch(orNull),
+  ]);
+  return { votedCount, memberCount };
 }

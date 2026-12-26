@@ -43,7 +43,7 @@ export async function request(
   jar: Map<string, string>,
   path: string,
   options: { method?: string; form?: Record<string, string> } = {},
-): Promise<{ status: number; location: string; body: string }> {
+): Promise<{ status: number; location: string; cacheControl: string; body: string }> {
   const form = options.form;
   const headers: Record<string, string> = {
     Cookie: cookieHeader(jar),
@@ -59,7 +59,12 @@ export async function request(
     body: form ? new URLSearchParams(form).toString() : undefined,
   });
   storeCookies(jar, response);
-  return { status: response.status, location: response.headers.get("location") ?? "", body: await response.text() };
+  return {
+    status: response.status,
+    location: response.headers.get("location") ?? "",
+    cacheControl: response.headers.get("cache-control") ?? "",
+    body: await response.text(),
+  };
 }
 
 export function locationUrl(location: string): URL {

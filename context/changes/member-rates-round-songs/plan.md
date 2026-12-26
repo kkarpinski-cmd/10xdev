@@ -272,27 +272,27 @@ Migracja tylko dodaje tabelę i funkcje oraz poszerza odczyt utworów rundy. Na 
 
 #### Automated
 
-- [x] 1.1 Migracja wchodzi na lokalną bazę bez błędów: `npx supabase migration up`
-- [x] 1.2 Testy danych przechodzą: `npm test`
-- [x] 1.3 Lint i typy przechodzą: `npm run lint` i `npx astro check`
+- [x] 1.1 Migracja wchodzi na lokalną bazę bez błędów: `npx supabase migration up` — 8bc6c53
+- [x] 1.2 Testy danych przechodzą: `npm test` — 8bc6c53
+- [x] 1.3 Lint i typy przechodzą: `npm run lint` i `npx astro check` — 8bc6c53
 
 #### Manual
 
-- [x] 1.4 Użytkownik potwierdza reguły sprawdzone testami: jedna ocena na utwór, brak wglądu w cudze oceny, zespół widzi wylosowane utwory
+- [x] 1.4 Użytkownik potwierdza reguły sprawdzone testami: jedna ocena na utwór, brak wglądu w cudze oceny, zespół widzi wylosowane utwory — 8bc6c53
 
 ### Phase 2: Ekran oceniania i podsumowanie
 
 #### Automated
 
-- [ ] 2.1 Lint, typy i build przechodzą: `npm run lint`, `npx astro check` i `npm run build`
-- [ ] 2.2 Kontrola kolorów przechodzi: `node scripts/check-dashboard-tokens.mjs`
-- [ ] 2.3 Testy HTTP przechodzą na świeżym podglądzie: `npm run test:http`
+- [x] 2.1 Lint, typy i build przechodzą: `npm run lint`, `npx astro check` i `npm run build`
+- [x] 2.2 Kontrola kolorów przechodzi: `node scripts/check-dashboard-tokens.mjs`
+- [x] 2.3 Testy HTTP przechodzą na świeżym podglądzie: `npm run test:http`
 
 #### Manual
 
-- [ ] 2.4 Ekran w 1440 i 375 px zgadza się z mockupem, także z bardzo długim tytułem
-- [ ] 2.5 Przesuwanie na telefonie zmienia utwór, nie zapisuje oceny i nie blokuje przewijania strony
-- [ ] 2.6 Pominięcie utworu, powrót, zmiana oceny i podsumowanie działają
+- [x] 2.4 Ekran w 1440 i 375 px zgadza się z mockupem, także z bardzo długim tytułem
+- [x] 2.5 Przesuwanie na telefonie zmienia utwór, nie zapisuje oceny i nie blokuje przewijania strony
+- [x] 2.6 Pominięcie utworu, powrót, zmiana oceny i podsumowanie działają
 
 ### Phase 3: Strona zespołu
 

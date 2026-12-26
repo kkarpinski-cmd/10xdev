@@ -32,6 +32,12 @@ export interface RoundSong {
   myRating: number | null;
 }
 
+/** How many people finished rating, out of how many in the band. `null` when the number is unknown. */
+export interface VotingProgress {
+  votedCount: number | null;
+  memberCount: number | null;
+}
+
 export interface VotingRound {
   id: string;
   songCount: number;
