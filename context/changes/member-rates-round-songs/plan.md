@@ -298,9 +298,9 @@ Migracja tylko dodaje tabelę i funkcje oraz poszerza odczyt utworów rundy. Na 
 
 #### Automated
 
-- [x] 3.1 Pełny zestaw przechodzi: `npm test`, `npm run test:http`, `npm run smoke`, `npm run lint`, `npx astro check` i `npm run build`
+- [x] 3.1 Pełny zestaw przechodzi: `npm test`, `npm run test:http`, `npm run smoke`, `npm run lint`, `npx astro check` i `npm run build` — 623e99b
 
 #### Manual
 
-- [x] 3.2 Pasek w 1440 i 375 px zgadza się z mockupem u ownera i u członka
-- [x] 3.3 Pełny przebieg dwóch osób działa: start, ocenianie, liczba osób, anulowanie rundy
+- [x] 3.2 Pasek w 1440 i 375 px zgadza się z mockupem u ownera i u członka — 623e99b
+- [x] 3.3 Pełny przebieg dwóch osób działa: start, ocenianie, liczba osób, anulowanie rundy — 623e99b
