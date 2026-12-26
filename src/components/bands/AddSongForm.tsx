@@ -64,7 +64,7 @@ export default function AddSongForm({ bandId, serverError }: Props) {
       setArtist("");
       setUrl("");
       showSavedToast(`Song added: ${title.trim()}`);
-      await refreshBandPage(result.page, form);
+      refreshBandPage(result.page, form);
     } else {
       setError(result.message ?? "Could not add the song");
     }

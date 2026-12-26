@@ -70,7 +70,7 @@ async function setUpBand(name: string, songCount: number) {
   return { owner, member, bandId, songIds };
 }
 
-/** The drawn songs cannot be read, so the author's removals tell them apart: a drawn song refuses to go. */
+/** The author's removals tell the drawn songs apart: a drawn song refuses to go. */
 async function removeAndSplit(author: Client, bandId: string, songIds: string[]) {
   const refusals = await Promise.all(
     songIds.map((songId) =>
@@ -196,6 +196,16 @@ describe("voting round", { timeout: TIMEOUT_MS }, () => {
     expect(await getVotingRound(owner, bandId)).toMatchObject({ id: roundId, songCount: 10 });
     expect(await getVotingRound(owner, quietBandId)).toBeNull();
     expect((await removeAndSplit(owner, bandId, songIds)).drawn.sort()).toEqual(drawnIds.sort());
+  });
+
+  it("leaves no trace of the draw in the system columns of the songs", async () => {
+    const { owner, member, bandId } = await setUpBand("Round Trace", 12);
+    await startVotingRound(owner, bandId);
+
+    const { data } = await member.from("songs").select("xmax").eq("band_id", bandId);
+
+    expect(data).toHaveLength(12);
+    expect(new Set(data?.map((song: Record<string, unknown>) => song.xmax)).size).toBe(1);
   });
 
   it("leaves a song added during the round out of it", async () => {

@@ -24,7 +24,7 @@ Owner klika „Start voting round” nad pulą. Zespół widzi pasek „Voting r
 | Osoba, która nie głosuje            | Osobny punkt S-08, między S-06 i S-07        | Wymaga głosów, imion i listy członków             |
 | Warunek startu                      | 2 osoby i 2 utwory                           | Jest z kim i między czym wybierać                 |
 | Powiadomienie                       | Pasek w zespole i znacznik na dashboardzie   | Widać je zaraz po zalogowaniu, do końca rundy     |
-| Wylosowane utwory przed głosowaniem | Widać tylko ich liczbę                       | Odsłuch i ocena będą na ekranie głosowania z S-06 |
+| Wylosowane utwory przed głosowaniem | Widać ich liczbę; autor widzi swoje          | Odsłuch i ocena będą na ekranie głosowania z S-06 |
 | Układ                               | Pasek nad pulą                               | Mockup zaakceptowany 2026-12-25                   |
 
 ## Scope
@@ -43,7 +43,7 @@ Owner klika „Start voting round” nad pulą. Zespół widzi pasek „Voting r
 
 ## Architecture / Approach
 
-Zasady rozstrzyga baza w funkcjach `security definer`, które blokują wiersz zespołu, więc start i usuwanie utworu się nie ścigają. Start i anulowanie zapisują się w tle, z toastem, jak pozostałe formularze. „Powiadomieniem” jest stan rundy czytany przy każdym wejściu na stronę. Listy wylosowanych utworów nie zwraca nawet API.
+Zasady rozstrzyga baza w funkcjach `security definer`, które blokują wiersz zespołu, więc start i usuwanie utworu się nie ścigają. Start i anulowanie zapisują się w tle, z toastem, jak pozostałe formularze. „Powiadomieniem” jest stan rundy czytany przy każdym wejściu na stronę. Z API autor dowie się tylko, które z jego utworów wylosowano.
 
 ## Phases at a Glance
 
@@ -58,8 +58,8 @@ Zasady rozstrzyga baza w funkcjach `security definer`, które blokują wiersz ze
 ## Open Risks & Assumptions
 
 - Po wdrożeniu samego S-05 członkowie zobaczą rundę, w której nie da się jeszcze głosować.
-- Migracja na hostowanym Supabase musi wejść przed aplikacją, inaczej strony zespołów zwrócą 503; wymaga osobnej zgody.
-- Autor, który spróbuje usunąć wylosowany utwór, dowie się z odmowy, że utwór jest w rundzie.
+- Obie migracje na hostowanym Supabase muszą wejść przed aplikacją, inaczej strony zespołów zwrócą 503; wymaga osobnej zgody.
+- Autor wylosowanego utworu widzi, że utwór jest w rundzie, bo ma zablokowane „Remove”.
 - S-07 musi dodać stan zakończonej rundy; dziś zapisana runda zawsze oznacza trwającą.
 
 ## Success Criteria (Summary)

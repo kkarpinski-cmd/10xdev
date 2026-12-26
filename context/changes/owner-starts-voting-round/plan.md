@@ -28,7 +28,7 @@ Owner zespołu z co najmniej 2 osobami i 2 utworami klika „Start voting round�
 - Ocenianie, ekran głosowania i odsłuch w nim (S-06).
 - Pomijanie osób, które nie głosują, lista członków i imiona (S-08).
 - Setlista, zakończenie rundy po głosach i powiadomienie o wyniku (S-07).
-- Lista wylosowanych utworów w interfejsie i w odczycie przez API. Otworzy ją S-06.
+- Lista wylosowanych utworów w interfejsie i w odczycie przez API, poza własnymi utworami autora (zob. „Uzupełnienie”). Otworzy ją S-06.
 - Historia rund: anulowana runda znika.
 - Centrum powiadomień, odświeżanie na żywo, e-mail i push.
 - Nowe testy E2E.
@@ -61,7 +61,7 @@ Zasady rundy działają i są sprawdzone testami, zanim powstanie interfejs.
 **Contract**:
 
 - `voting_rounds`: `id`, `band_id` (`on delete cascade`, `unique`, czyli najwyżej jedna runda na zespół), `song_count integer` (2–10), `started_at`. Odczyt ma członek zespołu, bezpośrednie zapisy są zablokowane.
-- `voting_round_songs`: `round_id` i `song_id` (oba `on delete cascade`), klucz główny z obu. RLS bez polityk odczytu, zapisy zablokowane.
+- `voting_round_songs`: `round_id` i `song_id` (oba `on delete cascade`), klucz główny z obu. Odczyt ma tylko autor wylosowanego utworu (druga migracja), zapisy zablokowane.
 - `start_voting_round(target_band_id uuid) returns uuid`. Kolejność odmów: `Not authenticated`; `Only the owner can start a voting round` (to samo zdanie dla członka, obcego i nieistniejącego zespołu); `A voting round is already on`; `To start, the pool needs at least 2 songs and the band at least 2 people`. Losuje przez `order by random() limit 10`, a `song_count` to liczba faktycznie zapisanych utworów.
 - `cancel_voting_round(target_band_id uuid, target_round_id uuid) returns void`. Odmowy: `Not authenticated`; `Only the owner can cancel the voting round`; `This voting round has already ended`. Identyfikator rundy chroni nową rundę przed anulowaniem ze starej karty przeglądarki. Anulowanie usuwa rundę.
 - `count_band_members(target_band_id uuid) returns integer`: liczba dla członka zespołu, `null` dla pozostałych.
@@ -91,7 +91,7 @@ Zasady rundy działają i są sprawdzone testami, zanim powstanie interfejs.
 - członek, obcy i nieistniejący zespół dostają to samo zdanie przy starcie; członek i obcy nie anulują rundy;
 - drugi start jest odrzucony, a z dwóch równoczesnych udaje się dokładnie jeden;
 - członek widzi rundę, także gdy dołączy po starcie; obcy jej nie widzi, a `countBandMembers` nic mu nie zdradza;
-- nikt, także owner, nie odczyta `voting_round_songs`, a bezpośrednie zapisy do obu tabel niczego nie zmieniają;
+- wylosowany utwór odczyta z `voting_round_songs` tylko jego autor, a system nie zostawia śladu losowania w kolumnach `songs`; bezpośrednie zapisy do obu tabel niczego nie zmieniają;
 - utwór dodany w trakcie nie wchodzi do rundy: `songCount` się nie zmienia, a autor może go usunąć;
 - członek, który nie jest autorem wylosowanego utworu, dostaje przy usuwaniu dotychczasowe zdanie;
 - „Setlist size” nie zmienia się w trakcie rundy, a po anulowaniu znów można je zmienić;
@@ -178,11 +178,11 @@ Start i anulowanie idą w tle przez `postInPlace` z parametrem `roundError`, a p
 
 #### 5a. Uzupełnienie po obejrzeniu przez użytkownika
 
-**File**: `supabase/migrations/20261227130000_show_own_drawn_songs.sql`, `src/lib/services/songs.ts`, `src/components/bands/RemoveSongButton.tsx`, `src/components/ui/tooltip.tsx`, `src/components/bands/AddSongForm.tsx`, `src/components/bands/SetlistSizeForm.tsx`, `src/layouts/Layout.astro`, `src/styles/global.css`
+**File**: `supabase/migrations/20261227130000_show_own_drawn_songs.sql`, `src/lib/services/songs.ts`, `src/components/bands/RemoveSongButton.tsx`, `src/components/bands/SongPool.astro`, `src/components/ui/tooltip.tsx` (pakiet `@radix-ui/react-tooltip`), `src/components/bands/AddSongForm.tsx`, `src/components/bands/SetlistSizeForm.tsx`, `src/layouts/Layout.astro`, `src/styles/global.css`
 
 **Intent**: Powiedzieć z góry, dlaczego utworu nie da się usunąć, i nie pokazywać nieaktualnych błędów.
 
-**Contract**: `Song.inRound` jest prawdą tylko dla autora wylosowanego utworu; pilnuje tego RLS. Autor nie dowiaduje się niczego nowego, bo to samo mówi mu odmowa usunięcia. Jego „Remove” ma `aria-disabled` i tooltip z powodem po najechaniu, fokusie i dotknięciu. Błąd z adresu pokazuje się raz: `Layout.astro` usuwa go z adresu. Błąd w „Add a song” i „Setlist size” znika przy edycji. Aktywne przyciski mają `cursor: pointer`.
+**Contract**: `Song.inRound` jest prawdą tylko dla autora wylosowanego utworu; pilnuje tego RLS. Autor nie dowiaduje się niczego nowego, bo to samo mówi mu odmowa usunięcia. Jego „Remove” ma `aria-disabled` i tooltip z powodem po najechaniu, fokusie i dotknięciu. Błąd z adresu pokazuje się raz: `Layout.astro` usuwa go z adresu. Błąd w „Add a song” i „Setlist size” znika przy edycji. Aktywne przyciski mają `cursor: pointer`. Wiersz puli nie ma napisu „Added by you”, bo „Remove” widzi tylko autor, a przycisk kończy się równo z linią.
 
 #### 6. Kitchen sink i dokumentacja
 
@@ -210,7 +210,7 @@ Start i anulowanie idą w tle przez `postInPlace` z parametrem `roundError`, a p
 - Owner uruchamia i anuluje rundę samą klawiaturą, a anulowanie wymaga potwierdzenia
 - Podwójne kliknięcie startu nie pokazuje błędu, a strona po starcie i anulowaniu nie przeskakuje
 - Niezapisana liczba w „Setlist size” zostaje po dodaniu utworu, a toast po starcie podaje liczbę zapisaną
-- Migracja weszła na hostowany Supabase przed wdrożeniem aplikacji, za osobną zgodą użytkownika
+- Obie migracje weszły na hostowany Supabase przed wdrożeniem aplikacji, za osobną zgodą użytkownika
 
 **Implementation Note**: Po tej fazie zatrzymaj się i poczekaj na potwierdzenie użytkownika.
 
@@ -242,7 +242,7 @@ Start i anulowanie idą w tle przez `postInPlace` z parametrem `roundError`, a p
 
 ## Migration Notes
 
-Kolejność wdrożenia: migracja, potem aplikacja. Starsza wersja aplikacji działa z nową bazą, więc wycofanie samej aplikacji jest bezpieczne. Jeśli jednak trwa wtedy runda, owner nie anuluje jej w starszej wersji, a „Setlist size” pokaże ogólny błąd.
+Kolejność wdrożenia: obie migracje, potem aplikacja. Starsza wersja aplikacji działa z nową bazą, więc wycofanie samej aplikacji jest bezpieczne. Jeśli jednak trwa wtedy runda, owner nie anuluje jej w starszej wersji, a „Setlist size” i usunięcie wylosowanego utworu pokażą ogólny błąd.
 
 Do czasu S-06 i S-07 rundę kończy tylko anulowanie. S-07 doda stan zakończonej rundy i zastąpi ograniczenie `unique` na `band_id`.
 
@@ -277,18 +277,18 @@ Do czasu S-06 i S-07 rundę kończy tylko anulowanie. S-07 doda stan zakończone
 
 #### Automated
 
-- [x] 2.1 Lint przechodzi: `npm run lint`
-- [x] 2.2 Typy i build przechodzą: `npm run build`
-- [x] 2.3 Testy danych przechodzą: `npm test`
-- [x] 2.4 Testy HTTP przechodzą na świeżym preview: `npm run test:http`
-- [x] 2.5 Smoke przechodzi: `BASE_URL=http://localhost:4321 npm run smoke`
-- [x] 2.6 Skan kolorów obejmuje nowe komponenty i przechodzi: `node scripts/check-dashboard-tokens.mjs`
+- [x] 2.1 Lint przechodzi: `npm run lint` — d4c19c3
+- [x] 2.2 Typy i build przechodzą: `npm run build` — d4c19c3
+- [x] 2.3 Testy danych przechodzą: `npm test` — d4c19c3
+- [x] 2.4 Testy HTTP przechodzą na świeżym preview: `npm run test:http` — d4c19c3
+- [x] 2.5 Smoke przechodzi: `BASE_URL=http://localhost:4321 npm run smoke` — d4c19c3
+- [x] 2.6 Skan kolorów obejmuje nowe komponenty i przechodzi: `node scripts/check-dashboard-tokens.mjs` — d4c19c3
 
 #### Manual
 
-- [x] 2.7 Strona zespołu i dashboard w 1440 i 375 px zgadzają się z mockupem dla ownera i członka
-- [x] 2.8 Dodanie drugiego utworu odblokowuje „Start voting round” bez przeładowania i bez przeskoku strony
-- [x] 2.9 Owner uruchamia i anuluje rundę samą klawiaturą, a anulowanie wymaga potwierdzenia
-- [x] 2.10 Podwójne kliknięcie startu nie pokazuje błędu, a strona po starcie i anulowaniu nie przeskakuje
-- [x] 2.11 Niezapisana liczba w „Setlist size” zostaje po dodaniu utworu, a toast po starcie podaje liczbę zapisaną
-- [ ] 2.12 Migracja weszła na hostowany Supabase przed wdrożeniem aplikacji, za osobną zgodą użytkownika
+- [x] 2.7 Strona zespołu i dashboard w 1440 i 375 px zgadzają się z mockupem dla ownera i członka — d4c19c3
+- [x] 2.8 Dodanie drugiego utworu odblokowuje „Start voting round” bez przeładowania i bez przeskoku strony — d4c19c3
+- [x] 2.9 Owner uruchamia i anuluje rundę samą klawiaturą, a anulowanie wymaga potwierdzenia — d4c19c3
+- [x] 2.10 Podwójne kliknięcie startu nie pokazuje błędu, a strona po starcie i anulowaniu nie przeskakuje — d4c19c3
+- [x] 2.11 Niezapisana liczba w „Setlist size” zostaje po dodaniu utworu, a toast po starcie podaje liczbę zapisaną — d4c19c3
+- [ ] 2.12 Obie migracje weszły na hostowany Supabase przed wdrożeniem aplikacji, za osobną zgodą użytkownika

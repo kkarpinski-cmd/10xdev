@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -18,6 +18,7 @@ interface Props {
 export default function RemoveSongButton({ bandId, songId, title, artist, inRound }: Props) {
   const [submitted, setSubmitted] = useState(false);
   const [reasonOpen, setReasonOpen] = useState(false);
+  const reasonId = useId();
 
   function handleRemove(event: React.MouseEvent<HTMLButtonElement>) {
     if (window.confirm(`Remove “${title}” by ${artist} from the pool? This cannot be undone.`)) {
@@ -42,6 +43,7 @@ export default function RemoveSongButton({ bandId, songId, title, artist, inRoun
               )}
               aria-label={`Remove ${title} by ${artist}`}
               aria-disabled="true"
+              aria-describedby={reasonId}
               // A press would close the tooltip. On a phone there is no hover, so a tap has to open it.
               onPointerDown={(event) => {
                 event.preventDefault();
@@ -59,6 +61,10 @@ export default function RemoveSongButton({ bandId, songId, title, artist, inRoun
             {SONG_IN_ROUND_ERROR}
           </TooltipContent>
         </Tooltip>
+        {/* The tooltip exists only while it is open, and a screen reader can read the button without opening it. */}
+        <span id={reasonId} className="sr-only">
+          {SONG_IN_ROUND_ERROR}
+        </span>
       </TooltipProvider>
     );
   }

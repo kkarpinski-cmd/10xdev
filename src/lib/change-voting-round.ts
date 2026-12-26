@@ -16,11 +16,11 @@ export async function changeVotingRound(
 ): Promise<string | null> {
   const result = await postInPlace(action, fields, bandId, "roundError");
   const strip = document.getElementById("voting-round");
-  if (!result.page || !strip) {
+  if (result.page === null || !strip) {
     return "Could not reach the server. Try again";
   }
 
-  if (await refreshBandPage(result.page, strip)) {
+  if (refreshBandPage(result.page, strip)) {
     // The pressed button is gone, so the keyboard would start again from the top of the page.
     document.getElementById(VOTING_ROUND_TITLE_ID)?.focus({ preventScroll: true });
     if (result.status === "saved") onSaved();

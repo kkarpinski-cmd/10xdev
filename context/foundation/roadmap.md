@@ -152,7 +152,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
   - Rozstrzygnięte 2026-12-25: osoba, która dołączy po starcie, też głosuje, więc setlista czeka na jej głos.
   - Rozstrzygnięte 2026-12-25: wylosowanego utworu nie można usunąć z puli do końca rundy.
   - Rozstrzygnięte 2026-12-25: start od 2 osób i 2 utworów; owner może anulować rundę, a utwory zostają w puli.
-  - Losowanie musi działać w SQL, a nie na wyniku `listSongs`: API zwraca najwyżej 1000 wierszy (przegląd S-03, F3). — Owner: plan S-05. Block: no.
+  - Rozstrzygnięte 2026-12-25: losowanie działa w SQL, a nie na wyniku `listSongs`, bo API zwraca najwyżej 1000 wierszy (przegląd S-03, F3).
 - **Risk:** Trwająca runda blokuje zmianę liczby utworów (decyzja z S-04): `set_setlist_size` odmawia, a karta „Setlist size” to pokazuje. Runda startuje dopiero gdy da się zaprosić drugą osobę i w puli są utwory. Wcześniej „głos wszystkich” niczego nie sprawdza. Powiadomienie w aplikacji pojawia się tutaj po raz pierwszy.
 - **Status:** in-progress
 

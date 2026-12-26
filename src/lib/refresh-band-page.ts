@@ -16,9 +16,8 @@ function runScripts(region: HTMLElement): void {
  * Shows the round, the pool, and the setlist lock from `page`, a fresh copy of the band page, and keeps `anchor` at the
  * same height on the screen. The containers stay, so one of them can be the anchor. Returns false when it reloads.
  */
-export async function refreshBandPage(page: Response, anchor: HTMLElement): Promise<boolean> {
-  const html = await page.text().catch(() => "");
-  const freshPage = new DOMParser().parseFromString(html, "text/html");
+export function refreshBandPage(page: string, anchor: HTMLElement): boolean {
+  const freshPage = new DOMParser().parseFromString(page, "text/html");
   const regions = [...REGION_IDS, SIZE_CARD_ID].map((id) => ({
     current: document.getElementById(id),
     fresh: freshPage.getElementById(id),
@@ -38,6 +37,10 @@ export async function refreshBandPage(page: Response, anchor: HTMLElement): Prom
     const keep = current.id === SIZE_CARD_ID && current.dataset.locked === fresh.dataset.locked;
     Object.assign(current.dataset, fresh.dataset);
     if (keep) continue;
+    // Astro unmounts islands only on its own navigation. A mounted one would leave its open tooltip on the page.
+    for (const island of current.querySelectorAll("astro-island")) {
+      island.dispatchEvent(new CustomEvent("astro:unmount"));
+    }
     current.replaceChildren(...fresh.childNodes);
     runScripts(current);
   }

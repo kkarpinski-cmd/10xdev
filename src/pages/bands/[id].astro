@@ -41,9 +41,17 @@ async function loadBand() {
     listSongs(supabase, band.id, user.id),
     getVotingRound(supabase, band.id),
     isOwner ? getBandInviteToken(supabase, band.id) : null,
-    isOwner ? countBandMembers(supabase, band.id) : null,
+    isOwner
+      ? countBandMembers(supabase, band.id).catch((reason: unknown) => {
+          // eslint-disable-next-line no-console -- the only trace of an unexpected database error
+          console.error("Could not count the band members", reason);
+          return null;
+        })
+      : null,
   ]);
-  const canStart = songs.length >= VOTING_ROUND_MIN_SONGS && (memberCount ?? 0) >= VOTING_ROUND_MIN_MEMBERS;
+  // An unknown number does not block the start: the database checks it too.
+  const canStart =
+    songs.length >= VOTING_ROUND_MIN_SONGS && (memberCount === null || memberCount >= VOTING_ROUND_MIN_MEMBERS);
   return { band, songs, round, canStart, inviteToken };
 }
 

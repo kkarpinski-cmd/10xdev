@@ -126,6 +126,10 @@ begin
     raise exception 'To start, the pool needs at least 2 songs and the band at least 2 people';
   end if;
 
+  -- Storing a drawn song locks its row, and any member can read that mark in the system column xmax.
+  -- Locking the whole pool the same way gives every song the same mark.
+  perform 1 from public.songs where songs.band_id = target_band_id for key share;
+
   insert into public.voting_rounds (band_id, song_count)
   values (target_band_id, cardinality(drawn_song_ids))
   returning voting_rounds.id into new_round_id;

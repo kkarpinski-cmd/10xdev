@@ -1,9 +1,9 @@
 ---
 change_id: owner-starts-voting-round
 title: Owner starts a voting round and members see it in the app
-status: implementing
+status: impl_reviewed
 created: 2026-12-25
-updated: 2026-12-25
+updated: 2026-12-26
 archived_at: null
 ---
 
