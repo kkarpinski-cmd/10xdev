@@ -19,9 +19,11 @@ export const onRequest = defineMiddleware(async (context, next) => {
     context.locals.user = null;
   }
 
+  const onNamePage = context.url.pathname.startsWith(NAME_PAGE);
   if (PROTECTED_ROUTES.some((route) => context.url.pathname.startsWith(route))) {
     if (!context.locals.user) {
-      rememberInvite(context.cookies, context.url, inviteTokenFromPath(context.url.pathname));
+      const opened = onNamePage ? safeNextPath(context.url.searchParams.get("next")) : context.url.pathname;
+      rememberInvite(context.cookies, context.url, inviteTokenFromPath(opened));
       return context.redirect("/auth/signin");
     }
 
@@ -33,7 +35,6 @@ export const onRequest = defineMiddleware(async (context, next) => {
           return undefined;
         })
       : undefined;
-    const onNamePage = context.url.pathname.startsWith(NAME_PAGE);
     if (name === null && !onNamePage) {
       return context.redirect(namePagePath(context.url.pathname + context.url.search));
     }

@@ -264,6 +264,13 @@ Migracje wchodzą przed nową wersją aplikacji. `count_round_voters` znika w fa
 - Poprzednia zmiana: `context/archive/2026-12-26-member-rates-round-songs/plan.md`
 - Wzory: [Meetup, web](https://mobbin.com/screens/828c6fd6-516a-46f4-8ebd-986ee44dd9a5), [Luma, telefon](https://mobbin.com/screens/dcc1e158-4cd0-40f4-ac72-ffe9eb3b1ee2)
 
+## Różnice względem planu
+
+- Przycisk to `RoundMemberButton.tsx`, a nie `SkipMemberButton.tsx`: jeden komponent obsługuje pominięcie, wypisanie się i powrót.
+- „Vote in this round” jest głównym przyciskiem paska, a nie przyciskiem przy imieniu. Inaczej ten sam przycisk byłby widoczny dwa razy.
+- Zapisane imię można zmienić przez `POST /api/account/name`, ale aplikacja nie ma na to ekranu. Późniejsze zmiany nie mogą zakładać, że imię jest stałe.
+- Po przeglądzie doszła migracja `20261231120000_refuse_invisible_names.sql`: imię musi mieć widoczny znak.
+
 ## Progress
 
 > Convention: `- [ ]` pending, `- [x]` done. Append ` — <commit sha>` when a step lands. Do not rename step titles. See `references/progress-format.md`.
@@ -299,9 +306,9 @@ Migracje wchodzą przed nową wersją aplikacji. `count_round_voters` znika w fa
 
 #### Automated
 
-- [x] 3.1 Pełny zestaw przechodzi: `npm test`, `npm run test:http`, `npm run smoke`, `npm run lint`, `npx astro check`, `npm run build` i `node scripts/check-dashboard-tokens.mjs`
+- [x] 3.1 Pełny zestaw przechodzi: `npm test`, `npm run test:http`, `npm run smoke`, `npm run lint`, `npx astro check`, `npm run build` i `node scripts/check-dashboard-tokens.mjs` — 67b735f
 
 #### Manual
 
-- [x] 3.2 Pasek i ekran osoby pominiętej wyglądają dobrze w 1440 i 375 px, także z długim imieniem
-- [x] 3.3 Pełny przebieg działa: pominięcie przez ownera, własne wypisanie, powrót i dokończenie oceniania
+- [x] 3.2 Pasek i ekran osoby pominiętej wyglądają dobrze w 1440 i 375 px, także z długim imieniem — 67b735f
+- [x] 3.3 Pełny przebieg działa: pominięcie przez ownera, własne wypisanie, powrót i dokończenie oceniania — 67b735f

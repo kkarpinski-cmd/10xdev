@@ -15,6 +15,7 @@ import {
   type RateSongsState,
   shownRating,
 } from "@/lib/rate-songs-state";
+import { RATING_SKIPPED_ERROR } from "@/lib/services/song-ratings";
 import { VOTING_ROUND_ENDED_ERROR } from "@/lib/services/voting-rounds";
 import { siteName } from "@/lib/site-name";
 import { useSwipe } from "@/lib/use-swipe";
@@ -72,6 +73,12 @@ export default function RateSongs({ bandId, bandName, roundId, songs, votedCount
   useEffect(() => {
     if (!sending) return;
     void sendRating(action, roundId, sending).then((result) => {
+      // The page then shows that the person is not voting, with the button to come back.
+      if (result.type === "failed" && result.message === RATING_SKIPPED_ERROR) {
+        window.removeEventListener("beforeunload", warnBeforeLeaving);
+        window.location.reload();
+        return;
+      }
       dispatch(result);
       if (result.type === "signedOut") {
         window.removeEventListener("beforeunload", warnBeforeLeaving);

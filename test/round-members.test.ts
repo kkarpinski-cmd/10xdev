@@ -145,14 +145,18 @@ describe("round members", { timeout: TIMEOUT_MS }, () => {
     const { owner, members, bandId, roundId } = await setUpRound("Members Last", 1);
     const [member] = members;
 
-    const results = await Promise.allSettled(
-      [owner, member].map((user) => skipRoundMember(user.client, bandId, roundId, user.id)),
-    );
+    // Requests that happen to run one after the other would pass without the lock too, so one pair proves little.
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const results = await Promise.allSettled(
+        [owner, member].map((user) => skipRoundMember(user.client, bandId, roundId, user.id)),
+      );
 
-    const refused = results.filter((result) => result.status === "rejected");
-    expect(refused).toHaveLength(1);
-    expect(String(refused[0].reason)).toContain(LAST_VOTER_ERROR);
-    expect((await statuses(owner, roundId)).sort()).toEqual(["skipped", "waiting"]);
+      const refused = results.filter((result) => result.status === "rejected");
+      expect(refused).toHaveLength(1);
+      expect(String(refused[0].reason)).toContain(LAST_VOTER_ERROR);
+      expect((await statuses(owner, roundId)).sort()).toEqual(["skipped", "waiting"]);
+      await Promise.all([owner, member].map((user) => returnToRound(user.client, bandId, roundId)));
+    }
   });
 
   it("refuses ratings of a skipped person until they come back with their earlier ratings", async () => {

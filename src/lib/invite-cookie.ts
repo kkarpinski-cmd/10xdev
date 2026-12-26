@@ -2,10 +2,10 @@ import type { AstroCookies } from "astro";
 import { isInviteToken } from "@/lib/services/invites";
 
 const INVITE_COOKIE = "band-invite";
-const INVITE_PATH = /^\/invite\/([^/]+)\/?$/;
+const INVITE_PATH = /^\/invite\/([^/?]+)\/?(?:\?|$)/;
 const MAX_AGE_SECONDS = 60 * 60 * 24;
 
-/** The token segment of `/invite/{token}`, or "" for any other path. */
+/** The token segment of `/invite/{token}`, or "" for any other path. The path may carry a query. */
 export function inviteTokenFromPath(pathname: string): string {
   return INVITE_PATH.exec(pathname)?.[1] ?? "";
 }

@@ -43,7 +43,7 @@ export default function RoundMemberButton({ bandId, roundId, kind, member }: Pro
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className={cn("flex flex-col gap-3", kind !== "return" && "items-end")}>
       <Button
         type="button"
         variant={kind === "return" ? "default" : "outline"}

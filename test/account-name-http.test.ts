@@ -85,7 +85,7 @@ describe("account name http", { timeout: TIMEOUT_MS }, () => {
     const signUp = (form: Record<string, string>) =>
       request(jar, "/api/auth/signup", { method: "POST", form: { email, password: PASSWORD, ...form } });
 
-    const refused: Record<string, string>[] = [{}, { name: " " }, { name: "a".repeat(41) }];
+    const refused: Record<string, string>[] = [{}, { name: " " }, { name: "\u200B" }, { name: "a".repeat(41) }];
     for (const form of refused) {
       const target = locationUrl((await signUp(form)).location);
       expect(target.pathname).toBe("/auth/signup");
@@ -102,5 +102,16 @@ describe("account name http", { timeout: TIMEOUT_MS }, () => {
     const jar: Jar = new Map<string, string>();
     expect(redirectTarget(await request(jar, "/account/name"))).toBe("/auth/signin");
     expect(redirectTarget(await postName(jar, { name: "Anna", next: "/dashboard" }))).toBe("/auth/signin");
+  });
+
+  it("keeps the invite when the session ends on the name page", async () => {
+    const token = randomUUID();
+    const next = `/invite/${token}`;
+    const [opened, posted]: Jar[] = [new Map<string, string>(), new Map<string, string>()];
+    await request(opened, namePage(next));
+    await postName(posted, { name: "Anna", next });
+    for (const jar of [opened, posted]) {
+      expect(jar.get("band-invite")).toBe(token);
+    }
   });
 });

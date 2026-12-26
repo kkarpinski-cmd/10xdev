@@ -1,13 +1,16 @@
 import { randomUUID } from "node:crypto";
 import { afterEach, describe, expect, it } from "vitest";
 import { databaseClient } from "@/lib/services/bands";
-import { getMyName, NAME_ERROR, setMyName } from "@/lib/services/profiles";
+import { getMyName, isValidName, NAME_ERROR, setMyName } from "@/lib/services/profiles";
 import { removeRowsThisRunCreated } from "./helpers/remove-created-rows";
 import { signedOutClient, signInFreshUser } from "./helpers/sign-in";
 
 const PASSWORD = "Profiles-Passw0rd!";
 const EMAIL_PREFIX = "profiles-";
 const TIMEOUT_MS = 30_000;
+
+// Blank, never drawn, or both. The sets in the app and in the database must agree on each.
+const INVISIBLE_NAMES = ["\u00A0", "\u200B", "\u2060\uFEFF", "\u3164", "\u2800", "\u0007", "\u{E0041}"];
 
 const createdUserIds: string[] = [];
 
@@ -33,13 +36,14 @@ async function nameAfterSignUp(metadata: Record<string, unknown>): Promise<strin
 describe("profiles", { timeout: TIMEOUT_MS }, () => {
   it("stores the name given at sign-up", async () => {
     expect(await nameAfterSignUp({ name: "  Kasia  " })).toBe("Kasia");
+    expect(await nameAfterSignUp({ name: "A" })).toBe("A");
     expect(await nameAfterSignUp({ name: "ż".repeat(40) })).toBe("ż".repeat(40));
   });
 
   it("creates the account without a name when the given one is wrong or missing", async () => {
     expect(await nameAfterSignUp({})).toBeNull();
     expect(await nameAfterSignUp({ name: "" })).toBeNull();
-    expect(await nameAfterSignUp({ name: "\u00A0" })).toBeNull();
+    expect(await nameAfterSignUp({ name: "\u200B" })).toBeNull();
     expect(await nameAfterSignUp({ name: "a".repeat(41) })).toBeNull();
   });
 
@@ -47,15 +51,20 @@ describe("profiles", { timeout: TIMEOUT_MS }, () => {
     const user = await signInFreshUser(EMAIL_PREFIX, PASSWORD, createdUserIds);
     expect(await getMyName(user)).toBeNull();
 
-    for (const wrong of ["", "   ", "\u00A0", "a".repeat(41)]) {
+    for (const wrong of ["", "   ", ...INVISIBLE_NAMES, "a".repeat(41)]) {
+      expect(isValidName(wrong)).toBe(false);
       await expect(setMyName(user, wrong)).rejects.toThrow(NAME_ERROR);
     }
     expect(await getMyName(user)).toBeNull();
 
     await setMyName(user, "A");
     expect(await getMyName(user)).toBe("A");
-    await setMyName(user, "a".repeat(40));
-    expect(await getMyName(user)).toBe("a".repeat(40));
+    // An emoji joined with an invisible character is still visible.
+    for (const visible of ["👩\u200D🎤", "李", "a".repeat(40)]) {
+      expect(isValidName(visible)).toBe(true);
+      await setMyName(user, visible);
+      expect(await getMyName(user)).toBe(visible);
+    }
     await expect(setMyName(signedOutClient(), "Anna")).rejects.toThrow();
   });
 
