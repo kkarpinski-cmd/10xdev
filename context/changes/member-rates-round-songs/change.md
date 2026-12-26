@@ -22,3 +22,4 @@ Decyzje użytkownika z 2026-12-26:
 - Na telefonie nie ma przycisków „Previous” i „Next” ani brzegu sąsiedniej karty: między utworami przechodzi się tylko przesunięciem. Na komputerze przyciski zostają.
 - Tutorial pokazujący przesuwanie powstanie później, poza tą zmianą.
 - Podział na trzy fazy i reszta mockupu zaakceptowane.
+- Kreski postępu u góry ekranu oceniania też przełączają utwory, na komputerze i na telefonie (uwaga użytkownika po fazie 3).

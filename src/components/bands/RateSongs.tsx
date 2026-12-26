@@ -129,17 +129,33 @@ function Rating({ state, dispatch, titleRef }: ViewProps) {
 
       <div className="mt-4 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-8">
         <div className="min-w-0">
-          <div aria-hidden="true" className="flex gap-1.5">
-            {songs.map((other) => (
-              <span
-                key={other.id}
-                className={cn(
-                  "h-1.5 flex-1 rounded-full",
-                  shownRating(state, other) === null ? "bg-muted" : "bg-primary",
-                  other.id === song.id && "outline-accent-foreground outline-2 outline-offset-2",
-                )}
-              />
-            ))}
+          {/* The buttons fill the space around the thin bars, so a finger can hit them. Tab skips them: Previous, Next, and
+              the list lead to the same songs. */}
+          <div role="group" aria-label="Songs in this round" className="-mx-0.75 -mt-2.5 -mb-5 flex">
+            {songs.map((other, otherIndex) => {
+              const rating = shownRating(state, other);
+              return (
+                <button
+                  key={other.id}
+                  type="button"
+                  tabIndex={-1}
+                  aria-label={`Song ${otherIndex + 1}: ${other.title}, ${rating === null ? "not rated" : `your rating: ${rating}`}`}
+                  aria-current={other.id === song.id ? "true" : undefined}
+                  className="group min-w-0 flex-1 cursor-pointer px-0.75 pt-2.5 pb-5 outline-none"
+                  onClick={() => {
+                    dispatch({ type: "open", index: otherIndex });
+                  }}
+                >
+                  <span
+                    className={cn(
+                      "group-hover:bg-accent-foreground block h-1.5 rounded-full transition-colors",
+                      rating === null ? "bg-muted" : "bg-primary",
+                      other.id === song.id && "outline-accent-foreground outline-2 outline-offset-2",
+                    )}
+                  />
+                </button>
+              );
+            })}
           </div>
 
           {/* Reaches the edges of a phone, so a moving card is cut off there and does not widen the page. */}
@@ -258,7 +274,7 @@ function SongsLeft({ state, dispatch }: Omit<ViewProps, "titleRef">) {
       <Button
         type="button"
         variant="outline"
-        className="-my-1.5 h-11 self-center lg:-my-1"
+        className="-mt-1.5 mb-1 h-11 self-center lg:-mt-1"
         onClick={() => {
           dispatch({ type: "openSummary" });
         }}
