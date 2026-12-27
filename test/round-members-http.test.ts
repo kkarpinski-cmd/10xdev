@@ -94,7 +94,7 @@ function text(html: string): string {
 /** All the text of the strip: the summary, the buttons, and the people. */
 async function strip(jar: Jar, bandPath: string): Promise<string> {
   const { body } = await request(jar, bandPath);
-  return text(found(/(<div id="voting-round"[\s\S]*?)(?=<div id="song-pool")/, body));
+  return text(found(/(<div id="voting-round"[\s\S]*?)(?=<div id="setlist")/, body));
 }
 
 /** The error a refusal shows on the band page, or `null` after a save. */

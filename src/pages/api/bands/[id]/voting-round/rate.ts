@@ -44,6 +44,7 @@ export const POST: APIRoute = async (context) => {
   }
 
   let roundId: string;
+  let setlistReady: boolean;
   try {
     const form = await context.request.formData();
     const score = textField(form, "score");
@@ -52,7 +53,7 @@ export const POST: APIRoute = async (context) => {
       return refuse(400, RATING_SCORE_ERROR);
     }
     roundId = textField(form, "roundId");
-    await rateSong(supabase, bandId, roundId, textField(form, "songId"), Number(score));
+    setlistReady = await rateSong(supabase, bandId, roundId, textField(form, "songId"), Number(score));
   } catch (error) {
     const status = error instanceof Error ? REFUSAL_STATUS.get(error.message) : undefined;
     if (error instanceof Error && status !== undefined) {
@@ -63,5 +64,7 @@ export const POST: APIRoute = async (context) => {
     return refuse(500, "Could not save the rating");
   }
 
-  return Response.json(await countVotes(supabase, roundId));
+  // The ended round has no votes left to count.
+  const votes = setlistReady ? { votedCount: null, memberCount: null } : await countVotes(supabase, roundId);
+  return Response.json({ ...votes, setlistReady });
 };

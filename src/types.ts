@@ -59,6 +59,19 @@ export interface RoundProgress extends VotingProgress {
   myRatings: { rated: number; left: number } | null;
 }
 
+/** Kept apart from the pool: removing a song there does not change the setlist. */
+export interface SetlistSong {
+  title: string;
+  artist: string;
+  url: string;
+}
+
+/** The result of the band's last finished round, the best song first. */
+export interface Setlist {
+  createdAt: string;
+  songs: SetlistSong[];
+}
+
 export interface VotingRound {
   id: string;
   songCount: number;

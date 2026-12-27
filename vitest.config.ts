@@ -14,6 +14,7 @@ const astroViteConfig = getViteConfig({
       "test/song-ratings-http.test.ts",
       "test/account-name-http.test.ts",
       "test/round-members-http.test.ts",
+      "test/setlist-http.test.ts",
     ],
   },
 });

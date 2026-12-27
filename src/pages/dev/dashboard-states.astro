@@ -6,6 +6,8 @@ import EmptyBands from "@/components/bands/EmptyBands.astro";
 import NotVotingInRound from "@/components/bands/NotVotingInRound.astro";
 import NoVotingRound from "@/components/bands/NoVotingRound";
 import RateSongs from "@/components/bands/RateSongs";
+import SetlistCard from "@/components/bands/SetlistCard.astro";
+import SetlistReady from "@/components/bands/SetlistReady";
 import SetlistSizeCard from "@/components/bands/SetlistSizeCard.astro";
 import SongPool from "@/components/bands/SongPool.astro";
 import VotingRoundStrip from "@/components/bands/VotingRoundStrip.astro";
@@ -14,7 +16,7 @@ import { ServerError } from "@/components/forms/ServerError";
 import { SubmitButton } from "@/components/forms/SubmitButton";
 import { Card } from "@/components/ui/card";
 import Layout from "@/layouts/Layout.astro";
-import type { Band, BandRole, RoundMember, RoundProgress, RoundSong, Song, VotingRound } from "@/types";
+import type { Band, BandRole, RoundMember, RoundProgress, RoundSong, Setlist, Song, VotingRound } from "@/types";
 
 const musicIcon = createElement(Music, { className: "size-4" });
 const plusIcon = createElement(Plus, { className: "size-4" });
@@ -58,6 +60,8 @@ const seenByOwner = [
 ];
 const seenBySkipped = [person(1, "Anna", "voted"), person(2, "Kuba", "skipped", true), person(3, longName, "waiting")];
 const seenByLastVoter = [person(1, "Anna", "waiting", true), person(2, "Kuba", "skipped")];
+const oneMissingForOwner = [person(1, "Anna", "voted", true), person(2, "Kuba", "waiting")];
+const oneMissingForMember = [person(1, "Anna", "voted"), person(2, "Kuba", "waiting", true)];
 
 const notRated: RoundProgress = { members: [], votedCount: 1, memberCount: 4, myRatings: { rated: 0, left: 5 } };
 const partlyRated: RoundProgress = { members: [], votedCount: 1, memberCount: 4, myRatings: { rated: 3, left: 2 } };
@@ -96,6 +100,13 @@ const songs: Song[] = [
   },
 ];
 
+const brightside = { title: "Mr. Brightside", artist: "The Killers", url: "https://www.youtube.com/watch?v=example" };
+const setlists: Setlist[] = [
+  [brightside],
+  [brightside, songs[0], songs[1]],
+  Array.from({ length: 10 }, () => songs[2]),
+].map((setlistSongs) => ({ createdAt: "2026-12-27T18:00:00.000Z", songs: setlistSongs }));
+
 function roundSongs(ratings: (number | null)[]): RoundSong[] {
   return songs.map(({ id, title, artist, url }, index) => ({ id, title, artist, url, myRating: ratings[index] }));
 }
@@ -117,6 +128,12 @@ function roundSongs(ratings: (number | null)[]): RoundSong[] {
           </li>
           <li>
             <BandCard band={memberBand} voting />
+          </li>
+          <li>
+            <BandCard band={band} setlistReady />
+          </li>
+          <li>
+            <BandCard band={memberBand} setlistReady />
           </li>
         </ul>
       </section>
@@ -204,6 +221,13 @@ function roundSongs(ratings: (number | null)[]): RoundSong[] {
         <SongPool bandId={band.id} songs={songs} />
       </section>
 
+      <section class="flex flex-col">
+        <h2 class="mb-3 text-sm font-medium text-muted-foreground">setlist: 1 song, 3 songs, 10 long songs</h2>
+        {setlists.map((setlist) => (
+          <SetlistCard setlist={setlist} />
+        ))}
+      </section>
+
       <section class="flex max-w-xs flex-col gap-3">
         <h2 class="text-sm font-medium text-muted-foreground">
           setlist size: owner, lowest, highest, error, member, owner during a round
@@ -259,7 +283,8 @@ function roundSongs(ratings: (number | null)[]): RoundSong[] {
 
       <section class="flex flex-col">
         <h2 class="mb-3 text-sm font-medium text-muted-foreground">
-          people in the round: owner with a long and a missing name, skipped member, owner as the last one voting
+          people in the round: owner with a long and a missing name, skipped member, owner as the last one voting, one
+          person missing seen by the owner and by that person
         </h2>
         <VotingRoundStrip
           bandId={band.id}
@@ -282,12 +307,26 @@ function roundSongs(ratings: (number | null)[]): RoundSong[] {
           progress={{ votedCount: 0, memberCount: 1, myRatings: { rated: 0, left: 5 }, members: seenByLastVoter }}
           canStart={true}
         />
+        <VotingRoundStrip
+          bandId={band.id}
+          role={band.role}
+          round={round}
+          progress={{ votedCount: 1, memberCount: 2, myRatings: { rated: 5, left: 0 }, members: oneMissingForOwner }}
+          canStart={true}
+        />
+        <VotingRoundStrip
+          bandId={band.id}
+          role={memberBand.role}
+          round={round}
+          progress={{ votedCount: 1, memberCount: 2, myRatings: { rated: 3, left: 2 }, members: oneMissingForMember }}
+          canStart={false}
+        />
         <NotVotingInRound bandId={band.id} bandName={band.name} roundId={round.id} />
       </section>
 
       <section class="flex flex-col gap-8">
         <h2 class="text-sm font-medium text-muted-foreground">
-          rating: first song, last song with a long title, all rated, everyone voted, no round
+          rating: first song, last song with a long title, all rated, setlist ready, also with unsaved changes, no round
         </h2>
         <div>
           <RateSongs
@@ -319,16 +358,8 @@ function roundSongs(ratings: (number | null)[]): RoundSong[] {
             memberCount={4}
           />
         </div>
-        <div>
-          <RateSongs
-            bandId={memberBand.id}
-            bandName={memberBand.name}
-            roundId={round.id}
-            songs={roundSongs([5, 4, 3])}
-            votedCount={4}
-            memberCount={4}
-          />
-        </div>
+        <SetlistReady bandId={band.id} />
+        <SetlistReady bandId={band.id} unsavedChanges />
         <NoVotingRound title="No voting round right now" bandId={band.id} bandName={band.name} />
       </section>
 

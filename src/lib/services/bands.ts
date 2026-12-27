@@ -189,6 +189,34 @@ interface Database {
           },
         ];
       };
+      setlists: {
+        Row: { band_id: string; created_at: string };
+        Insert: { band_id: string; created_at?: string };
+        Update: { band_id?: string; created_at?: string };
+        Relationships: [
+          {
+            foreignKeyName: "setlists_band_id_fkey";
+            columns: ["band_id"];
+            isOneToOne: true;
+            referencedRelation: "bands";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      setlist_songs: {
+        Row: { band_id: string; position: number; title: string; artist: string; url: string };
+        Insert: { band_id: string; position: number; title: string; artist: string; url: string };
+        Update: { band_id?: string; position?: number; title?: string; artist?: string; url?: string };
+        Relationships: [
+          {
+            foreignKeyName: "setlist_songs_band_id_fkey";
+            columns: ["band_id"];
+            isOneToOne: false;
+            referencedRelation: "setlists";
+            referencedColumns: ["band_id"];
+          },
+        ];
+      };
     };
     Views: Record<string, never>;
     Functions: {
@@ -242,7 +270,7 @@ interface Database {
       };
       rate_song: {
         Args: { target_band_id: string; target_round_id: string; target_song_id: string; new_score: number };
-        Returns: undefined;
+        Returns: boolean;
       };
       skip_round_member: {
         Args: { target_band_id: string; target_round_id: string; target_user_id: string };

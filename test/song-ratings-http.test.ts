@@ -100,7 +100,7 @@ async function roundStrip(jar: Jar, bandId: string): Promise<{ text: string; lin
   const page = await bandPage(jar, bandId);
   expect(page.status).toBe(200);
   expect(page.cacheControl).toBe("no-store");
-  const strip = /<div id="voting-round"[\s\S]*?(?=<ul id="round-members"|<div id="song-pool")/.exec(page.body)?.[0];
+  const strip = /<div id="voting-round"[\s\S]*?(?=<ul id="round-members"|<div id="setlist")/.exec(page.body)?.[0];
   if (strip === undefined) {
     throw new Error("round strip is required");
   }
@@ -135,12 +135,12 @@ describe("song ratings http", { timeout: TIMEOUT_MS }, () => {
 
     expect(await rate(member, bandId, { roundId, songId: first, score: "1" })).toEqual({
       status: 200,
-      body: { votedCount: 0, memberCount: 2 },
+      body: { votedCount: 0, memberCount: 2, setlistReady: false },
     });
     expect(visibleText((await ratePage(member, bandId)).body)).toContain("1 song left to rate");
     expect(await rate(member, bandId, { roundId, songId: second, score: "5" })).toEqual({
       status: 200,
-      body: { votedCount: 1, memberCount: 2 },
+      body: { votedCount: 1, memberCount: 2, setlistReady: false },
     });
 
     const summary = visibleText((await ratePage(member, bandId)).body);
@@ -153,9 +153,12 @@ describe("song ratings http", { timeout: TIMEOUT_MS }, () => {
     await rate(owner, bandId, { roundId, songId: first, score: "3" });
     expect(await rate(owner, bandId, { roundId, songId: second, score: "4" })).toEqual({
       status: 200,
-      body: { votedCount: 2, memberCount: 2 },
+      body: { votedCount: null, memberCount: null, setlistReady: true },
     });
-    expect(visibleText((await ratePage(member, bandId)).body)).toContain("Everyone has voted.");
+    expect(await rate(owner, bandId, { roundId, songId: second, score: "4" })).toEqual({
+      status: 409,
+      body: { error: ENDED_ERROR },
+    });
   });
 
   it("leads each person from the band page to their next step, without anyone's scores", async () => {
@@ -181,15 +184,15 @@ describe("song ratings http", { timeout: TIMEOUT_MS }, () => {
     expect(await roundStrip(owner, bandId)).toEqual(
       strip(`${oneVoted} · 1 song left for you`, "Continue rating Cancel round"),
     );
-    await rate(owner, bandId, { roundId, songId: second, score: "1" });
-    expect(await roundStrip(owner, bandId)).toEqual(
-      strip("2 songs · 2 of 2 people have voted", "See your ratings Cancel round"),
-    );
 
     const token = INVITE_TOKEN.exec((await bandPage(owner, bandId)).body)?.[1] ?? "";
     const latecomer = await signIn();
     await request(latecomer, "/api/invites/join", { method: "POST", form: { token } });
-    expect(await roundStrip(latecomer, bandId)).toEqual(strip("2 songs · 2 of 3 people have voted", "Rate songs"));
+    expect(await roundStrip(latecomer, bandId)).toEqual(strip("2 songs · 1 of 3 people have voted", "Rate songs"));
+    await rate(owner, bandId, { roundId, songId: second, score: "1" });
+    expect(await roundStrip(owner, bandId)).toEqual(
+      strip("2 songs · 2 of 3 people have voted", "See your ratings Cancel round"),
+    );
   });
 
   it("keeps the band page out of the browser cache also without a round and for a stranger", async () => {

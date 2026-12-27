@@ -1,0 +1,51 @@
+---
+import { ListMusic } from "lucide-react";
+import SongLink from "@/components/bands/SongLink.astro";
+import { Card } from "@/components/ui/card";
+import { SETLIST_TITLE_ID } from "@/lib/change-voting-round";
+import { formatDate } from "@/lib/format-date";
+import type { Setlist } from "@/types";
+
+interface Props {
+  setlist: Setlist;
+}
+
+const { createdAt, songs } = Astro.props.setlist;
+const songCount = `${songs.length} ${songs.length === 1 ? "song" : "songs"}`;
+---
+
+{/* The space below belongs to the card, so a band without a setlist has no gap above the pool.
+    The container is outside the padding, so the rows become single lines at the same width as in the pool. */}
+<section class="@container mb-6">
+  <Card className="p-5">
+    <div class="flex flex-col gap-4">
+      <div class="flex items-start gap-3">
+        <span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+          <ListMusic className="size-5" />
+        </span>
+        <div class="min-w-0">
+          <h2 id={SETLIST_TITLE_ID} tabindex="-1" class="text-lg font-semibold outline-none">
+            Rehearsal setlist
+          </h2>
+          <p class="text-sm text-muted-foreground">
+            {songCount} · <time datetime={createdAt}>{formatDate(createdAt)}</time>
+          </p>
+        </div>
+      </div>
+      <ol>
+        {songs.map((song, index) => (
+          <li class="flex gap-3 border-t pt-3 not-last:pb-1 lg:not-last:pb-3 lg:@xl:items-center">
+            <span class="w-6 shrink-0 text-lg font-bold text-accent-foreground tabular-nums">{index + 1}</span>
+            <div class="flex min-w-0 flex-1 flex-col lg:@xl:flex-row lg:@xl:items-center lg:@xl:gap-3">
+              <p class="min-w-0 font-medium wrap-anywhere lg:@xl:flex-3">{song.title}</p>
+              <p class="min-w-0 text-sm wrap-anywhere text-muted-foreground lg:@xl:flex-2">{song.artist}</p>
+              <div class="flex items-center lg:min-h-8 lg:@xl:w-36 lg:@xl:shrink-0">
+                <SongLink title={song.title} artist={song.artist} url={song.url} />
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </Card>
+</section>

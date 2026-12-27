@@ -2,6 +2,7 @@
 import AddSongCard from "@/components/bands/AddSongCard.astro";
 import InviteLink from "@/components/bands/InviteLink";
 import RoleTag from "@/components/bands/RoleTag.astro";
+import SetlistCard from "@/components/bands/SetlistCard.astro";
 import SetlistSizeCard from "@/components/bands/SetlistSizeCard.astro";
 import SongPool from "@/components/bands/SongPool.astro";
 import VotingRoundStrip from "@/components/bands/VotingRoundStrip.astro";
@@ -12,6 +13,7 @@ import AppLayout from "@/layouts/AppLayout.astro";
 import { formatDate } from "@/lib/format-date";
 import { getMyBand, listMyBands } from "@/lib/services/bands";
 import { getBandInviteToken } from "@/lib/services/invites";
+import { getSetlist } from "@/lib/services/setlists";
 import { getRoundProgress } from "@/lib/services/song-ratings";
 import { listSongs } from "@/lib/services/songs";
 import {
@@ -38,12 +40,16 @@ async function loadBand() {
   const band = await getMyBand(supabase, bandId);
   if (!band) return null;
   const isOwner = band.role === "owner";
-  const [songs, { round, progress }, inviteToken, memberCount] = await Promise.all([
+  const [songs, { round, progress, setlist }, inviteToken, memberCount] = await Promise.all([
     listSongs(supabase, band.id, user.id),
-    getVotingRound(supabase, band.id).then(async (running) => ({
-      round: running,
-      progress: running ? await getRoundProgress(supabase, running.id) : null,
-    })),
+    getVotingRound(supabase, band.id).then(async (running) => {
+      // The setlist is read after the round. Otherwise a round that ends in between would leave the page without both.
+      const [runningProgress, bandSetlist] = await Promise.all([
+        running ? getRoundProgress(supabase, running.id) : null,
+        getSetlist(supabase, band.id),
+      ]);
+      return { round: running, progress: runningProgress, setlist: bandSetlist };
+    }),
     isOwner ? getBandInviteToken(supabase, band.id) : null,
     isOwner
       ? countBandMembers(supabase, band.id).catch((reason: unknown) => {
@@ -56,7 +62,7 @@ async function loadBand() {
   // An unknown number does not block the start: the database checks it too.
   const canStart =
     songs.length >= VOTING_ROUND_MIN_SONGS && (memberCount === null || memberCount >= VOTING_ROUND_MIN_MEMBERS);
-  return { band, songs, round, progress, canStart, inviteToken };
+  return { band, songs, round, progress, setlist, canStart, inviteToken };
 }
 
 // The list only feeds the navigation, so its failure must not take the band down with it.
@@ -70,11 +76,12 @@ for (const result of [page, list]) {
 
 const failed = page.status === "rejected";
 const loaded = page.status === "fulfilled" ? page.value : null;
-const { band, songs, round, progress, canStart, inviteToken } = loaded ?? {
+const { band, songs, round, progress, setlist, canStart, inviteToken } = loaded ?? {
   band: null,
   songs: [],
   round: null,
   progress: null,
+  setlist: null,
   canStart: false,
   inviteToken: null,
 };
@@ -106,8 +113,8 @@ const actionClass = cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11
           {formatDate(band.createdAt)}
         </time>
       </div>
-      {/* Forms on this page save in the background, then refresh-band-page.ts takes the contents of voting-round, song-pool,
-          and setlist-size from a fresh copy of the page. */}
+      {/* Forms on this page save in the background, then refresh-band-page.ts takes the contents of voting-round, setlist,
+          song-pool, and setlist-size from a fresh copy of the page. */}
       <div id="voting-round" data-running={String(round !== null)}>
         <VotingRoundStrip
           bandId={band.id}
@@ -118,10 +125,16 @@ const actionClass = cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11
           serverError={roundError}
         />
       </div>
-      {/* The flexible last row takes the height of a long pool, so the cards stay right under each other. */}
+      {/* The flexible last row takes the height of a long left column, so the cards stay right under each other. */}
       <div class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-x-8 lg:gap-y-5">
-        <div id="song-pool" class="lg:col-start-1 lg:row-span-3 lg:row-start-1">
-          <SongPool bandId={band.id} songs={songs} serverError={removeError} />
+        <div class="min-w-0 lg:col-start-1 lg:row-span-3 lg:row-start-1">
+          {/* Also rendered without a setlist, because the refresh needs a place for the first one. */}
+          <div id="setlist" class="scroll-mt-20 lg:scroll-mt-28">
+            {setlist && <SetlistCard setlist={setlist} />}
+          </div>
+          <div id="song-pool">
+            <SongPool bandId={band.id} songs={songs} serverError={removeError} />
+          </div>
         </div>
         <div id="song-form" class="scroll-mt-20 lg:scroll-mt-28 lg:col-start-2 lg:row-start-1">
           <AddSongCard bandId={band.id} serverError={songError} />
