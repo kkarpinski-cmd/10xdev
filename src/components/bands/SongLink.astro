@@ -12,13 +12,14 @@ const { title, artist, url } = Astro.props;
 const linkText = siteName(url) ?? "Open link";
 ---
 
+{/* The color comes from the row. Below lg there is room only for the icon, so the address stays in the label. */}
 <a
   href={url}
   target="_blank"
   rel="noopener noreferrer"
   aria-label={`${linkText}: ${title} by ${artist} (opens in a new tab)`}
-  class="inline-flex min-h-11 min-w-0 items-center gap-1 rounded-sm text-sm text-accent-foreground underline underline-offset-4 transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring lg:min-h-0"
+  class="inline-flex size-11 min-w-0 items-center justify-center gap-1.5 rounded-sm text-sm transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring lg:w-auto"
 >
-  <span class="min-w-0 truncate">{linkText}</span>
-  <ExternalLink className="size-3 shrink-0" />
+  <span class="min-w-0 truncate max-lg:hidden">{linkText}</span>
+  <ExternalLink className="size-3.5 shrink-0" />
 </a>

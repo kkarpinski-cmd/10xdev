@@ -124,8 +124,8 @@ describe("setlist size http", { timeout: TIMEOUT_MS }, () => {
     const page = await request(owner, target.pathname + target.search);
     expect(page.status).toBe(200);
     expect(sizeInForm(page.body)).toBe("3");
-    const [before, fromSizeCard] = page.body.split("Setlist size</h2>");
-    const [sizeCard, inviteCard] = fromSizeCard.split("Invite link</h2>");
+    const [before, fromSizeCard] = page.body.split("Setlist size</h3>");
+    const [sizeCard, inviteCard] = fromSizeCard.split("Invite link</h3>");
     expect(before).not.toContain(RANGE_ERROR);
     // Island props repeat the message in an attribute, so only the text proves that the owner sees it.
     // The plain form for a browser without JavaScript has its own copy.

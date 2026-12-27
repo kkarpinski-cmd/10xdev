@@ -119,9 +119,18 @@ function expectError(
   expect([...target.searchParams]).toEqual([[param, message]]);
 }
 
+/** The page around the form for a new song and the pool, so an error can be found in exactly one place. */
+function sections(page: string) {
+  const [before, fromForm, ...otherForms] = page.split('<div id="song-form"');
+  const [form, fromPool, ...otherPools] = fromForm.split('<div id="song-pool"');
+  const [pool, settings, ...otherSettings] = fromPool.split("Band settings</h2>");
+  expect([...otherForms, ...otherPools, ...otherSettings]).toEqual([]);
+  return { before, form, pool, settings };
+}
+
 function expectSongError(response: { status: number; location: string }, bandId: string, message: string): void {
   expectError(response, bandId, "songError", message);
-  // The fragment scrolls a phone to the form, which is below the pool.
+  // The fragment scrolls to the form, which is below the setlist.
   expect(locationUrl(response.location).hash).toBe("#song-form");
 }
 
@@ -148,11 +157,12 @@ describe("song pool http", { timeout: TIMEOUT_MS }, () => {
     expect(ownerPage).not.toContain(control);
   });
 
-  it("returns a duplicate as a song error shown before the invite card, not in it", async () => {
+  it("returns a duplicate as an error in the form for a new song, which is then open also on a phone", async () => {
     const owner = await signIn();
     const bandId = await createBandOverHttp(owner, "Song HTTP Duplicate");
     const song = uniqueSong();
     expectAccepted(await postSong(owner, bandId, song), bandId);
+    expect(sections(await bandPage(owner, bandId)).form).toContain('aria-expanded="false"');
 
     const duplicate = await postSong(owner, bandId, { ...song, title: ` ${song.title.toUpperCase()} ` });
     expectSongError(duplicate, bandId, DUPLICATE_ERROR);
@@ -160,10 +170,14 @@ describe("song pool http", { timeout: TIMEOUT_MS }, () => {
     const target = locationUrl(duplicate.location);
     const page = await request(owner, target.pathname + target.search);
     expect(page.status).toBe(200);
-    const [pool, inviteCard, ...rest] = page.body.split("Invite link</h2>");
-    expect(rest).toEqual([]);
-    expect(pool).toContain(DUPLICATE_ERROR);
-    expect(inviteCard).not.toContain(DUPLICATE_ERROR);
+    const { before, form, pool, settings } = sections(page.body);
+    // Island props repeat the message in an attribute, so only the text proves that the person sees it.
+    expect(form).toContain(`${DUPLICATE_ERROR}</p>`);
+    expect(form).toContain('aria-expanded="true"');
+    expect(before).not.toContain(DUPLICATE_ERROR);
+    expect(pool).not.toContain(DUPLICATE_ERROR);
+    expect(settings).toContain("Invite link</h3>");
+    expect(settings).not.toContain(DUPLICATE_ERROR);
   });
 
   it("returns a rejected link as a song error and does not store the song", async () => {
@@ -253,12 +267,11 @@ describe("song pool http", { timeout: TIMEOUT_MS }, () => {
       expectError(refused, bandId, "removeError", REMOVE_ERROR);
 
       const target = locationUrl(refused.location);
-      const [pool, addCard, ...rest] = (await request(jar, target.pathname + target.search)).body.split(
-        "Add a song</h2>",
-      );
-      expect(rest).toEqual([]);
+      const { before, form, pool, settings } = sections((await request(jar, target.pathname + target.search)).body);
       expect(pool).toContain(REMOVE_ERROR);
-      expect(addCard).not.toContain(REMOVE_ERROR);
+      expect(before).not.toContain(REMOVE_ERROR);
+      expect(form).not.toContain(REMOVE_ERROR);
+      expect(settings).not.toContain(REMOVE_ERROR);
     }
 
     expect(removableSongIds(await bandPage(author, bandId))).toEqual([song.id]);

@@ -54,7 +54,7 @@ async function createBandOverHttp(jar: Jar, name: string): Promise<string> {
   return bandId;
 }
 
-/** Sends the "Create invite link" form, or the "Generate new link" form with REPLACE. */
+/** Sends the "Create invite link" form, or the "New link" form with REPLACE. */
 function postInvite(jar: Jar, bandId: string, form: Record<string, string> = {}) {
   return request(jar, `/api/bands/${bandId}/invite`, { method: "POST", form });
 }
@@ -184,7 +184,7 @@ describe("band invite http", { timeout: TIMEOUT_MS }, () => {
     expect(page.body).toContain("Invite HTTP Member");
     expect(page.body).not.toContain(token);
     expect(page.body).not.toContain("Create invite link");
-    expect(page.body).not.toContain("Generate new link");
+    expect(page.body).not.toContain("New link");
 
     expectOwnerOnlyRefusal(await postInvite(member.jar, bandId), bandId);
     expect(await shownInviteLink(owner.jar, bandId)).toBe(link);

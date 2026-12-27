@@ -311,29 +311,29 @@ Brak zmian w danych. Wycofanie to cofnięcie PR.
 
 #### Automated
 
-- [x] 1.1 Testy danych przechodzą: `npm test`
-- [x] 1.2 Testy HTTP przechodzą na świeżym podglądzie: `npm run test:http`
-- [x] 1.3 Test granicy zespołu w przeglądarce przechodzi: `npx playwright test tests/e2e/own-band-boundary.spec.ts`
-- [x] 1.4 Lint i build z kontrolą typów przechodzą: `npm run lint` i `npm run build`
+- [x] 1.1 Testy danych przechodzą: `npm test` — d8719f5
+- [x] 1.2 Testy HTTP przechodzą na świeżym podglądzie: `npm run test:http` — d8719f5
+- [x] 1.3 Test granicy zespołu w przeglądarce przechodzi: `npx playwright test tests/e2e/own-band-boundary.spec.ts` — d8719f5
+- [x] 1.4 Lint i build z kontrolą typów przechodzą: `npm run lint` i `npm run build` — d8719f5
 
 #### Manual
 
-- [x] 1.5 Dashboard z czekającą rundą, bez niej i bez zespołów zgadza się z makietą i decyzjami na 1440 i 375 px
-- [x] 1.6 „New band” otwiera się myszą i klawiaturą, a błąd nazwy jest widoczny po powrocie na stronę
+- [x] 1.5 Dashboard z czekającą rundą, bez niej i bez zespołów zgadza się z makietą i decyzjami na 1440 i 375 px — d8719f5
+- [x] 1.6 „New band” otwiera się myszą i klawiaturą, a błąd nazwy jest widoczny po powrocie na stronę — d8719f5
 
 ### Phase 2: Strona zespołu
 
 #### Automated
 
-- [ ] 2.1 Testy danych przechodzą: `npm test`
-- [ ] 2.2 Testy HTTP przechodzą na świeżym podglądzie: `npm run test:http`
-- [ ] 2.3 Lint i build z kontrolą typów przechodzą: `npm run lint` i `npm run build`
+- [x] 2.1 Testy danych przechodzą: `npm test`
+- [x] 2.2 Testy HTTP przechodzą na świeżym podglądzie: `npm run test:http`
+- [x] 2.3 Lint i build z kontrolą typów przechodzą: `npm run lint` i `npm run build`
 
 #### Manual
 
-- [ ] 2.4 Strona ownera i membera bez setlisty, z setlistą i podczas rundy zgadza się z makietą na 1440 i 375 px
-- [ ] 2.5 Dodanie utworu, zmiana wielkości, start, pominięcie i anulowanie działają bez przeładowania, a strona nie skacze i fokus nie ginie
-- [ ] 2.6 Długie tytuły, setlista z 10 utworami i pusta pula nie rozpychają strony na 375 px
+- [x] 2.4 Strona ownera i membera bez setlisty, z setlistą i podczas rundy zgadza się z makietą na 1440 i 375 px
+- [x] 2.5 Dodanie utworu, zmiana wielkości, start, pominięcie i anulowanie działają bez przeładowania, a strona nie skacze i fokus nie ginie
+- [x] 2.6 Długie tytuły, setlista z 10 utworami i pusta pula nie rozpychają strony na 375 px
 
 ### Phase 3: Ocenianie
 

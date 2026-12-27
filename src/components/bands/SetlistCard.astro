@@ -1,51 +1,76 @@
 ---
-import { ListMusic } from "lucide-react";
 import SongLink from "@/components/bands/SongLink.astro";
-import { Card } from "@/components/ui/card";
 import { SETLIST_TITLE_ID } from "@/lib/change-voting-round";
 import { formatDate } from "@/lib/format-date";
 import type { Setlist } from "@/types";
 
 interface Props {
   setlist: Setlist;
+  /** On the violet surface. False during a voting round, which takes the surface over. */
+  highlighted: boolean;
 }
 
-const { createdAt, songs } = Astro.props.setlist;
+const { setlist, highlighted } = Astro.props;
+const { createdAt, songs } = setlist;
 const songCount = `${songs.length} ${songs.length === 1 ? "song" : "songs"}`;
+const mutedClass = highlighted ? "text-accent-muted-foreground" : "text-muted-foreground";
 ---
 
-{/* The space below belongs to the card, so a band without a setlist has no gap above the pool.
-    The container is outside the padding, so the rows become single lines at the same width as in the pool. */}
-<section class="@container mb-6">
-  <Card className="p-5">
-    <div class="flex flex-col gap-4">
-      <div class="flex items-start gap-3">
-        <span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-          <ListMusic className="size-5" />
+{/* The space below belongs to the setlist, so a band without one has no gap above the pool. */}
+<section
+  class:list={[
+    "mb-8 flex flex-col gap-3 lg:mb-10",
+    highlighted && "rounded-2xl bg-accent px-5 pt-6 pb-3 lg:gap-5 lg:px-10 lg:pt-9 lg:pb-6",
+  ]}
+>
+  <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+    <h2 id={SETLIST_TITLE_ID} tabindex="-1" class="text-lg font-semibold outline-none">
+      Rehearsal setlist
+    </h2>
+    <p class:list={["text-sm lg:text-base", mutedClass]}>
+      {songCount} · <time datetime={createdAt}>{formatDate(createdAt)}</time>
+    </p>
+  </div>
+  <ol class:list={[!highlighted && "divide-y border-y"]}>
+    {songs.map((song, index) => (
+      <li
+        class:list={[
+          "flex items-center gap-3 py-2 lg:gap-6",
+          highlighted ? "min-h-19 lg:min-h-17" : "min-h-17 lg:min-h-15",
+        ]}
+      >
+        <span
+          class:list={[
+            "shrink-0 tabular-nums",
+            mutedClass,
+            highlighted ? "w-6 text-xl font-bold lg:w-10 lg:text-3xl" : "w-5",
+          ]}
+        >
+          {index + 1}
         </span>
-        <div class="min-w-0">
-          <h2 id={SETLIST_TITLE_ID} tabindex="-1" class="text-lg font-semibold outline-none">
-            Rehearsal setlist
-          </h2>
-          <p class="text-sm text-muted-foreground">
-            {songCount} · <time datetime={createdAt}>{formatDate(createdAt)}</time>
+        <div class="flex min-w-0 flex-1 flex-col lg:flex-row lg:items-center lg:gap-6">
+          <p
+            class:list={[
+              "min-w-0 wrap-anywhere lg:flex-3",
+              highlighted ? "text-xl leading-tight font-bold tracking-tight lg:text-3xl" : "font-semibold",
+            ]}
+          >
+            {song.title}
+          </p>
+          <p
+            class:list={[
+              "min-w-0 wrap-anywhere lg:flex-2 lg:text-base",
+              mutedClass,
+              highlighted ? "text-base" : "text-sm",
+            ]}
+          >
+            {song.artist}
           </p>
         </div>
-      </div>
-      <ol>
-        {songs.map((song, index) => (
-          <li class="flex gap-3 border-t pt-3 not-last:pb-1 lg:not-last:pb-3 lg:@xl:items-center">
-            <span class="w-6 shrink-0 text-lg font-bold text-accent-foreground tabular-nums">{index + 1}</span>
-            <div class="flex min-w-0 flex-1 flex-col lg:@xl:flex-row lg:@xl:items-center lg:@xl:gap-3">
-              <p class="min-w-0 font-medium wrap-anywhere lg:@xl:flex-3">{song.title}</p>
-              <p class="min-w-0 text-sm wrap-anywhere text-muted-foreground lg:@xl:flex-2">{song.artist}</p>
-              <div class="flex items-center lg:min-h-8 lg:@xl:w-36 lg:@xl:shrink-0">
-                <SongLink title={song.title} artist={song.artist} url={song.url} />
-              </div>
-            </div>
-          </li>
-        ))}
-      </ol>
-    </div>
-  </Card>
+        <div class:list={["flex shrink-0 justify-end lg:w-36", mutedClass]}>
+          <SongLink title={song.title} artist={song.artist} url={song.url} />
+        </div>
+      </li>
+    ))}
+  </ol>
 </section>

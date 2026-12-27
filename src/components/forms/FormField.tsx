@@ -9,6 +9,8 @@ interface FormFieldProps {
   id: string;
   name?: string;
   label: string;
+  /** Leaves the label only to screen readers, for a field with its name right next to it. */
+  hideLabel?: boolean;
   type?: string;
   value: string;
   onChange?: (value: string) => void;
@@ -24,6 +26,7 @@ export function FormField({
   id,
   name,
   label,
+  hideLabel = false,
   type = "text",
   value,
   onChange,
@@ -36,7 +39,7 @@ export function FormField({
 }: FormFieldProps) {
   return (
     <div>
-      <label htmlFor={id} className="text-muted-foreground mb-1 block text-sm">
+      <label htmlFor={id} className={cn("text-muted-foreground mb-1 block text-sm", hideLabel && "sr-only")}>
         {label}
       </label>
       <div className="relative">

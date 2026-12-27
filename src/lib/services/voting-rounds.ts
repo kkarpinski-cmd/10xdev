@@ -12,6 +12,9 @@ export const VOTING_ROUND_NOT_READY_ERROR = "To start, the pool needs at least 2
 export const VOTING_ROUND_CANCEL_OWNER_ONLY_ERROR = "Only the owner can cancel the voting round";
 export const VOTING_ROUND_ENDED_ERROR = "This voting round has already ended";
 
+/** Stands next to the start of a round when the band is ready, in place of `VOTING_ROUND_NOT_READY_ERROR`. */
+export const VOTING_ROUND_READY_HINT = "Draw up to 10 random songs from the pool for the band to rate";
+
 /** The running round, or `null` when there is none. */
 export async function getVotingRound(supabase: ServerSupabase, bandId: string): Promise<VotingRound | null> {
   const { data, error } = await databaseClient(supabase)

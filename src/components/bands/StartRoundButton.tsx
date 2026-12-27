@@ -40,6 +40,7 @@ export default function StartRoundButton({ bandId, disabled }: Props) {
         pendingText="Starting..."
         forcedPending={starting}
         disabled={disabled}
+        className="h-12 px-6"
         icon={<Vote className="size-4" />}
       >
         Start voting round

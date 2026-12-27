@@ -11,6 +11,7 @@ interface SubmitButtonProps {
   forcedPending?: boolean;
   disabled?: boolean;
   variant?: ComponentProps<typeof Button>["variant"];
+  className?: string;
 }
 
 export function SubmitButton({
@@ -20,6 +21,7 @@ export function SubmitButton({
   forcedPending = false,
   disabled = false,
   variant,
+  className,
 }: SubmitButtonProps) {
   const { pending } = useFormStatus();
   const isPending = pending || forcedPending;
@@ -29,7 +31,7 @@ export function SubmitButton({
       type="submit"
       variant={variant}
       disabled={disabled || isPending}
-      className={cn(formButtonClass, "font-semibold")}
+      className={cn(formButtonClass, "font-semibold", className)}
     >
       {isPending ? (
         <span className="flex items-center gap-2">
