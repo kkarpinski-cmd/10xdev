@@ -5,6 +5,19 @@ export const VOTING_ROUND_TITLE_ID = "voting-round-title";
 export const SETLIST_TITLE_ID = "setlist-title";
 
 /**
+ * Moves the person to the setlist when the page has no running round any more. Returns false when a round is still on.
+ * Only for a skip, because a cancelled round leaves no new setlist.
+ */
+export function showSetlistOfEndedRound(): boolean {
+  const title = document.getElementById(SETLIST_TITLE_ID);
+  if (!title || document.getElementById("voting-round")?.dataset.running !== "false") return false;
+  title.focus({ preventScroll: true });
+  // The region has the margin for the top bar.
+  document.getElementById("setlist")?.scrollIntoView();
+  return true;
+}
+
+/**
  * Starts or cancels a round without leaving the page. The strip then shows the current state, also after a refusal,
  * because the round may have changed in the meantime; the server renders the reason in it.
  * Returns the error to show when the server could not be reached.

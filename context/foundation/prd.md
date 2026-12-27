@@ -53,9 +53,9 @@ Wspólna playlista w zewnętrznej usłudze streamingowej lub notatka w Docs nie 
 - Każdy głosujący członek (w tym owner) ocenia każdy wylosowany utwór skalą 1–5, przechodząc po kolei
 - Członek może zaznaczyć, że nie głosuje w bieżącej rundzie, a owner może pominąć osobę, która jeszcze nie skończyła; ktoś musi głosować
 - Pominięta osoba może wrócić do końca rundy; dopóki jest pominięta, jej oceny nie liczą się do setlisty
-- Setlista = top N utworów z rundy według średniej ocen (np. 3 z 10), zgodnie z regułą zespołu
-- Setlista powstaje dopiero po zagłosowaniu przez wszystkich głosujących członków, czyli bez osób pominiętych
-- Niewybrane utwory wracają do puli na następną rundę
+- Setlista = top N utworów z rundy według średniej ocen (np. 3 z 10), zgodnie z regułą zespołu; przy równej średniej wyżej stoi utwór z większą liczbą piątek, a potem wcześniej dodany do puli
+- Setlista powstaje dopiero po zagłosowaniu przez wszystkich głosujących członków, czyli bez osób pominiętych; ostatnia brakująca ocena lub pominięcie ostatniej brakującej osoby od razu kończy rundę i tworzy setlistę
+- Wszystkie utwory z rundy, także wybrane, zostają w puli na następną rundę
 - Tylko członkowie zespołu widzą pulę, głosowanie i wyniki
 
 ## Functional Requirements
@@ -89,7 +89,7 @@ Wspólna playlista w zewnętrznej usłudze streamingowej lub notatka w Docs nie 
   > Socrates: No counter-argument; it stands as written.
 - FR-007: Member (including owner) can rate each song in the active round 1–5, proceeding through songs one by one, or opt out of the round; the owner can skip a member who has not finished. Priority: must-have
   > Socrates: No counter-argument; it stands as written.
-- FR-008: System builds rehearsal setlist when all members who vote in the round have voted, selecting top N songs from the round by average rating per the band's rule (e.g. top 3 of 10). Priority: must-have
+- FR-008: System builds rehearsal setlist when all members who vote in the round have voted, selecting top N songs from the round by average rating per the band's rule (e.g. top 3 of 10). With equal averages, the song with more fives comes first, then the one added to the pool earlier. The last missing rating, or skipping the last missing member, ends the round at once. The selected songs stay in the pool too. Priority: must-have
   > Socrates: No counter-argument; it stands as written.
 - FR-009: All members receive notification with the setlist result after voting completes. Priority: must-have
   > Socrates: No counter-argument; it stands as written.

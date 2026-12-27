@@ -318,30 +318,30 @@ Zamknięcie liczy najwyżej 10 utworów razy liczba członków, więc nie wymaga
 
 #### Automated
 
-- [x] 2.1 Testy danych przechodzą: `npm test`
-- [x] 2.2 Testy HTTP z nowym plikiem przechodzą: `npm run test:http`
-- [x] 2.3 Lint, typy i build przechodzą: `npm run lint`, `npx astro check` i `npm run build`
-- [x] 2.4 Widoki używają tokenów: `node scripts/check-dashboard-tokens.mjs`
+- [x] 2.1 Testy danych przechodzą: `npm test` — bf2aae8
+- [x] 2.2 Testy HTTP z nowym plikiem przechodzą: `npm run test:http` — bf2aae8
+- [x] 2.3 Lint, typy i build przechodzą: `npm run lint`, `npx astro check` i `npm run build` — bf2aae8
+- [x] 2.4 Widoki używają tokenów: `node scripts/check-dashboard-tokens.mjs` — bf2aae8
 
 #### Manual
 
-- [x] 2.5 Strona zespołu i dashboard w 1440 i 375 px zgadzają się z makietą, bez poziomego przewijania
-- [x] 2.6 Setlista z 10 utworami i długimi tytułami jest czytelna w obu szerokościach
-- [x] 2.7 Bez setlisty między paskiem rundy a pulą nie ma dodatkowego odstępu
+- [x] 2.5 Strona zespołu i dashboard w 1440 i 375 px zgadzają się z makietą, bez poziomego przewijania — bf2aae8
+- [x] 2.6 Setlista z 10 utworami i długimi tytułami jest czytelna w obu szerokościach — bf2aae8
+- [x] 2.7 Bez setlisty między paskiem rundy a pulą nie ma dodatkowego odstępu — bf2aae8
 
 ### Phase 3: Moment zakończenia rundy
 
 #### Automated
 
-- [ ] 3.1 Testy danych i stanu ekranu przechodzą: `npm test`
-- [ ] 3.2 Testy HTTP przechodzą: `npm run test:http`
-- [ ] 3.3 Smoke przechodzi: `npm run smoke`
-- [ ] 3.4 Lint, typy i build przechodzą: `npm run lint`, `npx astro check` i `npm run build`
-- [ ] 3.5 Widoki używają tokenów: `node scripts/check-dashboard-tokens.mjs`
+- [x] 3.1 Testy danych i stanu ekranu przechodzą: `npm test`
+- [x] 3.2 Testy HTTP przechodzą: `npm run test:http`
+- [x] 3.3 Smoke przechodzi: `npm run smoke`
+- [x] 3.4 Lint, typy i build przechodzą: `npm run lint`, `npx astro check` i `npm run build`
+- [x] 3.5 Widoki używają tokenów: `node scripts/check-dashboard-tokens.mjs`
 
 #### Manual
 
-- [ ] 3.6 Dwie osoby przechodzą cały cykl: runda, oceny, ekran wyniku, setlista na stronie i znacznik na dashboardzie
-- [ ] 3.7 Pominięcie ostatniej osoby przez ownera i „I'm not voting” ostatniej osoby pokazują właściwe pytanie, komunikat i setlistę bez przeładowania, także na 375 px po przewinięciu do ostatniej osoby
-- [ ] 3.8 Powrót przyciskiem Wstecz z ekranu wyniku pokazuje aktualną stronę zespołu
-- [ ] 3.9 Ekran wyniku w 1440 i 375 px zgadza się z makietą
+- [x] 3.6 Dwie osoby przechodzą cały cykl: runda, oceny, ekran wyniku, setlista na stronie i znacznik na dashboardzie
+- [x] 3.7 Pominięcie ostatniej osoby przez ownera i „I'm not voting” ostatniej osoby pokazują właściwe pytanie, komunikat i setlistę bez przeładowania, także na 375 px po przewinięciu do ostatniej osoby
+- [x] 3.8 Powrót przyciskiem Wstecz z ekranu wyniku pokazuje aktualną stronę zespołu
+- [x] 3.9 Ekran wyniku w 1440 i 375 px zgadza się z makietą

@@ -47,6 +47,7 @@ const files = [
   "src/components/bands/RoundMemberButton.tsx",
   "src/components/bands/RoundMembers.astro",
   "src/components/bands/SetlistCard.astro",
+  "src/components/bands/SetlistReady.tsx",
   "src/components/bands/SetlistSizeCard.astro",
   "src/components/bands/SetlistSizeForm.tsx",
   "src/components/bands/SongLink.astro",

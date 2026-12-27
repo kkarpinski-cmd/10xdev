@@ -13,6 +13,7 @@ import {
 
 const PASSWORD = "Setlist-Http-Passw0rd!";
 const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+const ENDED_ERROR = "This voting round has already ended";
 const NO_SETLIST = { text: "", links: [] };
 const TIMEOUT_MS = 30_000;
 
@@ -70,7 +71,7 @@ async function setUpBand(name: string) {
   return { owner, member, bandPath };
 }
 
-/** Starts a round of the whole pool and returns a function that rates its songs. */
+/** Starts a round of the whole pool and returns two ways to rate its songs: one with its answer, or many. */
 async function startRound(owner: Jar, bandPath: string) {
   const started = await post(owner, `/api${bandPath}/voting-round`);
   expect(locationUrl(started.location).search).toBe("");
@@ -86,13 +87,17 @@ async function startRound(owner: Jar, bandPath: string) {
   );
   expect(songIds.size).toBe(4);
 
-  return async (jar: Jar, scores: Scores): Promise<void> => {
+  async function rateOne(jar: Jar, title: string, score: number) {
+    const songId = songIds.get(title) ?? "";
+    const rated = await post(jar, `/api${bandPath}/voting-round/rate`, { roundId, songId, score: String(score) });
+    return { status: rated.status, body: JSON.parse(rated.body) as unknown };
+  }
+  async function rate(jar: Jar, scores: Scores): Promise<void> {
     for (const [title, score] of Object.entries(scores)) {
-      const songId = songIds.get(title) ?? "";
-      const rated = await post(jar, `/api${bandPath}/voting-round/rate`, { roundId, songId, score: String(score) });
-      expect(rated.status).toBe(200);
+      expect((await rateOne(jar, title, score)).status).toBe(200);
     }
-  };
+  }
+  return { rate, rateOne };
 }
 
 function text(html: string): string {
@@ -137,7 +142,7 @@ describe("setlist http", { timeout: TIMEOUT_MS }, () => {
     const { owner, member, bandPath } = await setUpBand("Band HTTP First");
     expect(await setlistRegion(owner, bandPath)).toEqual(NO_SETLIST);
 
-    const rate = await startRound(owner, bandPath);
+    const { rate, rateOne } = await startRound(owner, bandPath);
     await rate(owner, { Alpha: 4, Bravo: 1, Charlie: 5, Delta: 2 });
     await rate(member, { Alpha: 3, Bravo: 2, Charlie: 5 });
     for (const jar of [owner, member]) {
@@ -147,7 +152,11 @@ describe("setlist http", { timeout: TIMEOUT_MS }, () => {
       expect(dashboard).not.toContain("Setlist ready");
     }
 
-    await rate(member, { Delta: 3 });
+    expect(await rateOne(member, "Delta", 3)).toEqual({
+      status: 200,
+      body: { votedCount: null, memberCount: null, setlistReady: true },
+    });
+    expect(await rateOne(member, "Delta", 3)).toEqual({ status: 409, body: { error: ENDED_ERROR } });
     for (const jar of [owner, member]) {
       expect(await setlistRegion(jar, bandPath)).toEqual(CHARLIE_ALPHA_DELTA);
       expect(text((await request(jar, bandPath)).body)).not.toContain("Voting round is on");
@@ -159,11 +168,11 @@ describe("setlist http", { timeout: TIMEOUT_MS }, () => {
 
   it("keeps the previous setlist during the next round and hides everything from a stranger", async () => {
     const { owner, member, bandPath } = await setUpBand("Band HTTP Next");
-    const rateFirst = await startRound(owner, bandPath);
+    const { rate: rateFirst } = await startRound(owner, bandPath);
     await rateFirst(owner, { Alpha: 4, Bravo: 1, Charlie: 5, Delta: 2 });
     await rateFirst(member, { Alpha: 3, Bravo: 2, Charlie: 5, Delta: 3 });
 
-    const rateNext = await startRound(owner, bandPath);
+    const { rate: rateNext } = await startRound(owner, bandPath);
     await rateNext(owner, { Alpha: 1, Bravo: 5, Charlie: 1, Delta: 4 });
     for (const jar of [owner, member]) {
       expect(await setlistRegion(jar, bandPath)).toEqual(CHARLIE_ALPHA_DELTA);

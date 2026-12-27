@@ -8,13 +8,14 @@ export interface QueuedRating {
 export interface RateSongsState extends VotingProgress {
   /** `myRating` is the last saved rating. Use `shownRating` for the one on the screen. */
   songs: RoundSong[];
-  /** Unsaved ratings, oldest first. The first one is being sent. */
+  /** Unsaved ratings. The first one is being sent, so it is never changed or moved. */
   queue: QueuedRating[];
   /** Reasons of failed saves by song id. */
   errors: Record<string, string>;
   /** Songs whose last save failed. The server may still have stored it, so their `myRating` can be out of date. */
   uncertain: string[];
-  view: "rating" | "summary";
+  /** `setlist` is the result, after a rating that ended the round. */
+  view: "rating" | "summary" | "setlist";
   index: number;
   /** The side the current card came from: 1 next, -1 previous, 0 when it was there from the start. */
   direction: 1 | -1 | 0;
@@ -25,7 +26,8 @@ export interface RateSongsState extends VotingProgress {
 
 export type RateSongsAction =
   | { type: "rate"; songId: string; score: number }
-  | ({ type: "saved" } & VotingProgress)
+  /** `setlistReady` says that this rating ended the round. Both numbers are then `null`. */
+  | ({ type: "saved"; setlistReady: boolean } & VotingProgress)
   | { type: "failed"; message: string }
   | { type: "ended" }
   | { type: "signedOut" }
@@ -67,6 +69,21 @@ function withoutError(errors: Record<string, string>, songId: string): Record<st
   return Object.fromEntries(Object.entries(errors).filter(([id]) => id !== songId));
 }
 
+/**
+ * Replaces the unsent rating of the same song. A new one goes before the unsent rating of the last missing song, because
+ * that one can end the round, and the server refuses everything sent after it.
+ */
+function enqueue(state: RateSongsState, rating: QueuedRating): QueuedRating[] {
+  const [sending, ...unsent] = state.queue;
+  if (state.queue.length === 0) return [rating];
+  if (unsent.some(({ songId }) => songId === rating.songId)) {
+    return [sending, ...unsent.map((other) => (other.songId === rating.songId ? rating : other))];
+  }
+  const completing = unsent.filter(({ songId }) => songId === state.completingSongId);
+  const others = unsent.filter(({ songId }) => songId !== state.completingSongId);
+  return [sending, ...others, rating, ...completing];
+}
+
 /** Opens the summary after the last save, unless the person has moved on or something was not saved. */
 function settle(state: RateSongsState): RateSongsState {
   if (state.queue.length > 0) return state;
@@ -91,7 +108,7 @@ export function rateSongsReducer(state: RateSongsState, action: RateSongsAction)
       const { songId, score } = action;
       const errors = withoutError(state.errors, songId);
       const song = state.songs.find(({ id }) => id === songId);
-      if (!song || state.ended) return state;
+      if (!song || state.ended || state.view === "setlist") return state;
       const waiting = state.queue.some((rating) => rating.songId === songId);
       const known = waiting || !state.uncertain.includes(songId);
       if (known && shownRating(state, song) === score) return { ...state, errors };
@@ -100,20 +117,22 @@ export function rateSongsReducer(state: RateSongsState, action: RateSongsAction)
       return {
         ...state,
         errors,
-        queue: [...state.queue, { songId, score }],
+        queue: enqueue(state, { songId, score }),
         completingSongId: completes ? songId : state.completingSongId,
       };
     }
     case "saved": {
       const [saved, ...queue] = state.queue;
-      return settle({
+      const next: RateSongsState = {
         ...state,
         queue,
         uncertain: state.uncertain.filter((id) => id !== saved.songId),
         songs: state.songs.map((song) => (song.id === saved.songId ? { ...song, myRating: saved.score } : song)),
         votedCount: action.votedCount,
         memberCount: action.memberCount,
-      });
+      };
+      // The round is over, so the server would refuse the ratings that are still waiting.
+      return action.setlistReady ? { ...next, queue: [], completingSongId: null, view: "setlist" } : settle(next);
     }
     case "failed": {
       const [failed, ...queue] = state.queue;

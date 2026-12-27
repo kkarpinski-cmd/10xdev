@@ -200,7 +200,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
 - **Parallel with:** F-01
 - **Blockers:** —
 - **Unknowns:**
-  - Jak uporządkować utwory o tej samej średniej ocen, żeby wynik był jednoznaczny? — Owner: user. Block: no.
+  - Rozstrzygnięte 2026-12-27: przy równej średniej ocen wyżej stoi utwór z większą liczbą piątek, a potem wcześniej dodany do puli.
 - **Risk:** Setlista ma min(N, liczba utworów w rundzie), więc z małej rundy wchodzą wszystkie utwory (decyzja z S-04). To najwcześniejszy moment, w którym widać setlistę. Wcześniejsze przekroje tylko zbierają zespół, pulę, regułę i oceny.
 - **Status:** in-progress
 

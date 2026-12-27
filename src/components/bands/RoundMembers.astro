@@ -11,6 +11,7 @@ interface Props {
 const { bandId, roundId, members } = Astro.props;
 const iAmOwner = members.some((member) => member.isMe && member.role === "owner");
 const votingCount = members.filter((member) => member.status !== "skipped").length;
+const waitingCount = members.filter((member) => member.status === "waiting").length;
 const statusLabels = { voted: "Voted", waiting: "Not voted yet", skipped: "Not voting" };
 
 /** The database refuses the same: someone has to vote, and a person who finished stays. Coming back is in the strip. */
@@ -48,6 +49,7 @@ function details(member: RoundMember): string {
             roundId={roundId}
             kind={member.isMe ? "leave" : "skip"}
             member={{ id: member.id, name: member.name }}
+            onlyMissing={waitingCount === 1}
             client:load
           />
         )}

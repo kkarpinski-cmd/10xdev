@@ -4,14 +4,15 @@ import type { RoundSong } from "@/types";
 
 const VOTES = { votedCount: 0, memberCount: 2 };
 const FAILED: RateSongsAction = { type: "failed", message: "Could not reach the server. Try again" };
-const SAVED: RateSongsAction = { type: "saved", ...VOTES };
+const SAVED: RateSongsAction = { type: "saved", ...VOTES, setlistReady: false };
+const SAVED_LAST: RateSongsAction = { type: "saved", votedCount: null, memberCount: null, setlistReady: true };
 
 function song(id: string, myRating: number | null): RoundSong {
   return { id, title: id, artist: "Band", url: "https://example.com/song", myRating };
 }
 
-function rate(score: number): RateSongsAction {
-  return { type: "rate", songId: "first", score };
+function rate(score: number, songId = "first"): RateSongsAction {
+  return { type: "rate", songId, score };
 }
 
 /** Starts on "first", which has a saved rating of 3. */
@@ -37,5 +38,52 @@ describe("rating a song after a failed save", () => {
     expect(after(rate(3)).queue).toEqual([]);
     expect(after(rate(5), FAILED, rate(3), rate(3)).queue).toHaveLength(1);
     expect(after(rate(5), FAILED, rate(3), SAVED, rate(3)).queue).toEqual([]);
+  });
+});
+
+describe("the last missing rating", () => {
+  /** Opens on "third", the only song without a rating. */
+  function afterLast(...actions: RateSongsAction[]) {
+    const songs = [song("first", 3), song("second", 2), song("third", null)];
+    return actions.reduce(rateSongsReducer, initialRateSongsState({ songs, ...VOTES }));
+  }
+
+  it("opens the result and drops the waiting ratings when it ended the round", () => {
+    const state = afterLast(rate(4, "third"), rate(5), SAVED_LAST);
+    expect(state.view).toBe("setlist");
+    expect(state.queue).toEqual([]);
+    expect(rateSongsReducer(state, rate(1)).queue).toEqual([]);
+  });
+
+  it("opens the summary when someone else still votes", () => {
+    const state = afterLast(rate(4, "third"), { ...SAVED, votedCount: 1 });
+    expect(state).toMatchObject({ view: "summary", queue: [], votedCount: 1, memberCount: 2 });
+  });
+
+  it("is sent once, with its newest score, when it was changed before sending", () => {
+    const state = afterLast(rate(5), rate(4, "third"), rate(1, "third"));
+    expect(state.queue).toEqual([
+      { songId: "first", score: 5 },
+      { songId: "third", score: 1 },
+    ]);
+  });
+
+  it("waits for changes of other songs, also of the one that is being sent", () => {
+    const state = afterLast(rate(5), rate(4, "third"), rate(4, "second"), rate(2), rate(1));
+    expect(state.queue).toEqual([
+      { songId: "first", score: 5 },
+      { songId: "second", score: 4 },
+      { songId: "first", score: 1 },
+      { songId: "third", score: 4 },
+    ]);
+  });
+
+  it("stays first when it is already being sent", () => {
+    const state = afterLast(rate(4, "third"), rate(1, "third"), rate(5));
+    expect(state.queue).toEqual([
+      { songId: "third", score: 4 },
+      { songId: "first", score: 5 },
+      { songId: "third", score: 1 },
+    ]);
   });
 });

@@ -3,6 +3,7 @@ import { Check, ChevronLeft, ChevronRight, ExternalLink } from "lucide-react";
 import BackToBandLink from "@/components/bands/BackToBandLink";
 import NoVotingRound from "@/components/bands/NoVotingRound";
 import RatingScale from "@/components/bands/RatingScale";
+import SetlistReady from "@/components/bands/SetlistReady";
 import { ServerError } from "@/components/forms/ServerError";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -55,9 +56,15 @@ async function sendRating(
     if (response.status === 401) return { type: "signedOut" };
     if (response.status === 409) return { type: "ended" };
     // A saved rating with an unreadable answer is still saved.
-    const body = (await response.json().catch(() => null)) as (Partial<VotingProgress> & { error?: string }) | null;
+    const body = (await response.json().catch(() => null)) as
+      (Partial<VotingProgress> & { setlistReady?: boolean; error?: string }) | null;
     if (!response.ok) return { type: "failed", message: body?.error ?? "Could not save the rating" };
-    return { type: "saved", votedCount: body?.votedCount ?? null, memberCount: body?.memberCount ?? null };
+    return {
+      type: "saved",
+      votedCount: body?.votedCount ?? null,
+      memberCount: body?.memberCount ?? null,
+      setlistReady: body?.setlistReady ?? false,
+    };
   } catch {
     return { type: "failed", message: "Could not reach the server. Try again" };
   }
@@ -107,6 +114,9 @@ export default function RateSongs({ bandId, bandName, roundId, songs, votedCount
 
   if (screen === "ended") {
     return <NoVotingRound title={VOTING_ROUND_ENDED_ERROR} bandId={bandId} bandName={bandName} titleRef={titleRef} />;
+  }
+  if (screen === "setlist") {
+    return <SetlistReady bandId={bandId} titleRef={titleRef} />;
   }
   if (screen === "summary") {
     return <Summary state={state} dispatch={dispatch} titleRef={titleRef} bandId={bandId} bandName={bandName} />;
@@ -333,7 +343,6 @@ function SaveErrors({ state, currentSongId }: { state: RateSongsState; currentSo
 function waitingText({ votedCount, memberCount }: VotingProgress): string {
   if (votedCount === null || memberCount === null) return "";
   const waitingFor = memberCount - votedCount;
-  if (waitingFor <= 0) return "Everyone has voted. ";
   return `Waiting for ${waitingFor} more ${waitingFor === 1 ? "person" : "people"}. `;
 }
 
