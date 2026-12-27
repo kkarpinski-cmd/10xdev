@@ -21,7 +21,7 @@ interface Props {
 
 /** The "New band" button in the corner of the page header, and the row with the form that it opens below the header. */
 export default function NewBandRow({ serverError, primary = true, joinsList = false }: Props) {
-  const { name, error, changeName, handleSubmit } = useBandName();
+  const { name, error, submitting, changeName, handleSubmit } = useBandName();
   const [open, setOpen] = useState(Boolean(serverError));
   const [refusal, setRefusal] = useState(serverError);
   const openButton = useRef<HTMLButtonElement>(null);
@@ -49,7 +49,7 @@ export default function NewBandRow({ serverError, primary = true, joinsList = fa
 
   function handleKeyDown(event: KeyboardEvent) {
     // Escape also cancels a word being composed on some keyboards.
-    if (event.key === "Escape" && !event.nativeEvent.isComposing) close();
+    if (event.key === "Escape" && !submitting && !event.nativeEvent.isComposing) close();
   }
 
   return (
@@ -83,7 +83,7 @@ export default function NewBandRow({ serverError, primary = true, joinsList = fa
         onKeyDown={handleKeyDown}
         noValidate
       >
-        <div className="min-w-0 flex-1 lg:max-w-120">
+        <div className="min-w-0 flex-1">
           <FormField
             id={NAME_ID}
             label="Band name"
@@ -98,17 +98,21 @@ export default function NewBandRow({ serverError, primary = true, joinsList = fa
             icon={<Music className="size-4" />}
           />
         </div>
-        <div className="flex shrink-0 items-center lg:ml-auto lg:gap-2">
+        {/* From lg the padding is the width of the role and the arrow in a band's row with the gaps around them. It makes
+            the field exactly as wide as the column with the names. */}
+        <div className="flex shrink-0 items-center lg:flex-1 lg:justify-end lg:gap-2 lg:pl-36.5">
           <Button
             type="button"
             variant="ghost"
             className="h-11 px-5 text-base max-lg:hidden noscript:hidden"
+            disabled={submitting}
             onClick={close}
           >
             Cancel
           </Button>
           <SubmitButton
             pendingText="Creating..."
+            forcedPending={submitting}
             icon={null}
             variant={primary ? "default" : "outline"}
             className="w-auto px-4 lg:px-5"
@@ -122,6 +126,7 @@ export default function NewBandRow({ serverError, primary = true, joinsList = fa
             size="icon"
             className="text-muted-foreground -mr-3 size-11 lg:hidden noscript:hidden"
             aria-label="Cancel"
+            disabled={submitting}
             onClick={close}
           >
             <X className="size-4.5" />
