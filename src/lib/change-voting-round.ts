@@ -4,6 +4,7 @@ import { refreshBandPage } from "@/lib/refresh-band-page";
 export const VOTING_ROUND_TITLE_ID = "voting-round-title";
 /** The title of the setlist, or of what stands in its place before the first one. */
 export const SETLIST_TITLE_ID = "setlist-title";
+export const POOL_TITLE_ID = "pool-title";
 
 /**
  * Moves the person to the setlist when the page has no running round any more. Returns false when a round is still on,
@@ -34,7 +35,8 @@ function regionToKeep(strip: HTMLElement): HTMLElement {
 
 /**
  * Starts or cancels a round without leaving the page. The page then shows the current state, also after a refusal,
- * because the round may have changed in the meantime; the server renders the reason in the strip.
+ * because the round may have changed in the meantime; the server renders the reason in the strip. When the band is not
+ * ready for a round, the reason stands next to the start instead, and the strip is empty.
  * Returns the error to show when the server could not be reached.
  */
 export async function changeVotingRound(
@@ -51,13 +53,19 @@ export async function changeVotingRound(
 
   const kept = regionToKeep(strip);
   if (refreshBandPage(result.page, kept)) {
+    const stripIsEmpty = strip.childElementCount === 0;
+    // Next to a setlist the start is in the pool header, so the reason is there too.
+    const reasonInPool =
+      result.status === "refused" && stripIsEmpty && document.getElementById("setlist")?.dataset.ready === "true";
     // The pressed button is gone, so the keyboard would start again from the top of the page.
-    // Without a round there is no strip, so the setlist is the next best place.
-    const title = document.getElementById(VOTING_ROUND_TITLE_ID) ?? document.getElementById(SETLIST_TITLE_ID);
+    // Without a round there is no title in the strip, so the setlist is the next best place.
+    const title = reasonInPool
+      ? document.getElementById(POOL_TITLE_ID)
+      : (document.getElementById(VOTING_ROUND_TITLE_ID) ?? document.getElementById(SETLIST_TITLE_ID));
     title?.focus({ preventScroll: true });
     if (result.status === "saved") {
       onSaved();
-    } else if (kept !== strip) {
+    } else if (kept !== strip && !stripIsEmpty) {
       // The reason is in the strip, which is out of sight.
       strip.scrollIntoView();
     }

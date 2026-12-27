@@ -134,6 +134,12 @@ function expectSongError(response: { status: number; location: string }, bandId:
   expect(locationUrl(response.location).hash).toBe("#song-form");
 }
 
+function expectRemoveError(response: { status: number; location: string }, bandId: string, message: string): void {
+  expectError(response, bandId, "removeError", message);
+  // The fragment scrolls to the pool, which is below the setlist.
+  expect(locationUrl(response.location).hash).toBe("#song-pool");
+}
+
 describe("song pool http", { timeout: TIMEOUT_MS }, () => {
   it("shows a member's song to the whole band and lets only its author remove it", async () => {
     const owner = await signIn();
@@ -264,7 +270,7 @@ describe("song pool http", { timeout: TIMEOUT_MS }, () => {
 
     for (const jar of [owner, otherMember]) {
       const refused = await postRemoval(jar, bandId, song.id);
-      expectError(refused, bandId, "removeError", REMOVE_ERROR);
+      expectRemoveError(refused, bandId, REMOVE_ERROR);
 
       const target = locationUrl(refused.location);
       const { before, form, pool, settings } = sections((await request(jar, target.pathname + target.search)).body);
@@ -282,8 +288,8 @@ describe("song pool http", { timeout: TIMEOUT_MS }, () => {
     const bandId = await createBandOverHttp(owner, "Song HTTP Malformed");
     const song = await addSongOverHttp(owner, bandId);
 
-    expectError(await postRemoval(owner, bandId, "not-a-song"), bandId, "removeError", REMOVE_ERROR);
-    expectError(await postRemoval(owner, "not-a-band", song.id), "not-a-band", "removeError", UNEXPECTED_REMOVE_ERROR);
+    expectRemoveError(await postRemoval(owner, bandId, "not-a-song"), bandId, REMOVE_ERROR);
+    expectRemoveError(await postRemoval(owner, "not-a-band", song.id), "not-a-band", UNEXPECTED_REMOVE_ERROR);
 
     expect(removableSongIds(await bandPage(owner, bandId))).toEqual([song.id]);
   });

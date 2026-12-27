@@ -147,7 +147,7 @@ const actionClass = cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11
       <div id="song-form" class="mt-4 scroll-mt-20 lg:mt-6 lg:scroll-mt-9">
         <AddSongForm bandId={band.id} serverError={songError} client:load />
       </div>
-      <div id="song-pool" class="mt-4 lg:mt-6">
+      <div id="song-pool" class="mt-4 scroll-mt-20 lg:mt-6 lg:scroll-mt-9">
         <SongPool bandId={band.id} songs={songs} serverError={removeError} />
       </div>
       <section class="mt-8 lg:mt-10">

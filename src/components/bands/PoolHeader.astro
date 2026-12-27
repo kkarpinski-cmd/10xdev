@@ -1,5 +1,6 @@
 ---
 import StartRoundButton from "@/components/bands/StartRoundButton";
+import { POOL_TITLE_ID } from "@/lib/change-voting-round";
 import { VOTING_ROUND_NOT_READY_ERROR, VOTING_ROUND_READY_HINT } from "@/lib/services/voting-rounds";
 
 interface Props {
@@ -24,7 +25,9 @@ const description = running
 
 <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
   <div class="flex min-w-0 flex-col gap-1 lg:gap-0">
-    <h2 class="text-lg font-semibold">Song pool</h2>
+    <h2 id={POOL_TITLE_ID} tabindex="-1" class="text-lg font-semibold outline-none">
+      Song pool
+    </h2>
     {description && <p class="text-sm text-muted-foreground lg:text-base">{description}</p>}
   </div>
   {showStart && !running && (

@@ -70,7 +70,8 @@ async function createInviteLink(jar: Jar, bandId: string, form: Record<string, s
   const posted = await postInvite(jar, bandId, form);
   expect(posted.status).toBe(302);
   const target = locationUrl(posted.location);
-  expect(target.pathname + target.search).toBe(`/bands/${bandId}`);
+  // The fragment scrolls to the invite, which is at the bottom of the page.
+  expect(target.pathname + target.search + target.hash).toBe(`/bands/${bandId}#invite-link-row`);
 
   const link = await shownInviteLink(jar, bandId);
   if (link === null) {
@@ -137,6 +138,7 @@ function expectOwnerOnlyRefusal(response: { status: number; location: string }, 
   const target = locationUrl(response.location);
   expect(target.pathname).toBe(`/bands/${bandId}`);
   expect(target.searchParams.get("error")).toBe(OWNER_ONLY_ERROR);
+  expect(target.hash).toBe("#invite-link-row");
 }
 
 describe("band invite http", { timeout: TIMEOUT_MS }, () => {
@@ -152,6 +154,7 @@ describe("band invite http", { timeout: TIMEOUT_MS }, () => {
     const firstLink = await createInviteLink(owner.jar, bandId);
     expect(new URL(firstLink).origin).toBe(new URL(BASE_URL).origin);
     expect(tokenFromLink(firstLink)).not.toBe("");
+    expect((await request(owner.jar, `/bands/${bandId}`)).body).toContain("New link");
 
     const secondLink = await createInviteLink(owner.jar, bandId, REPLACE);
     expect(tokenFromLink(secondLink)).not.toBe(tokenFromLink(firstLink));

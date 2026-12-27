@@ -187,6 +187,8 @@ describe("voting round http", { timeout: TIMEOUT_MS }, () => {
   it("disables the start and explains why, once, when the band is too small", async () => {
     const owner = await signIn();
     const bandId = await createBandOverHttp(owner, "Round HTTP Small");
+    // The form for a new song has a button with the same text, so only the link counts. Its classes contain ">".
+    expect(await bandPage(owner, bandId)).toMatch(/<a href="#song-form"(?:"[^"]*"|[^">])*>\s*Add a song\s*<\/a>/);
     await addSongs(owner, bandId, ["First", "Second"]);
     const before = await bandPage(owner, bandId);
     expect(startButton(before)).toMatch(/\sdisabled=""/);
