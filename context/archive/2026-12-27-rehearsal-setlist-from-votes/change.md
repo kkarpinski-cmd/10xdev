@@ -1,10 +1,10 @@
 ---
 change_id: rehearsal-setlist-from-votes
 title: Rehearsal setlist after every voting member has voted
-status: impl_reviewed
+status: archived
 created: 2026-12-27
 updated: 2026-12-27
-archived_at: null
+archived_at: 2026-12-27T00:26:02Z
 ---
 
 ## Notes
