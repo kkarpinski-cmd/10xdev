@@ -9,7 +9,7 @@ interface Props {
 }
 
 export default function CreateBandForm({ serverError }: Props) {
-  const { name, error, changeName, handleSubmit } = useBandName();
+  const { name, error, submitting, changeName, handleSubmit } = useBandName();
 
   return (
     <form method="POST" action="/api/bands" className="space-y-4" onSubmit={handleSubmit} noValidate>
@@ -25,7 +25,7 @@ export default function CreateBandForm({ serverError }: Props) {
 
       <ServerError message={serverError} />
 
-      <SubmitButton pendingText="Creating band..." icon={<Plus className="size-4" />}>
+      <SubmitButton pendingText="Creating band..." forcedPending={submitting} icon={<Plus className="size-4" />}>
         Create a band
       </SubmitButton>
     </form>
