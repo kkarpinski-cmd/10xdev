@@ -1,29 +1,24 @@
 ---
-import { Vote } from "lucide-react";
 import CancelRoundButton from "@/components/bands/CancelRoundButton";
 import RoundMemberButton from "@/components/bands/RoundMemberButton";
 import RoundMembers from "@/components/bands/RoundMembers.astro";
-import StartRoundButton from "@/components/bands/StartRoundButton";
 import { ServerError } from "@/components/forms/ServerError";
 import { buttonVariants } from "@/components/ui/button";
 import { VOTING_ROUND_TITLE_ID } from "@/lib/change-voting-round";
-import { VOTING_ROUND_NOT_READY_ERROR } from "@/lib/services/voting-rounds";
 import { cn } from "@/lib/utils";
 import type { BandRole, RoundProgress, VotingRound } from "@/types";
 
 interface Props {
   bandId: string;
   role: BandRole;
+  /** Without a round only the error is shown. */
   round: VotingRound | null;
   /** Belongs to `round`. A number that is unknown is left out of the sentence. */
   progress?: RoundProgress | null;
-  /** The band has enough people and songs. */
-  canStart: boolean;
   serverError?: string | null;
 }
 
-const { bandId, role, round, progress, canStart, serverError } = Astro.props;
-const isOwner = role === "owner";
+const { bandId, role, round, progress, serverError } = Astro.props;
 const members = progress?.members ?? [];
 const skipped = members.some((member) => member.isMe && member.status === "skipped");
 const myRatings = skipped ? null : (progress?.myRatings ?? null);
@@ -46,73 +41,50 @@ function roundSummary(songs: number): string {
   if (songsLeft !== null && songsLeft > 0) parts.push(`${songCount(songsLeft)} left for you`);
   return parts.join(" · ");
 }
-
-const description = round
-  ? roundSummary(round.songCount)
-  : canStart
-    ? "Draw up to 10 random songs from the pool for the band to rate"
-    : VOTING_ROUND_NOT_READY_ERROR;
-// Without a round the owner may already read the same sentence as the description.
-const error = !round && isOwner && serverError === description ? null : serverError;
 ---
 
-{round || isOwner ? (
+{/* The space below belongs to the content, so without a round there is no gap above the setlist. */}
+{round ? (
   <section
     class:list={[
-      "mb-6 flex flex-col gap-4 rounded-xl border p-5 lg:mb-7",
-      round ? "border-accent-foreground/50 bg-accent" : "bg-card shadow-sm",
+      "mb-8 flex flex-col gap-6 rounded-2xl bg-accent px-5 pt-6 lg:mb-10 lg:gap-8 lg:px-10 lg:pt-10",
+      members.length > 0 ? "pb-3 lg:pb-5" : "pb-6 lg:pb-10",
     ]}
   >
-    <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
-      <div class="flex min-w-0 items-start gap-3">
-        <span
-          class:list={[
-            "flex size-11 shrink-0 items-center justify-center rounded-full",
-            round ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
-          ]}
-        >
-          <Vote className="size-5" />
-        </span>
-        <div class="min-w-0">
-          <h2 id={VOTING_ROUND_TITLE_ID} tabindex="-1" class="text-lg font-semibold outline-none">
-            {round ? "Voting round is on" : "Voting round"}
-          </h2>
-          <p class="text-sm text-muted-foreground">{description}</p>
-          {skipped && <p class="mt-1 text-sm font-medium">You're not voting in this round</p>}
-        </div>
-      </div>
-      {round ? (
-        <div class="flex flex-col gap-3 lg:shrink-0 lg:flex-row-reverse lg:items-start">
-          {/* The main action is first on a phone and on the right from lg. */}
-          {skipped ? (
-            <RoundMemberButton bandId={bandId} roundId={round.id} kind="return" client:load />
-          ) : (
-            <a
-              href={`/bands/${encodeURIComponent(bandId)}/rate`}
-              class:list={cn(
-                buttonVariants({ variant: finished ? "outline" : "default" }),
-                "h-11 w-full px-5 lg:w-auto",
-                !finished && "text-base font-semibold",
-              )}
-            >
-              {rateLabel}
-            </a>
-          )}
-          {isOwner && <CancelRoundButton bandId={bandId} roundId={round.id} client:load />}
-        </div>
-      ) : (
-        <div class="lg:shrink-0">
-          <StartRoundButton bandId={bandId} disabled={!canStart} client:load />
-        </div>
-      )}
+    <div class="flex flex-col gap-2.5">
+      <h2
+        id={VOTING_ROUND_TITLE_ID}
+        tabindex="-1"
+        class="text-3xl leading-8.5 font-bold tracking-tight outline-none lg:text-display lg:leading-12"
+      >
+        Voting round is on
+      </h2>
+      <p class="text-accent-muted-foreground">{roundSummary(round.songCount)}</p>
+      {skipped && <p class="font-medium">You're not voting in this round</p>}
     </div>
-    <ServerError message={error} />
-    {round && members.length > 0 && <RoundMembers bandId={bandId} roundId={round.id} members={members} />}
+    <div class="flex flex-col gap-3 lg:flex-row lg:items-center">
+      {skipped ? (
+        <RoundMemberButton bandId={bandId} roundId={round.id} kind="return" client:load />
+      ) : (
+        <a
+          href={`/bands/${encodeURIComponent(bandId)}/rate`}
+          class:list={cn(
+            buttonVariants({ variant: finished ? "outline" : "default" }),
+            "h-12 w-full px-7 text-base font-semibold lg:w-auto",
+          )}
+        >
+          {rateLabel}
+        </a>
+      )}
+      {role === "owner" && <CancelRoundButton bandId={bandId} roundId={round.id} client:load />}
+    </div>
+    <ServerError message={serverError} />
+    {members.length > 0 && <RoundMembers bandId={bandId} roundId={round.id} members={members} />}
   </section>
 ) : (
-  error && (
+  serverError && (
     <div class="mb-6 lg:mb-7">
-      <ServerError message={error} />
+      <ServerError message={serverError} />
     </div>
   )
 )}

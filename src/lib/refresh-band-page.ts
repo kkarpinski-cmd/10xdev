@@ -1,5 +1,8 @@
-/** Always replaced. The setlist size card is replaced only when a round locks or unlocks it, to keep an unsaved size. */
-const REGION_IDS = ["voting-round", "setlist", "song-pool"];
+/**
+ * Always replaced. The form for a new song is not here, because a replaced form could not handle its own response.
+ * The setlist size is replaced only when a round locks or unlocks it, to keep an unsaved size.
+ */
+const REGION_IDS = ["voting-round", "setlist", "pool-header", "song-pool"];
 const SIZE_CARD_ID = "setlist-size";
 
 /** Parsed scripts do not run, so islands that bring their loader with them would stay dead. A new copy runs. */
@@ -29,7 +32,7 @@ export function refreshBandPage(page: string, anchor: HTMLElement): boolean {
     return false;
   }
 
-  // On a phone the pool is above the form. The browser's own scroll anchoring would correct the position twice.
+  // The regions above the anchor can change their height. The browser's own scroll anchoring would correct the position twice.
   const root = document.documentElement;
   root.style.overflowAnchor = "none";
   const top = anchor.getBoundingClientRect().top;

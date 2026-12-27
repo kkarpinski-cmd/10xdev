@@ -1,12 +1,11 @@
 import { useEffect, useReducer, useRef, type Ref } from "react";
-import { Check, ChevronLeft, ChevronRight, ExternalLink } from "lucide-react";
+import { ChevronRight, ExternalLink } from "lucide-react";
 import BackToBandLink from "@/components/bands/BackToBandLink";
 import NoVotingRound from "@/components/bands/NoVotingRound";
 import RatingScale from "@/components/bands/RatingScale";
 import SetlistReady from "@/components/bands/SetlistReady";
 import { ServerError } from "@/components/forms/ServerError";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import {
   allSaved,
   initialRateSongsState,
@@ -124,9 +123,11 @@ export default function RateSongs({ bandId, bandName, roundId, songs, votedCount
   return <Rating state={state} dispatch={dispatch} titleRef={titleRef} />;
 }
 
-function Rating({ state, dispatch, titleRef }: ViewProps) {
+/** Exported for the gallery of states, which cannot rate a song to show a rated one. */
+export function Rating({ state, dispatch, titleRef }: ViewProps) {
   const { songs, index, direction } = state;
   const song = songs[index];
+  const rating = shownRating(state, song);
   const position = `Song ${index + 1} of ${songs.length}`;
   const site = siteName(song.url);
   const listenText = site ? `Listen on ${site}` : "Open link";
@@ -135,70 +136,74 @@ function Rating({ state, dispatch, titleRef }: ViewProps) {
   });
 
   return (
-    <>
-      <div className="flex items-baseline justify-between gap-3">
-        <h1 className="text-2xl font-bold tracking-tight lg:text-3xl">Rate songs</h1>
-        <SongsLeft state={state} dispatch={dispatch} />
-      </div>
-      <p role="status" className="sr-only">
-        {position}: {song.title} by {song.artist}
-      </p>
+    <div className="lg:flex lg:items-start lg:gap-10">
+      <div className="min-w-0 lg:flex-1">
+        <div className="flex items-baseline justify-between gap-3">
+          <h1 className="text-2xl font-bold tracking-tight lg:text-3xl">Rate songs</h1>
+          <SongsLeft state={state} dispatch={dispatch} />
+        </div>
+        <p role="status" className="sr-only">
+          {position}: {song.title} by {song.artist}
+        </p>
 
-      <div className="mt-4 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-8">
-        <div className="min-w-0">
-          {/* The buttons fill the space around the thin bars, so a finger can hit them. Tab skips them: Previous, Next, and
-              the list lead to the same songs. */}
-          <div role="group" aria-label="Songs in this round" className="-mx-0.75 -mt-2.5 -mb-5 flex">
-            {songs.map((other, otherIndex) => {
-              const rating = shownRating(state, other);
-              return (
-                <button
-                  key={other.id}
-                  type="button"
-                  tabIndex={-1}
-                  aria-label={`Song ${otherIndex + 1}: ${other.title}, ${rating === null ? "not rated" : `your rating: ${rating}`}`}
-                  aria-current={other.id === song.id ? "true" : undefined}
-                  className="group min-w-0 flex-1 cursor-pointer px-0.75 pt-2.5 pb-5 outline-none"
-                  onClick={() => {
-                    dispatch({ type: "open", index: otherIndex });
-                  }}
-                >
-                  <span
-                    className={cn(
-                      "group-hover:bg-accent-foreground block h-1.5 rounded-full transition-colors",
-                      rating === null ? "bg-muted" : "bg-primary",
-                      other.id === song.id && "outline-accent-foreground outline-2 outline-offset-2",
-                    )}
-                  />
-                </button>
-              );
-            })}
-          </div>
+        {/* The buttons fill the space around the thin bars, so a finger can hit them. Tab skips them: Previous, Next song,
+            and the list lead to the same songs. */}
+        <div role="group" aria-label="Songs in this round" className="-mx-0.75 -mb-6 flex lg:mt-1">
+          {songs.map((other, otherIndex) => {
+            const otherRating = shownRating(state, other);
+            const isCurrent = other.id === song.id;
+            return (
+              <button
+                key={other.id}
+                type="button"
+                tabIndex={-1}
+                aria-label={`Song ${otherIndex + 1}: ${other.title}, ${otherRating === null ? "not rated" : `your rating: ${otherRating}`}`}
+                aria-current={isCurrent ? "true" : undefined}
+                className="group min-w-0 flex-1 cursor-pointer px-0.75 pt-3.5 pb-6 outline-none"
+                onClick={() => {
+                  dispatch({ type: "open", index: otherIndex });
+                }}
+              >
+                {/* The current bar is also thicker, so it does not depend on the color. */}
+                <span
+                  className={cn(
+                    "group-hover:bg-foreground block rounded-full transition-colors",
+                    isCurrent ? "-my-0.5 h-2.5" : "h-1.5",
+                    isCurrent ? "bg-foreground" : otherRating === null ? "bg-border" : "bg-muted-foreground",
+                  )}
+                />
+              </button>
+            );
+          })}
+        </div>
 
-          {/* Reaches the edges of a phone, so a moving card is cut off there and does not widen the page. */}
-          <div className="-mx-4 mt-5 touch-pan-y touch-pinch-zoom overflow-x-clip px-4 lg:mx-0 lg:px-0" {...handlers}>
-            <Card
-              key={song.id}
-              className={cn(
-                "gap-0 p-5 duration-200 lg:p-10",
-                offset === 0 && "motion-safe:transition-transform",
-                direction !== 0 && "motion-safe:animate-in motion-safe:fade-in",
-                direction === 1 && "motion-safe:slide-in-from-right-8",
-                direction === -1 && "motion-safe:slide-in-from-left-8",
-              )}
-              style={offset === 0 ? undefined : { transform: `translateX(${offset}px)` }}
-            >
-              <p aria-hidden="true" className="text-muted-foreground text-sm">
+        {/* Reaches the edges of a phone, so a moving card is cut off there and does not widen the page. */}
+        <div className="-mx-4 mt-6 touch-pan-y touch-pinch-zoom overflow-x-clip px-4 lg:mx-0 lg:px-0" {...handlers}>
+          <div
+            key={song.id}
+            className={cn(
+              "bg-accent flex flex-col gap-10 rounded-2xl px-5 py-6 duration-200 lg:gap-14 lg:p-10",
+              offset === 0 && "motion-safe:transition-transform",
+              direction !== 0 && "motion-safe:animate-in motion-safe:fade-in",
+              direction === 1 && "motion-safe:slide-in-from-right-8",
+              direction === -1 && "motion-safe:slide-in-from-left-8",
+            )}
+            style={offset === 0 ? undefined : { transform: `translateX(${offset}px)` }}
+          >
+            <div className="flex flex-col items-start gap-4.5 lg:gap-6">
+              <p aria-hidden="true" className="text-accent-muted-foreground text-sm lg:text-base">
                 {position}
               </p>
-              <h2
-                ref={titleRef}
-                tabIndex={-1}
-                className="mt-6 text-3xl font-bold tracking-tight wrap-anywhere outline-none lg:mt-10 lg:text-5xl"
-              >
-                {song.title}
-              </h2>
-              <p className="text-muted-foreground mt-1 text-lg wrap-anywhere lg:mt-3 lg:text-xl">{song.artist}</p>
+              <div className="max-w-full">
+                <h2
+                  ref={titleRef}
+                  tabIndex={-1}
+                  className="lg:text-display-lg text-4xl leading-10 font-bold tracking-tight wrap-anywhere outline-none lg:leading-15"
+                >
+                  {song.title}
+                </h2>
+                <p className="text-accent-muted-foreground mt-2 text-lg wrap-anywhere lg:text-xl">{song.artist}</p>
+              </div>
               <a
                 href={song.url}
                 target="_blank"
@@ -206,81 +211,88 @@ function Rating({ state, dispatch, titleRef }: ViewProps) {
                 aria-label={`${listenText}: ${song.title} by ${song.artist} (opens in a new tab)`}
                 className={cn(
                   buttonVariants({ variant: "outline" }),
-                  "mt-5 h-11 max-w-full self-start has-[>svg]:px-4 lg:mt-6",
+                  "hover:text-foreground h-11 max-w-full has-[>svg]:px-4",
                 )}
               >
-                <ExternalLink className="size-4" />
+                <ExternalLink className="size-3.5" />
                 <span className="truncate">{listenText}</span>
               </a>
-              <div className="mt-10 lg:mt-14">
-                <RatingScale
-                  label={`Rate ${song.title} from 1 to 5`}
-                  value={shownRating(state, song)}
-                  onRate={(score) => {
-                    dispatch({ type: "rate", songId: song.id, score });
-                  }}
-                />
-              </div>
+            </div>
+            <div>
+              <RatingScale
+                label={`Rate ${song.title} from 1 to 5`}
+                value={rating}
+                onRate={(score) => {
+                  dispatch({ type: "rate", songId: song.id, score });
+                }}
+              />
               <SaveErrors state={state} currentSongId={song.id} />
-            </Card>
+            </div>
           </div>
+        </div>
 
-          {/* A phone has only the swipe. The buttons stay there for a screen reader and show up for a keyboard. */}
-          {songs.length > 1 && (
-            <div className="mt-4 flex justify-between gap-3 max-lg:pointer-coarse:not-focus-within:sr-only">
+        {/* A phone has only the swipe. The buttons stay there for a screen reader and show up for a keyboard. */}
+        {songs.length > 1 && (
+          <>
+            <p
+              aria-hidden="true"
+              className="text-muted-foreground mt-5 hidden text-center text-sm max-lg:pointer-coarse:block"
+            >
+              Swipe to move between songs
+            </p>
+            <div className="mt-5 flex items-center justify-between gap-3 lg:mt-6 max-lg:pointer-coarse:not-focus-within:sr-only">
               <Button
                 type="button"
                 variant="outline"
-                className="h-11 has-[>svg]:px-5"
+                className="h-11 px-4.5"
                 onClick={() => {
                   dispatch({ type: "step", direction: -1 });
                 }}
               >
-                <ChevronLeft className="size-4" />
                 Previous
               </Button>
               <Button
                 type="button"
-                className="h-11 text-base font-semibold has-[>svg]:px-5"
+                variant={rating === null ? "outline" : "default"}
+                className="h-12 px-7 text-base font-semibold"
                 onClick={() => {
                   dispatch({ type: "step", direction: 1 });
                 }}
               >
-                Next
-                <ChevronRight className="size-4" />
+                Next song
               </Button>
             </div>
-          )}
-        </div>
-
-        <Card className="hidden gap-3 p-5 lg:flex">
-          <h2 className="text-lg font-semibold">Your ratings</h2>
-          <ul>
-            {songs.map((other, otherIndex) => (
-              <li key={other.id} className="-mx-2">
-                <button
-                  type="button"
-                  aria-current={other.id === song.id ? "true" : undefined}
-                  className={cn(
-                    "hover:bg-muted focus-visible:ring-ring flex w-full items-center gap-3 rounded-md px-2 py-1.5 text-left transition-colors outline-none focus-visible:ring-2",
-                    other.id === song.id && "bg-muted",
-                  )}
-                  onClick={() => {
-                    dispatch({ type: "open", index: otherIndex });
-                  }}
-                >
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium">{other.title}</span>{" "}
-                    <span className="text-muted-foreground block truncate text-sm">{other.artist}</span>
-                  </span>{" "}
-                  <RatingBadge rating={shownRating(state, other)} />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </Card>
+          </>
+        )}
       </div>
-    </>
+
+      <section className="hidden lg:flex lg:w-65 lg:shrink-0 lg:flex-col lg:gap-3">
+        <h2 className="text-lg font-semibold">Your ratings</h2>
+        <ul>
+          {songs.map((other, otherIndex) => (
+            <li key={other.id}>
+              <button
+                type="button"
+                aria-current={other.id === song.id ? "true" : undefined}
+                className={cn(
+                  "hover:bg-muted focus-visible:ring-ring flex min-h-14 w-full items-center gap-3 rounded-md px-3 py-1.5 text-left transition-colors outline-none focus-visible:ring-2",
+                  other.id === song.id && "bg-muted",
+                )}
+                onClick={() => {
+                  dispatch({ type: "open", index: otherIndex });
+                }}
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold">{other.title}</span>{" "}
+                  <span className="text-muted-foreground block truncate text-sm">{other.artist}</span>
+                </span>{" "}
+                <RatingValue rating={shownRating(state, other)} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
   );
 }
 
@@ -301,16 +313,16 @@ function SongsLeft({ state, dispatch }: Omit<ViewProps, "titleRef">) {
     );
   }
   return (
-    <p className="text-muted-foreground text-sm">
+    <p className="text-muted-foreground text-sm lg:text-base">
       {left === 0 ? "Saving..." : `${left} ${left === 1 ? "song" : "songs"} left to rate`}
     </p>
   );
 }
 
-function RatingBadge({ rating }: { rating: number | null }) {
+function RatingValue({ rating }: { rating: number | null }) {
   if (rating === null) return <span className="text-muted-foreground shrink-0 text-sm">Not rated</span>;
   return (
-    <span className="bg-accent text-accent-foreground flex size-8 shrink-0 items-center justify-center rounded-md font-semibold tabular-nums">
+    <span className="shrink-0 text-lg font-bold tabular-nums">
       <span className="sr-only">Your rating: </span>
       {rating}
     </span>
@@ -349,45 +361,36 @@ function waitingText({ votedCount, memberCount }: VotingProgress): string {
 function Summary({ state, dispatch, titleRef, bandId, bandName }: ViewProps & { bandId: string; bandName: string }) {
   return (
     <div className="max-w-2xl">
-      <div className="flex items-start gap-3">
-        <span className="bg-primary text-primary-foreground flex size-11 shrink-0 items-center justify-center rounded-full">
-          <Check className="size-5" />
-        </span>
-        <div className="min-w-0">
-          <h1 ref={titleRef} tabIndex={-1} className="text-2xl font-bold tracking-tight outline-none lg:text-3xl">
-            All songs rated
-          </h1>
-          <p className="text-muted-foreground mt-1">
-            {waitingText(state)}You can change your ratings until the round ends.
-          </p>
-        </div>
-      </div>
+      <h1 ref={titleRef} tabIndex={-1} className="text-2xl font-bold tracking-tight outline-none lg:text-3xl">
+        All songs rated
+      </h1>
+      <p className="text-muted-foreground mt-1">
+        {waitingText(state)}You can change your ratings until the round ends.
+      </p>
       <SaveErrors state={state} />
 
-      <Card className="mt-6 gap-0 px-4 py-0 lg:px-5">
-        <ul className="divide-y">
-          {state.songs.map((song, index) => (
-            <li key={song.id}>
-              <button
-                type="button"
-                className="group focus-visible:ring-ring flex w-full items-center gap-1 rounded-md py-2.5 text-left outline-none focus-visible:ring-2"
-                onClick={() => {
-                  dispatch({ type: "open", index });
-                }}
-              >
-                <span className="min-w-0 flex-1 pr-2">
-                  <span className="block font-medium wrap-anywhere">{song.title}</span>{" "}
-                  <span className="text-muted-foreground block text-sm wrap-anywhere">{song.artist}</span>
-                </span>{" "}
-                <RatingBadge rating={shownRating(state, song)} />
-                <span className="text-muted-foreground group-hover:text-foreground flex size-11 shrink-0 items-center justify-center transition-colors">
-                  <ChevronRight className="size-4" />
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </Card>
+      <ul className="mt-6 divide-y border-y">
+        {state.songs.map((song, index) => (
+          <li key={song.id}>
+            <button
+              type="button"
+              className="group focus-visible:ring-ring flex w-full items-center gap-1 rounded-md py-2.5 text-left outline-none focus-visible:ring-2"
+              onClick={() => {
+                dispatch({ type: "open", index });
+              }}
+            >
+              <span className="min-w-0 flex-1 pr-2">
+                <span className="block font-semibold wrap-anywhere">{song.title}</span>{" "}
+                <span className="text-muted-foreground block text-sm wrap-anywhere">{song.artist}</span>
+              </span>{" "}
+              <RatingValue rating={shownRating(state, song)} />
+              <span className="text-muted-foreground group-hover:text-foreground flex size-11 shrink-0 items-center justify-center transition-colors">
+                <ChevronRight className="size-4" />
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
 
       <BackToBandLink bandId={bandId} bandName={bandName} className="mt-5 max-lg:w-full" />
     </div>

@@ -1,0 +1,40 @@
+---
+import { ChevronRight } from "lucide-react";
+import { NO_ROUND_STATE } from "@/lib/dashboard-bands";
+import { cn } from "@/lib/utils";
+import type { DashboardBand } from "@/types";
+
+interface Props extends DashboardBand {
+  /** Extra classes, used by the state preview to force hover and focus. */
+  class?: string;
+}
+
+const { band, state, class: className } = Astro.props;
+---
+
+{/* The negative margin lets the hover and focus shape reach outside the text, which stays in line with the page. */}
+<a
+  href={`/bands/${band.id}`}
+  class:list={cn(
+    "-mx-3 flex min-h-19 items-center gap-3 rounded-lg px-3 py-3 transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring lg:min-h-18 lg:gap-6",
+    className,
+  )}
+>
+  <span class="flex min-w-0 flex-1 flex-col gap-0.5 lg:flex-row lg:items-center lg:gap-6">
+    <span class="min-w-0 text-lg leading-snug font-semibold wrap-anywhere lg:flex-1">{band.name}</span>
+    {state && (
+      <span
+        class:list={[
+          "min-w-0 text-sm wrap-anywhere lg:flex-1 lg:text-base",
+          state === NO_ROUND_STATE && "text-muted-foreground",
+        ]}
+      >
+        {state}
+      </span>
+    )}
+  </span>
+  <span class="shrink-0 text-sm text-muted-foreground lg:w-20 lg:text-base">
+    {band.role === "owner" ? "Owner" : "Member"}
+  </span>
+  <ChevronRight className="size-4.5 shrink-0 text-muted-foreground" />
+</a>

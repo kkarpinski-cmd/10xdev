@@ -1,13 +1,17 @@
 ---
-import BandCard from "@/components/bands/BandCard.astro";
+import { Plus } from "lucide-react";
+import BandRow from "@/components/bands/BandRow.astro";
 import CreateBandForm from "@/components/bands/CreateBandForm";
 import EmptyBands from "@/components/bands/EmptyBands.astro";
+import WaitingRound from "@/components/bands/WaitingRound.astro";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import AppLayout from "@/layouts/AppLayout.astro";
+import { dashboardBands } from "@/lib/dashboard-bands";
 import { listMyBands } from "@/lib/services/bands";
 import { listBandIdsWithSetlist } from "@/lib/services/setlists";
-import { listBandIdsInVoting } from "@/lib/services/voting-rounds";
+import { getRoundProgress } from "@/lib/services/song-ratings";
+import { listRoundsInVoting } from "@/lib/services/voting-rounds";
 import { createClient } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 
@@ -15,10 +19,10 @@ const error = Astro.url.searchParams.get("error");
 const supabase = createClient(Astro.request.headers, Astro.cookies);
 
 let bands: Awaited<ReturnType<typeof listMyBands>> | null = [];
-let votingBandIds = new Set<string>();
+let rounds: Parameters<typeof dashboardBands>[0]["rounds"] = null;
 let setlistBandIds = new Set<string>();
 if (supabase) {
-  const [list, voting] = await Promise.allSettled([listMyBands(supabase), listBandIdsInVoting(supabase)]);
+  const [list, voting] = await Promise.allSettled([listMyBands(supabase), listRoundsInVoting(supabase)]);
   if (list.status === "fulfilled") {
     bands = list.value;
   } else {
@@ -27,29 +31,54 @@ if (supabase) {
     bands = null;
     Astro.response.status = 503;
   }
-  // Without the rounds or the setlists the list only lacks its tags.
+  // Without the rounds or the setlists the list only lacks its states.
   if (voting.status === "fulfilled") {
-    votingBandIds = voting.value;
-    // Read after the rounds. Otherwise a round that ends in between would leave its band without any tag.
-    try {
-      setlistBandIds = await listBandIdsWithSetlist(supabase);
-    } catch (reason) {
-      // eslint-disable-next-line no-console -- the only trace of an unexpected database error
-      console.error("Could not load the setlists", reason);
-    }
+    // The setlists are read after the rounds. Otherwise a round that ends in between would leave its band without them.
+    [rounds, setlistBandIds] = await Promise.all([
+      // A progress that cannot be read comes back empty, so one round cannot take the page down.
+      Promise.all(
+        voting.value.map(async ({ id, bandId }) => ({ bandId, progress: await getRoundProgress(supabase, id) })),
+      ),
+      listBandIdsWithSetlist(supabase).catch((reason: unknown) => {
+        // eslint-disable-next-line no-console -- the only trace of an unexpected database error
+        console.error("Could not load the setlists", reason);
+        return new Set<string>();
+      }),
+    ]);
   } else {
     // eslint-disable-next-line no-console -- the only trace of an unexpected database error
     console.error("Could not load the voting rounds", voting.reason);
   }
 }
 
-// A copy kept by the browser would show old tags.
+const { waiting, others } = dashboardBands({ bands: bands ?? [], rounds, setlistBandIds });
+
+// A copy kept by the browser would show old states.
 Astro.response.headers.set("Cache-Control", "no-store");
 ---
 
 <AppLayout title="Dashboard" bands={bands}>
-  <h1 class="mb-5 text-2xl font-bold tracking-tight lg:mb-7 lg:text-3xl">Bands</h1>
-  <div class="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-8">
+  <div class="mx-auto flex max-w-260 flex-col gap-6 lg:gap-8">
+    {/* The button is placed next to the heading, so opening the form below them moves neither. */}
+    <div class="relative">
+      <h1 class="flex min-h-11 items-center text-2xl font-bold tracking-tight lg:text-3xl">Bands</h1>
+      {bands?.length !== 0 && (
+        <details open={Boolean(error)}>
+          <summary
+            class:list={cn(
+              buttonVariants({ variant: "outline" }),
+              "absolute top-0 right-0 h-11 list-none px-4 has-[>svg]:px-4 [&::-webkit-details-marker]:hidden",
+            )}
+          >
+            <Plus className="size-4" />
+            New band
+          </summary>
+          <Card className="mt-4 p-5 lg:ml-auto lg:max-w-sm">
+            <CreateBandForm serverError={error} primary={waiting === null} client:load />
+          </Card>
+        </details>
+      )}
+    </div>
     {bands === null && (
       <div class="flex flex-col items-center gap-4 rounded-xl border border-dashed border-input px-5 py-8 text-center lg:px-6 lg:py-22">
         <p class="text-lg font-semibold">Could not load your bands.</p>
@@ -58,27 +87,25 @@ Astro.response.headers.set("Cache-Control", "no-store");
         </a>
       </div>
     )}
-    {bands?.length === 0 && <EmptyBands />}
-    {bands && bands.length > 0 && (
-      <ul class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-1 lg:gap-4 xl:grid-cols-2">
-        {bands.map((band) => (
-          <li>
-            <BandCard band={band} voting={votingBandIds.has(band.id)} setlistReady={setlistBandIds.has(band.id)} />
-          </li>
-        ))}
-      </ul>
+    {bands?.length === 0 && <EmptyBands serverError={error} />}
+    {waiting && <WaitingRound {...waiting} />}
+    {others.length > 0 && (
+      <section class="flex flex-col gap-3 lg:gap-4">
+        {waiting && <h2 class="text-lg font-semibold">Other bands</h2>}
+        <ul class="divide-y border-y">
+          {others.map(({ band, state }) => (
+            <li>
+              <BandRow band={band} state={state} />
+            </li>
+          ))}
+        </ul>
+      </section>
     )}
-    <Card className="p-5">
-      <div class="flex flex-col gap-4">
-        <h2 class="text-lg font-semibold">Create a band</h2>
-        <CreateBandForm serverError={error} client:load />
-      </div>
-    </Card>
   </div>
 </AppLayout>
 
 <script>
-  // The Back button can restore this page from memory, with the tags from before a round started or ended.
+  // The Back button can restore this page from memory, with the states from before a round started or ended.
   window.addEventListener("pageshow", (event) => {
     if (event.persisted) window.location.reload();
   });

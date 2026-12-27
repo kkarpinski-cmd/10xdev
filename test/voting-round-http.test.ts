@@ -105,10 +105,26 @@ function roundIdOnPage(page: string): string | undefined {
   return /roundId&quot;:\[0,&quot;([0-9a-f-]{36})&quot;/.exec(page)?.[1];
 }
 
-function startButton(page: string): string | undefined {
+function startButtons(page: string): string[] {
   return [...page.matchAll(/<button\b[^>]*>[\s\S]*?<\/button>/g)]
     .map((match) => match[0])
-    .find((button) => button.includes("Start voting round"));
+    .filter((button) => button.includes("Start voting round"));
+}
+
+/** The only start on the page. */
+function startButton(page: string): string {
+  const buttons = startButtons(page);
+  expect(buttons).toHaveLength(1);
+  return buttons[0];
+}
+
+/** The text of the "Setlist size" row. */
+function sizeRow(page: string): string {
+  const row = /<div id="setlist-size"[\s\S]*?(?=<div id="invite-link-row")/.exec(page)?.[0];
+  if (row === undefined) {
+    throw new Error("setlist size row is required");
+  }
+  return visibleText(row);
 }
 
 function expectRedirect(response: { status: number; location: string }, bandId: string, params: [string, string][]) {
@@ -131,7 +147,12 @@ describe("voting round http", { timeout: TIMEOUT_MS }, () => {
     const { owner, member, bandId } = await setUpBand("Round HTTP Start");
     expect(startButton(await bandPage(owner, bandId))).not.toMatch(/\sdisabled=""/);
     expect(visibleText(await bandPage(member, bandId))).not.toContain("Voting round");
-    expect(await dashboardText(member)).not.toContain("Voting");
+    for (const jar of [owner, member]) {
+      const dashboard = await dashboardText(jar);
+      expect(dashboard).toContain("No voting round");
+      expect(dashboard).not.toContain("Voting");
+      expect(dashboard).not.toContain("waiting for");
+    }
 
     expectRedirect(await start(owner, bandId), bandId, []);
 
@@ -140,24 +161,41 @@ describe("voting round http", { timeout: TIMEOUT_MS }, () => {
     for (const page of [ownerPage, memberPage]) {
       expect(visibleText(page)).toContain(ROUND_ON);
       expect(visibleText(page)).toContain("2 songs · 0 of 2 people have voted");
+      expect(startButtons(page)).toHaveLength(0);
     }
     expect(visibleText(ownerPage)).toContain("Cancel round");
     expect(visibleText(memberPage)).not.toContain("Cancel round");
-    expect(await dashboardText(owner)).toContain("Voting");
-    expect(await dashboardText(member)).toContain("Voting");
+    for (const jar of [owner, member]) {
+      const dashboard = await dashboardText(jar);
+      expect(dashboard).toContain("Round HTTP Start is waiting for your ratings.");
+      expect(dashboard).toContain("2 songs to rate.");
+      expect(dashboard).not.toContain("already voted");
+      expect(dashboard).not.toContain("No voting round");
+      expect((await request(jar, "/dashboard")).body).toContain(`href="/bands/${bandId}/rate"`);
+    }
 
     expectRedirect(await cancel(owner, bandId, roundIdOnPage(ownerPage) ?? ""), bandId, []);
 
     expect(visibleText(await bandPage(member, bandId))).not.toContain("Voting round");
-    expect(await dashboardText(member)).not.toContain("Voting");
+    const dashboard = await dashboardText(member);
+    expect(dashboard).toContain("No voting round");
+    expect(dashboard).not.toContain("Voting");
+    expect(dashboard).not.toContain("waiting for");
     expect(startButton(await bandPage(owner, bandId))).not.toMatch(/\sdisabled=""/);
   });
 
   it("disables the start and explains why, once, when the band is too small", async () => {
     const owner = await signIn();
     const bandId = await createBandOverHttp(owner, "Round HTTP Small");
+    // The form for a new song has a button with the same text, so only the link counts. Its classes contain ">".
+    expect(await bandPage(owner, bandId)).toMatch(/<a href="#song-form"(?:"[^"]*"|[^">])*>\s*Add a song\s*<\/a>/);
     await addSongs(owner, bandId, ["First", "Second"]);
-    expect(startButton(await bandPage(owner, bandId))).toMatch(/\sdisabled=""/);
+    const before = await bandPage(owner, bandId);
+    expect(startButton(before)).toMatch(/\sdisabled=""/);
+    // Only the missing condition gets a link.
+    expect(before).toContain('href="#invite-link-row"');
+    expect(before).toContain('id="invite-link-row"');
+    expect(before).not.toContain('href="#song-form"');
 
     const refused = await start(owner, bandId);
 
@@ -175,7 +213,7 @@ describe("voting round http", { timeout: TIMEOUT_MS }, () => {
     }
     const memberPage = await bandPage(member, bandId, `?roundError=${encodeURIComponent(START_OWNER_ONLY_ERROR)}`);
     expect(visibleText(memberPage)).toContain(START_OWNER_ONLY_ERROR);
-    expect(startButton(memberPage)).toBeUndefined();
+    expect(startButtons(memberPage)).toHaveLength(0);
 
     await start(owner, bandId);
     expectRedirect(await start(owner, bandId), bandId, [["roundError", ALREADY_ON_ERROR]]);
@@ -203,18 +241,19 @@ describe("voting round http", { timeout: TIMEOUT_MS }, () => {
 
     const page = await bandPage(owner, bandId);
     expect(page).not.toMatch(sizeForm);
-    expect(visibleText(page)).toContain("You can change this when the voting round ends");
+    expect(sizeRow(page)).toContain("You can change this when the voting round ends");
     expect(lockedRemovals(page)).toHaveLength(10);
     const memberPage = await bandPage(member, bandId);
     expect(visibleText(memberPage)).not.toContain("You can change this");
+    expect(visibleText(memberPage)).toContain("Top 3 songs from each round make the setlist");
     // The whole band may know the drawn songs, but the member added none of them, so there is no removal to lock.
     expect(memberPage).not.toContain('aria-label="Remove ');
 
     const size = await request(owner, `/api/bands/${bandId}/setlist-size`, { method: "POST", form: { size: "5" } });
     expectRedirect(size, bandId, [["sizeError", SIZE_LOCKED_ERROR]]);
     const sizePage = await bandPage(owner, bandId, locationUrl(size.location).search);
-    expect(visibleText(sizePage)).toContain(SIZE_LOCKED_ERROR);
-    expect(visibleText(sizePage)).toContain("Top 3 songs from each round make the setlist");
+    expect(sizeRow(sizePage)).toContain(SIZE_LOCKED_ERROR);
+    expect(sizeRow(sizePage)).toContain("3 songs");
 
     const songIds = new Set(
       [...before.matchAll(/songId&quot;:\[0,&quot;([0-9a-f-]{36})&quot;/g)].map((match) => match[1]),

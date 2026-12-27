@@ -62,10 +62,10 @@ const actionClass = cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11
   {band && rating?.skipped ? (
     <NotVotingInRound bandId={band.id} bandName={band.name} roundId={rating.roundId} />
   ) : band && rating ? (
-    <>
+    <div class="mx-auto max-w-275">
       <a
         href={`/bands/${band.id}`}
-        class="mb-3 inline-flex min-h-11 max-w-full items-center gap-2 rounded-sm text-sm text-accent-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring lg:mb-4"
+        class="mb-2 inline-flex min-h-11 max-w-full items-center gap-2 rounded-sm text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring lg:mb-3 lg:text-base"
       >
         <ArrowLeft className="size-4 shrink-0" />
         <span class="truncate">{band.name}</span>
@@ -79,7 +79,7 @@ const actionClass = cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11
         memberCount={rating.memberCount}
         client:load
       />
-    </>
+    </div>
   ) : band ? (
     <NoVotingRound title="No voting round right now" bandId={band.id} bandName={band.name} />
   ) : (

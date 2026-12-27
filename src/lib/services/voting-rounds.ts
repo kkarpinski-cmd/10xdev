@@ -1,6 +1,6 @@
 import { databaseClient, type ServerSupabase } from "@/lib/services/bands";
 import { isUuid } from "@/lib/uuid";
-import type { VotingRound } from "@/types";
+import type { BandVotingRound, VotingRound } from "@/types";
 
 export const VOTING_ROUND_MIN_SONGS = 2;
 export const VOTING_ROUND_MIN_MEMBERS = 2;
@@ -11,6 +11,9 @@ export const VOTING_ROUND_ALREADY_ON_ERROR = "A voting round is already on";
 export const VOTING_ROUND_NOT_READY_ERROR = "To start, the pool needs at least 2 songs and the band at least 2 people";
 export const VOTING_ROUND_CANCEL_OWNER_ONLY_ERROR = "Only the owner can cancel the voting round";
 export const VOTING_ROUND_ENDED_ERROR = "This voting round has already ended";
+
+/** Stands next to the start of a round when the band is ready, in place of `VOTING_ROUND_NOT_READY_ERROR`. */
+export const VOTING_ROUND_READY_HINT = "Draw up to 10 random songs from the pool for the band to rate";
 
 /** The running round, or `null` when there is none. */
 export async function getVotingRound(supabase: ServerSupabase, bandId: string): Promise<VotingRound | null> {
@@ -26,13 +29,22 @@ export async function getVotingRound(supabase: ServerSupabase, bandId: string): 
   return data ? { id: data.id, songCount: data.song_count, startedAt: new Date(data.started_at).toISOString() } : null;
 }
 
-/** The signed-in user's bands with a running round. */
-export async function listBandIdsInVoting(supabase: ServerSupabase): Promise<Set<string>> {
-  const { data, error } = await databaseClient(supabase).from("voting_rounds").select("band_id");
+/** The running rounds of the signed-in user's bands, the oldest first. */
+export async function listRoundsInVoting(supabase: ServerSupabase): Promise<BandVotingRound[]> {
+  const { data, error } = await databaseClient(supabase)
+    .from("voting_rounds")
+    .select("id, band_id, song_count, started_at")
+    .order("started_at")
+    .order("id");
   if (error) {
     throw new Error(error.message);
   }
-  return new Set(data.map((row) => row.band_id));
+  return data.map((row) => ({
+    id: row.id,
+    bandId: row.band_id,
+    songCount: row.song_count,
+    startedAt: new Date(row.started_at).toISOString(),
+  }));
 }
 
 /** `null` for someone outside the band. */

@@ -1,13 +1,13 @@
 ---
-import AddSongCard from "@/components/bands/AddSongCard.astro";
+import AddSongForm from "@/components/bands/AddSongForm";
 import InviteLink from "@/components/bands/InviteLink";
-import RoleTag from "@/components/bands/RoleTag.astro";
+import NextStep from "@/components/bands/NextStep.astro";
+import PoolHeader from "@/components/bands/PoolHeader.astro";
 import SetlistCard from "@/components/bands/SetlistCard.astro";
 import SetlistSizeCard from "@/components/bands/SetlistSizeCard.astro";
 import SongPool from "@/components/bands/SongPool.astro";
 import VotingRoundStrip from "@/components/bands/VotingRoundStrip.astro";
 import { buttonVariants } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Toaster } from "@/components/ui/sonner";
 import AppLayout from "@/layouts/AppLayout.astro";
 import { formatDate } from "@/lib/format-date";
@@ -21,6 +21,7 @@ import {
   getVotingRound,
   VOTING_ROUND_MIN_MEMBERS,
   VOTING_ROUND_MIN_SONGS,
+  VOTING_ROUND_NOT_READY_ERROR,
 } from "@/lib/services/voting-rounds";
 import { createClient } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
@@ -59,10 +60,10 @@ async function loadBand() {
         })
       : null,
   ]);
+  const needsSongs = songs.length < VOTING_ROUND_MIN_SONGS;
   // An unknown number does not block the start: the database checks it too.
-  const canStart =
-    songs.length >= VOTING_ROUND_MIN_SONGS && (memberCount === null || memberCount >= VOTING_ROUND_MIN_MEMBERS);
-  return { band, songs, round, progress, setlist, canStart, inviteToken };
+  const needsMembers = memberCount !== null && memberCount < VOTING_ROUND_MIN_MEMBERS;
+  return { band, songs, round, progress, setlist, needsSongs, needsMembers, inviteToken };
 }
 
 // The list only feeds the navigation, so its failure must not take the band down with it.
@@ -76,13 +77,14 @@ for (const result of [page, list]) {
 
 const failed = page.status === "rejected";
 const loaded = page.status === "fulfilled" ? page.value : null;
-const { band, songs, round, progress, setlist, canStart, inviteToken } = loaded ?? {
+const { band, songs, round, progress, setlist, needsSongs, needsMembers, inviteToken } = loaded ?? {
   band: null,
   songs: [],
   round: null,
   progress: null,
   setlist: null,
-  canStart: false,
+  needsSongs: false,
+  needsMembers: false,
   inviteToken: null,
 };
 const bands = list.status === "fulfilled" ? list.value : null;
@@ -95,6 +97,12 @@ if (failed) {
   Astro.response.status = 404;
 }
 
+const isOwner = band?.role === "owner";
+const running = round !== null;
+const canStart = !needsSongs && !needsMembers;
+// The owner of a band that is not ready already reads this sentence next to the start of a round.
+const shownRoundError =
+  isOwner && !running && !canStart && roundError === VOTING_ROUND_NOT_READY_ERROR ? null : roundError;
 const inviteUrl = inviteToken ? new URL(`/invite/${inviteToken}`, Astro.url.origin).href : null;
 const actionClass = cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11");
 ---
@@ -105,67 +113,76 @@ const actionClass = cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11
   currentBandId={band?.id}
 >
   {band ? (
-    <>
-      <div class="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2 lg:mb-7">
+    <div class="mx-auto max-w-260">
+      <div class="mb-5 flex flex-wrap items-baseline gap-x-3.5 gap-y-1 lg:mb-7">
         <h1 class="min-w-0 text-2xl font-bold tracking-tight wrap-anywhere lg:text-3xl">{band.name}</h1>
-        <RoleTag role={band.role} />
-        <time datetime={band.createdAt} class="text-sm text-muted-foreground">
-          {formatDate(band.createdAt)}
-        </time>
+        <p class="text-sm text-muted-foreground lg:text-base">
+          <span>{isOwner ? "Owner" : "Member"}</span> ·{" "}
+          <time datetime={band.createdAt}>{formatDate(band.createdAt)}</time>
+        </p>
       </div>
       {/* Forms on this page save in the background, then refresh-band-page.ts takes the contents of voting-round, setlist,
-          song-pool, and setlist-size from a fresh copy of the page. */}
-      <div id="voting-round" data-running={String(round !== null)}>
+          pool-header, song-pool, and setlist-size from a fresh copy of the page. So each of them is here also when it
+          is empty. The space below the round and the setlist is inside them, so an empty one leaves no gap. */}
+      <div id="voting-round" data-running={String(running)} class="scroll-mt-20 lg:scroll-mt-9">
         <VotingRoundStrip
           bandId={band.id}
           role={band.role}
           round={round}
           progress={progress}
-          canStart={canStart}
-          serverError={roundError}
+          serverError={shownRoundError}
         />
       </div>
-      {/* The flexible last row takes the height of a long left column, so the cards stay right under each other. */}
-      <div class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-x-8 lg:gap-y-5">
-        <div class="min-w-0 lg:col-start-1 lg:row-span-3 lg:row-start-1">
-          {/* Also rendered without a setlist, because the refresh needs a place for the first one. */}
-          <div id="setlist" class="scroll-mt-20 lg:scroll-mt-28">
-            {setlist && <SetlistCard setlist={setlist} />}
-          </div>
-          <div id="song-pool">
-            <SongPool bandId={band.id} songs={songs} serverError={removeError} />
-          </div>
-        </div>
-        <div id="song-form" class="scroll-mt-20 lg:scroll-mt-28 lg:col-start-2 lg:row-start-1">
-          <AddSongCard bandId={band.id} serverError={songError} />
-        </div>
+      <div id="setlist" data-ready={String(setlist !== null)} class="scroll-mt-20 lg:scroll-mt-9">
+        {setlist ? (
+          <SetlistCard setlist={setlist} highlighted={!running} />
+        ) : (
+          !running && <NextStep bandId={band.id} role={band.role} needsSongs={needsSongs} needsMembers={needsMembers} />
+        )}
+      </div>
+      <div id="pool-header">
+        <PoolHeader bandId={band.id} running={running} showStart={isOwner && setlist !== null} canStart={canStart} />
+      </div>
+      {/* Not a replaced region: the form has to live until it has handled the response to its own save. */}
+      <div id="song-form" class="mt-4 scroll-mt-20 lg:mt-6 lg:scroll-mt-9">
+        <AddSongForm bandId={band.id} serverError={songError} client:load />
+      </div>
+      <div id="song-pool" class="mt-4 scroll-mt-20 lg:mt-6 lg:scroll-mt-9">
+        <SongPool bandId={band.id} songs={songs} serverError={removeError} />
+      </div>
+      <section class="mt-8 lg:mt-10">
+        <h2 class="mb-3.5 text-lg font-semibold">Band settings</h2>
         <div
           id="setlist-size"
           data-size={band.setlistSize}
-          data-locked={String(round !== null)}
-          class="scroll-mt-20 lg:scroll-mt-28 lg:col-start-2 lg:row-start-2"
+          data-locked={String(running)}
+          class="scroll-mt-20 lg:scroll-mt-9"
         >
           <SetlistSizeCard
             bandId={band.id}
             role={band.role}
             setlistSize={band.setlistSize}
-            locked={round !== null}
+            locked={running}
             serverError={sizeError}
           />
         </div>
-        {band.role === "owner" && (
-          <div class="lg:col-start-2 lg:row-start-3">
-            <Card className="p-5">
-              <div class="flex flex-col gap-4">
-                <h2 class="text-lg font-semibold">Invite link</h2>
-                <InviteLink bandId={band.id} inviteUrl={inviteUrl} serverError={error} client:load />
-              </div>
-            </Card>
+        {isOwner && (
+          <div
+            id="invite-link-row"
+            class="flex scroll-mt-20 flex-col gap-3 border-t py-4.5 lg:scroll-mt-9 lg:flex-row lg:items-center lg:justify-between lg:gap-8"
+          >
+            <div class="min-w-0">
+              <h3 class="font-semibold">Invite link</h3>
+              <p class="text-sm text-muted-foreground">
+                {inviteUrl ? "Anyone with this link can join the band" : "Create a link and send it to your band"}
+              </p>
+            </div>
+            <InviteLink bandId={band.id} inviteUrl={inviteUrl} serverError={error} client:load />
           </div>
         )}
-      </div>
+      </section>
       <Toaster client:load />
-    </>
+    </div>
   ) : (
     <div class="mx-auto flex max-w-sm flex-col items-center gap-4 py-32 text-center lg:py-60">
       {failed ? (

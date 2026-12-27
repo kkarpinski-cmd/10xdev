@@ -1,27 +1,37 @@
 ---
 import { createElement } from "react";
 import { Music, Plus } from "lucide-react";
-import BandCard from "@/components/bands/BandCard.astro";
+import AddSongForm from "@/components/bands/AddSongForm";
+import BandRow from "@/components/bands/BandRow.astro";
 import EmptyBands from "@/components/bands/EmptyBands.astro";
+import NextStep from "@/components/bands/NextStep.astro";
 import NotVotingInRound from "@/components/bands/NotVotingInRound.astro";
 import NoVotingRound from "@/components/bands/NoVotingRound";
-import RateSongs from "@/components/bands/RateSongs";
+import PoolHeader from "@/components/bands/PoolHeader.astro";
+import RateSongs, { Rating } from "@/components/bands/RateSongs";
 import SetlistCard from "@/components/bands/SetlistCard.astro";
 import SetlistReady from "@/components/bands/SetlistReady";
 import SetlistSizeCard from "@/components/bands/SetlistSizeCard.astro";
 import SongPool from "@/components/bands/SongPool.astro";
 import VotingRoundStrip from "@/components/bands/VotingRoundStrip.astro";
+import WaitingRound from "@/components/bands/WaitingRound.astro";
 import { FormField } from "@/components/forms/FormField";
 import { ServerError } from "@/components/forms/ServerError";
 import { SubmitButton } from "@/components/forms/SubmitButton";
 import { Card } from "@/components/ui/card";
 import Layout from "@/layouts/Layout.astro";
+import { NO_ROUND_STATE } from "@/lib/dashboard-bands";
+import { initialRateSongsState } from "@/lib/rate-songs-state";
 import type { Band, BandRole, RoundMember, RoundProgress, RoundSong, Setlist, Song, VotingRound } from "@/types";
 
 const musicIcon = createElement(Music, { className: "size-4" });
 const plusIcon = createElement(Plus, { className: "size-4" });
 
 function noop(_value: string): void {
+  return undefined;
+}
+
+function ignoreAction(): void {
   return undefined;
 }
 
@@ -52,6 +62,14 @@ function person(id: number, name: string | null, status: RoundMember["status"], 
 }
 
 const longName = "Bartholomew-Maximilian Featherstonehaugh";
+const bandStates = [
+  "Waiting for your ratings",
+  `Voting, waiting for ${longName}`,
+  "Voting",
+  "Setlist ready",
+  NO_ROUND_STATE,
+  null,
+];
 const seenByOwner = [
   person(1, "Anna", "waiting", true),
   person(2, "Kuba", "voted"),
@@ -110,6 +128,12 @@ const setlists: Setlist[] = [
 function roundSongs(ratings: (number | null)[]): RoundSong[] {
   return songs.map(({ id, title, artist, url }, index) => ({ id, title, artist, url, myRating: ratings[index] }));
 }
+
+/** The rating screen opens on a song without a rating, so a rated one needs its own state. */
+const onRatedSong = {
+  ...initialRateSongsState({ songs: roundSongs([null, 4, null]), votedCount: 1, memberCount: 4 }),
+  index: 1,
+};
 ---
 
 <Layout title="Dashboard states">
@@ -119,33 +143,39 @@ function roundSongs(ratings: (number | null)[]): RoundSong[] {
 
       <section class="flex max-w-lg flex-col gap-3">
         <h2 class="text-sm font-medium text-muted-foreground">default</h2>
-        <ul class="flex flex-col gap-3">
-          <li>
-            <BandCard band={band} />
-          </li>
-          <li>
-            <BandCard band={memberBand} />
-          </li>
-          <li>
-            <BandCard band={memberBand} voting />
-          </li>
-          <li>
-            <BandCard band={band} setlistReady />
-          </li>
-          <li>
-            <BandCard band={memberBand} setlistReady />
-          </li>
+        <ul class="divide-y border-y">
+          {bandStates.map((state) =>
+            [band, memberBand].map((rowBand) => (
+              <li>
+                <BandRow band={rowBand} state={state} />
+              </li>
+            )),
+          )}
         </ul>
+      </section>
+
+      <section class="flex flex-col gap-3">
+        <h2 class="text-sm font-medium text-muted-foreground">waiting for ratings: short and long names</h2>
+        <WaitingRound
+          bandId={band.id}
+          title={`${band.name} is waiting for your ratings.`}
+          description="6 songs to rate. Kuba has already voted."
+        />
+        <WaitingRound
+          bandId={memberBand.id}
+          title={`${memberBand.name} is waiting for your ratings.`}
+          description={`1 song to rate. ${longName} has already voted.`}
+        />
       </section>
 
       <section class="flex max-w-lg flex-col gap-3">
         <h2 class="text-sm font-medium text-muted-foreground">hover</h2>
-        <BandCard band={band} class="border-accent-foreground/50" />
+        <BandRow band={band} state="Setlist ready" class="bg-muted" />
       </section>
 
       <section class="flex max-w-lg flex-col gap-3">
         <h2 class="text-sm font-medium text-muted-foreground">focus-visible</h2>
-        <BandCard band={band} class="ring-2 ring-ring" />
+        <BandRow band={band} state="Setlist ready" class="ring-2 ring-ring" />
         <Card className="px-6">
           <form
             class="flex flex-col gap-4 [&_button]:border-ring [&_button]:ring-2 [&_button]:ring-ring [&_input]:border-ring [&_input]:ring-2 [&_input]:ring-ring"
@@ -211,6 +241,17 @@ function roundSongs(ratings: (number | null)[]): RoundSong[] {
         </Card>
       </section>
 
+      <section class="flex flex-col gap-6">
+        <h2 class="text-sm font-medium text-muted-foreground">
+          pool header: ready and not ready next to a setlist, during a round, without a start; new song with an error
+        </h2>
+        <PoolHeader bandId={band.id} running={false} showStart={true} canStart={true} />
+        <PoolHeader bandId={band.id} running={false} showStart={true} canStart={false} />
+        <PoolHeader bandId={band.id} running={true} showStart={true} canStart={true} />
+        <PoolHeader bandId={band.id} running={false} showStart={false} canStart={false} />
+        <AddSongForm bandId={band.id} serverError="This song is already in the pool" />
+      </section>
+
       <section class="flex flex-col gap-3">
         <h2 class="text-sm font-medium text-muted-foreground">empty pool</h2>
         <SongPool bandId={band.id} songs={[]} />
@@ -222,14 +263,26 @@ function roundSongs(ratings: (number | null)[]): RoundSong[] {
       </section>
 
       <section class="flex flex-col">
-        <h2 class="mb-3 text-sm font-medium text-muted-foreground">setlist: 1 song, 3 songs, 10 long songs</h2>
-        {setlists.map((setlist) => (
-          <SetlistCard setlist={setlist} />
-        ))}
+        <h2 class="mb-3 text-sm font-medium text-muted-foreground">
+          setlist: 1 song, 3 songs, 10 long songs, and the same during a round
+        </h2>
+        {[true, false].map((highlighted) =>
+          setlists.map((setlist) => <SetlistCard setlist={setlist} highlighted={highlighted} />),
+        )}
       </section>
 
-      <section class="flex max-w-xs flex-col gap-3">
-        <h2 class="text-sm font-medium text-muted-foreground">
+      <section class="flex flex-col">
+        <h2 class="mb-3 text-sm font-medium text-muted-foreground">
+          no setlist yet: owner without songs and people, without people, ready, member
+        </h2>
+        <NextStep bandId={band.id} role={band.role} needsSongs={true} needsMembers={true} />
+        <NextStep bandId={band.id} role={band.role} needsSongs={false} needsMembers={true} />
+        <NextStep bandId={band.id} role={band.role} needsSongs={false} needsMembers={false} />
+        <NextStep bandId={band.id} role={memberBand.role} needsSongs={true} needsMembers={false} />
+      </section>
+
+      <section class="flex flex-col">
+        <h2 class="mb-3 text-sm font-medium text-muted-foreground">
           setlist size: owner, lowest, highest, error, member, owner during a round
         </h2>
         <SetlistSizeCard bandId={band.id} role={band.role} setlistSize={3} />
@@ -247,37 +300,27 @@ function roundSongs(ratings: (number | null)[]): RoundSong[] {
 
       <section class="flex flex-col">
         <h2 class="mb-3 text-sm font-medium text-muted-foreground">
-          voting round: ready, not ready, member's error; on for the owner: not rated, partly rated, all rated, error;
-          on for a member: not rated, partly rated, all rated, one song left in a band of one, unknown progress
+          voting round: error without a round; on for the owner: not rated, partly rated, all rated, error; on for a
+          member: not rated, partly rated, all rated, one song left in a band of one, unknown progress
         </h2>
-        <VotingRoundStrip bandId={band.id} role={band.role} round={null} canStart={true} />
-        <VotingRoundStrip bandId={band.id} role={band.role} round={null} canStart={false} />
         <VotingRoundStrip
           bandId={band.id}
           role={memberBand.role}
           round={null}
-          canStart={false}
           serverError="Only the owner can start a voting round"
         />
         {[notRated, partlyRated, allRated].map((progress) => (
-          <VotingRoundStrip bandId={band.id} role={band.role} round={round} progress={progress} canStart={true} />
+          <VotingRoundStrip bandId={band.id} role={band.role} round={round} progress={progress} />
         ))}
         <VotingRoundStrip
           bandId={band.id}
           role={band.role}
           round={round}
           progress={notRated}
-          canStart={true}
           serverError="A voting round is already on"
         />
         {[notRated, partlyRated, allRated, oneLeftAlone, unknownProgress].map((progress) => (
-          <VotingRoundStrip
-            bandId={band.id}
-            role={memberBand.role}
-            round={round}
-            progress={progress}
-            canStart={false}
-          />
+          <VotingRoundStrip bandId={band.id} role={memberBand.role} round={round} progress={progress} />
         ))}
       </section>
 
@@ -291,42 +334,38 @@ function roundSongs(ratings: (number | null)[]): RoundSong[] {
           role={band.role}
           round={round}
           progress={{ votedCount: 1, memberCount: 3, myRatings: { rated: 0, left: 5 }, members: seenByOwner }}
-          canStart={true}
         />
         <VotingRoundStrip
           bandId={band.id}
           role={memberBand.role}
           round={round}
           progress={{ votedCount: 1, memberCount: 2, myRatings: { rated: 3, left: 2 }, members: seenBySkipped }}
-          canStart={false}
         />
         <VotingRoundStrip
           bandId={band.id}
           role={band.role}
           round={round}
           progress={{ votedCount: 0, memberCount: 1, myRatings: { rated: 0, left: 5 }, members: seenByLastVoter }}
-          canStart={true}
         />
         <VotingRoundStrip
           bandId={band.id}
           role={band.role}
           round={round}
           progress={{ votedCount: 1, memberCount: 2, myRatings: { rated: 5, left: 0 }, members: oneMissingForOwner }}
-          canStart={true}
         />
         <VotingRoundStrip
           bandId={band.id}
           role={memberBand.role}
           round={round}
           progress={{ votedCount: 1, memberCount: 2, myRatings: { rated: 3, left: 2 }, members: oneMissingForMember }}
-          canStart={false}
         />
         <NotVotingInRound bandId={band.id} bandName={band.name} roundId={round.id} />
       </section>
 
       <section class="flex flex-col gap-8">
         <h2 class="text-sm font-medium text-muted-foreground">
-          rating: first song, last song with a long title, all rated, setlist ready, also with unsaved changes, no round
+          rating: song not rated, rated, not rated with a long title, all rated, setlist ready, also with unsaved
+          changes, no round
         </h2>
         <div>
           <RateSongs
@@ -337,6 +376,9 @@ function roundSongs(ratings: (number | null)[]): RoundSong[] {
             votedCount={1}
             memberCount={4}
           />
+        </div>
+        <div>
+          <Rating state={onRatedSong} dispatch={ignoreAction} titleRef={null} />
         </div>
         <div>
           <RateSongs

@@ -77,3 +77,20 @@ export interface VotingRound {
   songCount: number;
   startedAt: string;
 }
+
+export interface BandVotingRound extends VotingRound {
+  bandId: string;
+}
+
+/** The one round the dashboard puts first, because the signed-in user still has songs to rate in it. */
+export interface WaitingBand {
+  bandId: string;
+  title: string;
+  description: string;
+}
+
+export interface DashboardBand {
+  band: Band & { role: BandRole };
+  /** `null` when the rounds could not be read. */
+  state: string | null;
+}

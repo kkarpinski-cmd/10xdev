@@ -1,9 +1,23 @@
 ---
 import { Music } from "lucide-react";
+import CreateBandForm from "@/components/bands/CreateBandForm";
+import { Card } from "@/components/ui/card";
+
+interface Props {
+  serverError?: string | null;
+}
+
+const { serverError } = Astro.props;
 ---
 
-<div class="flex flex-col items-center gap-2 rounded-xl border border-dashed border-input px-5 py-8 text-center lg:px-6 lg:py-22">
-  <Music className="size-7 text-accent-foreground" />
-  <p class="text-lg font-semibold">You have no bands yet</p>
-  <p class="text-balance text-muted-foreground">Create one here, or open an invite link from a bandmate.</p>
-</div>
+{/* The card is as wide as the page content. The column inside it is as wide as the form on the sign-in page. */}
+<Card className="px-5 py-6 lg:py-16">
+  <div class="mx-auto flex w-full max-w-95 flex-col gap-6">
+    <div class="flex flex-col items-center gap-1.5 text-center">
+      <Music className="mb-1.5 size-7 text-muted-foreground" />
+      <h2 class="text-xl font-bold tracking-tight lg:text-2xl">Create your first band</h2>
+      <p class="text-balance text-muted-foreground">Or open an invite link from a bandmate.</p>
+    </div>
+    <CreateBandForm serverError={serverError} client:load />
+  </div>
+</Card>

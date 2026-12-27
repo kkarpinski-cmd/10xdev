@@ -27,7 +27,7 @@ export const POST: APIRoute = async (context) => {
   const bandId = context.params.id ?? "";
   const bandPath = `/bands/${encodeURIComponent(bandId)}`;
   const form = await context.request.formData();
-  // On a phone the form is below the pool, so the fragment brings the refusal on screen.
+  // The form is above the pool but below the setlist, so the fragment brings the refusal on screen.
   const refuse = (message: string) =>
     context.redirect(`${bandPath}?songError=${encodeURIComponent(message)}#song-form`);
 

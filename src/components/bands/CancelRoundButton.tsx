@@ -34,7 +34,7 @@ export default function CancelRoundButton({ bandId, roundId }: Props) {
       <Button
         type="button"
         variant="outline"
-        className="h-11 w-full px-5 lg:w-auto lg:self-end"
+        className="h-11 w-full px-4.5 lg:w-auto lg:self-start"
         disabled={cancelling}
         onClick={handleCancel}
       >

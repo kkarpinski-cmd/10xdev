@@ -58,8 +58,13 @@ export default function RoundMemberButton({ bandId, roundId, kind, member, onlyM
     <div className={cn("flex flex-col gap-3", kind !== "return" && "items-end")}>
       <Button
         type="button"
-        variant={kind === "return" ? "default" : "outline"}
-        className={cn("h-11 px-4", kind === "return" && "w-full px-5 text-base font-semibold lg:w-auto")}
+        variant={kind === "return" ? "default" : "ghost"}
+        className={
+          kind === "return"
+            ? "h-12 w-full px-7 text-base font-semibold lg:w-auto"
+            : // The ghost's own hover has the color of the surface under it. The margin lines the text up with the edge.
+              "text-accent-muted-foreground focus-visible:ring-ring hover:bg-foreground/10 hover:text-foreground dark:hover:bg-foreground/10 -mr-3 h-11 px-3"
+        }
         aria-label={kind === "skip" ? `Skip ${person}` : undefined}
         disabled={saving}
         onClick={handleClick}

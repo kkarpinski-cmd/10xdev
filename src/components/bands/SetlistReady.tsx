@@ -1,5 +1,4 @@
 import type { Ref } from "react";
-import { ListMusic } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -14,9 +13,6 @@ interface Props {
 export default function SetlistReady({ bandId, unsavedChanges = false, titleRef }: Props) {
   return (
     <div className="mx-auto flex max-w-sm flex-col items-center gap-4 py-32 text-center lg:py-60">
-      <span className="bg-primary text-primary-foreground flex size-11 shrink-0 items-center justify-center rounded-full">
-        <ListMusic className="size-5" />
-      </span>
       <h1 ref={titleRef} tabIndex={-1} className="text-3xl font-bold tracking-tight text-balance outline-none">
         The setlist is ready
       </h1>

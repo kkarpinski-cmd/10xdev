@@ -54,7 +54,7 @@ async function createBandOverHttp(jar: Jar, name: string): Promise<string> {
   return bandId;
 }
 
-/** Sends the "Create invite link" form, or the "Generate new link" form with REPLACE. */
+/** Sends the "Create invite link" form, or the "New link" form with REPLACE. */
 function postInvite(jar: Jar, bandId: string, form: Record<string, string> = {}) {
   return request(jar, `/api/bands/${bandId}/invite`, { method: "POST", form });
 }
@@ -70,7 +70,8 @@ async function createInviteLink(jar: Jar, bandId: string, form: Record<string, s
   const posted = await postInvite(jar, bandId, form);
   expect(posted.status).toBe(302);
   const target = locationUrl(posted.location);
-  expect(target.pathname + target.search).toBe(`/bands/${bandId}`);
+  // The fragment scrolls to the invite, which is at the bottom of the page.
+  expect(target.pathname + target.search + target.hash).toBe(`/bands/${bandId}#invite-link-row`);
 
   const link = await shownInviteLink(jar, bandId);
   if (link === null) {
@@ -137,6 +138,7 @@ function expectOwnerOnlyRefusal(response: { status: number; location: string }, 
   const target = locationUrl(response.location);
   expect(target.pathname).toBe(`/bands/${bandId}`);
   expect(target.searchParams.get("error")).toBe(OWNER_ONLY_ERROR);
+  expect(target.hash).toBe("#invite-link-row");
 }
 
 describe("band invite http", { timeout: TIMEOUT_MS }, () => {
@@ -152,6 +154,7 @@ describe("band invite http", { timeout: TIMEOUT_MS }, () => {
     const firstLink = await createInviteLink(owner.jar, bandId);
     expect(new URL(firstLink).origin).toBe(new URL(BASE_URL).origin);
     expect(tokenFromLink(firstLink)).not.toBe("");
+    expect((await request(owner.jar, `/bands/${bandId}`)).body).toContain("New link");
 
     const secondLink = await createInviteLink(owner.jar, bandId, REPLACE);
     expect(tokenFromLink(secondLink)).not.toBe(tokenFromLink(firstLink));
@@ -184,7 +187,7 @@ describe("band invite http", { timeout: TIMEOUT_MS }, () => {
     expect(page.body).toContain("Invite HTTP Member");
     expect(page.body).not.toContain(token);
     expect(page.body).not.toContain("Create invite link");
-    expect(page.body).not.toContain("Generate new link");
+    expect(page.body).not.toContain("New link");
 
     expectOwnerOnlyRefusal(await postInvite(member.jar, bandId), bandId);
     expect(await shownInviteLink(owner.jar, bandId)).toBe(link);
@@ -335,7 +338,7 @@ describe("join band http", { timeout: TIMEOUT_MS }, () => {
     await expectBandHidden(visitor.jar, bandId);
     const dashboard = await request(visitor.jar, "/dashboard");
     expect(dashboard.status).toBe(200);
-    expect(dashboard.body).toContain("You have no bands yet");
+    expect(dashboard.body).toContain("Create your first band");
   });
 
   it("sends a signed-out join to sign-in, keeps the invite, and joins nothing", async () => {

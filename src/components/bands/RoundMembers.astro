@@ -27,18 +27,23 @@ function details(member: RoundMember): string {
 <ul
   id="round-members"
   aria-label="People in this round"
-  class="-mb-3 divide-y divide-accent-foreground/20 border-t border-accent-foreground/20"
+  class="divide-y divide-accent-foreground/20 border-t border-accent-foreground/20"
 >
   {members.map((member) => (
-    <li class="flex min-h-14 items-center gap-3 py-1.5">
-      <div class="min-w-0 flex-1 lg:grid lg:grid-cols-[minmax(0,1fr)_9rem] lg:items-center lg:gap-4">
-        <p class="wrap-anywhere">
-          <span class:list={["font-medium", member.name === null && "text-muted-foreground italic"]}>
+    <li class="flex min-h-15 items-center gap-4 py-2">
+      <div class="min-w-0 flex-1 lg:flex lg:items-center lg:gap-4">
+        <p class="min-w-0 wrap-anywhere lg:flex-3">
+          <span class:list={["font-semibold", member.name === null && "text-accent-muted-foreground italic"]}>
             {member.name ?? "No name yet"}
           </span>
-          {details(member) && <span class="text-sm text-muted-foreground"> {details(member)}</span>}
+          {details(member) && <span class="text-sm text-accent-muted-foreground"> {details(member)}</span>}
         </p>
-        <p class:list={["text-sm", member.status === "voted" ? "text-accent-foreground" : "text-muted-foreground"]}>
+        <p
+          class:list={[
+            "text-sm text-accent-muted-foreground lg:flex-2 lg:text-base",
+            member.status === "voted" && "lg:text-foreground",
+          ]}
+        >
           {statusLabels[member.status]}
         </p>
       </div>

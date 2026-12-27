@@ -5,7 +5,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { SONG_IN_ROUND_ERROR } from "@/lib/services/songs";
 import { cn } from "@/lib/utils";
 
-const buttonClass = "text-muted-foreground h-11 lg:h-8";
+const buttonClass = "text-muted-foreground hover:text-foreground size-11";
 
 interface Props {
   bandId: string;
@@ -36,7 +36,7 @@ export default function RemoveSongButton({ bandId, songId, title, artist, inRoun
             <Button
               type="button"
               variant="ghost"
-              size="sm"
+              size="icon"
               className={cn(
                 buttonClass,
                 "hover:text-muted-foreground cursor-default opacity-50 hover:bg-transparent dark:hover:bg-transparent",
@@ -54,7 +54,6 @@ export default function RemoveSongButton({ bandId, songId, title, artist, inRoun
               }}
             >
               <Trash2 className="size-4" />
-              Remove
             </Button>
           </TooltipTrigger>
           <TooltipContent className="max-w-64" collisionPadding={16}>
@@ -76,14 +75,13 @@ export default function RemoveSongButton({ bandId, songId, title, artist, inRoun
       <Button
         type="button"
         variant="ghost"
-        size="sm"
+        size="icon"
         className={buttonClass}
         aria-label={`Remove ${title} by ${artist}`}
         disabled={submitted}
         onClick={handleRemove}
       >
         <Trash2 className="size-4" />
-        Remove
       </Button>
     </form>
   );

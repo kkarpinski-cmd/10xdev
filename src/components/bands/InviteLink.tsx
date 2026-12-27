@@ -1,6 +1,5 @@
 import React, { useState } from "react";
-import { Copy, Link, RefreshCw } from "lucide-react";
-import { formButtonClass } from "@/components/forms/form-button";
+import { Link } from "lucide-react";
 import { FormField } from "@/components/forms/FormField";
 import { ServerError } from "@/components/forms/ServerError";
 import { SubmitButton } from "@/components/forms/SubmitButton";
@@ -14,6 +13,8 @@ const COPY_MESSAGES = {
   copied: "Link copied",
   failed: "Could not copy. Select the link and copy it manually.",
 };
+
+const buttonClass = "h-11 w-full px-4.5";
 
 interface Props {
   bandId: string;
@@ -45,9 +46,9 @@ export default function InviteLink({ bandId, inviteUrl, serverError }: Props) {
 
   if (!inviteUrl) {
     return (
-      <form method="POST" action={action} className="flex flex-col gap-4">
+      <form method="POST" action={action} className="flex flex-col gap-3 lg:shrink-0">
         <ServerError message={serverError} />
-        <SubmitButton pendingText="Creating link..." icon={<Link className="size-4" />}>
+        <SubmitButton pendingText="Creating link..." variant="outline" icon={<Link className="size-4" />}>
           Create invite link
         </SubmitButton>
       </form>
@@ -55,19 +56,36 @@ export default function InviteLink({ bandId, inviteUrl, serverError }: Props) {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <FormField
-        id="invite-link"
-        label="Anyone with this link can join the band"
-        value={inviteUrl}
-        readOnly
-        icon={<Link className="size-4" />}
-      />
+    <div className="flex flex-col gap-3 lg:shrink-0 lg:items-end">
+      <div className="grid grid-cols-2 gap-2 lg:flex">
+        <div className="col-span-2 min-w-0 lg:w-68">
+          <FormField
+            id="invite-link"
+            label="Invite link"
+            hideLabel
+            value={inviteUrl}
+            readOnly
+            icon={<Link className="size-4" />}
+          />
+        </div>
 
-      <Button type="button" className={cn(formButtonClass, "font-semibold")} onClick={() => handleCopy(inviteUrl)}>
-        <Copy className="size-4" />
-        Copy
-      </Button>
+        <Button
+          type="button"
+          variant="outline"
+          className={cn(buttonClass, "lg:w-auto")}
+          onClick={() => handleCopy(inviteUrl)}
+        >
+          Copy
+        </Button>
+
+        <form method="POST" action={action}>
+          <input type="hidden" name="replace" value="1" />
+          {/* Not a submit button: before hydration it must not rotate the link without the confirmation. */}
+          <Button type="button" variant="outline" className={buttonClass} onClick={handleRotate}>
+            New link
+          </Button>
+        </form>
+      </div>
 
       <p
         role="status"
@@ -82,15 +100,6 @@ export default function InviteLink({ bandId, inviteUrl, serverError }: Props) {
       </p>
 
       <ServerError message={serverError} />
-
-      <form method="POST" action={action}>
-        <input type="hidden" name="replace" value="1" />
-        {/* Not a submit button: before hydration it must not rotate the link without the confirmation. */}
-        <Button type="button" variant="outline" className={formButtonClass} onClick={handleRotate}>
-          <RefreshCw className="size-4" />
-          Generate new link
-        </Button>
-      </form>
     </div>
   );
 }

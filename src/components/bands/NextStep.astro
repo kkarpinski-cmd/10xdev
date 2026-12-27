@@ -1,0 +1,56 @@
+---
+import StartRoundButton from "@/components/bands/StartRoundButton";
+import { buttonVariants } from "@/components/ui/button";
+import { SETLIST_TITLE_ID } from "@/lib/change-voting-round";
+import { VOTING_ROUND_NOT_READY_ERROR, VOTING_ROUND_READY_HINT } from "@/lib/services/voting-rounds";
+import { cn } from "@/lib/utils";
+import type { BandRole } from "@/types";
+
+interface Props {
+  bandId: string;
+  role: BandRole;
+  /** The pool is too small for a round. */
+  needsSongs: boolean;
+  /** The band is too small for a round. */
+  needsMembers: boolean;
+}
+
+const { bandId, role, needsSongs, needsMembers } = Astro.props;
+const isOwner = role === "owner";
+const canStart = !needsSongs && !needsMembers;
+const linkClass = cn(buttonVariants({ variant: "outline" }), "h-12 w-full px-6 text-base lg:w-auto");
+const description = !isOwner
+  ? "The setlist appears here after a voting round, which the owner starts. You can add songs to the pool at any time."
+  : canStart
+    ? VOTING_ROUND_READY_HINT
+    : VOTING_ROUND_NOT_READY_ERROR;
+---
+
+{/* Takes the place of the setlist until the first voting round ends. */}
+<section class="mb-8 flex flex-col gap-6 rounded-2xl bg-accent px-5 py-6 lg:mb-10 lg:gap-8 lg:p-10">
+  <div class="flex flex-col gap-2.5">
+    <h2
+      id={SETLIST_TITLE_ID}
+      tabindex="-1"
+      class="text-3xl leading-8.5 font-bold tracking-tight outline-none lg:text-display lg:leading-12"
+    >
+      No setlist yet
+    </h2>
+    <p class="max-w-prose text-accent-muted-foreground">{description}</p>
+  </div>
+  {isOwner && (
+    <div class="flex flex-col gap-3 lg:flex-row lg:items-start">
+      {needsSongs && (
+        <a href="#song-form" class:list={linkClass}>
+          Add a song
+        </a>
+      )}
+      {needsMembers && (
+        <a href="#invite-link-row" class:list={linkClass}>
+          Invite your band
+        </a>
+      )}
+      <StartRoundButton bandId={bandId} disabled={!canStart} client:load />
+    </div>
+  )}
+</section>
