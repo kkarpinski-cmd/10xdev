@@ -333,15 +333,15 @@ Zamknięcie liczy najwyżej 10 utworów razy liczba członków, więc nie wymaga
 
 #### Automated
 
-- [x] 3.1 Testy danych i stanu ekranu przechodzą: `npm test`
-- [x] 3.2 Testy HTTP przechodzą: `npm run test:http`
-- [x] 3.3 Smoke przechodzi: `npm run smoke`
-- [x] 3.4 Lint, typy i build przechodzą: `npm run lint`, `npx astro check` i `npm run build`
-- [x] 3.5 Widoki używają tokenów: `node scripts/check-dashboard-tokens.mjs`
+- [x] 3.1 Testy danych i stanu ekranu przechodzą: `npm test` — 01a93fc
+- [x] 3.2 Testy HTTP przechodzą: `npm run test:http` — 01a93fc
+- [x] 3.3 Smoke przechodzi: `npm run smoke` — 01a93fc
+- [x] 3.4 Lint, typy i build przechodzą: `npm run lint`, `npx astro check` i `npm run build` — 01a93fc
+- [x] 3.5 Widoki używają tokenów: `node scripts/check-dashboard-tokens.mjs` — 01a93fc
 
 #### Manual
 
-- [x] 3.6 Dwie osoby przechodzą cały cykl: runda, oceny, ekran wyniku, setlista na stronie i znacznik na dashboardzie
-- [x] 3.7 Pominięcie ostatniej osoby przez ownera i „I'm not voting” ostatniej osoby pokazują właściwe pytanie, komunikat i setlistę bez przeładowania, także na 375 px po przewinięciu do ostatniej osoby
-- [x] 3.8 Powrót przyciskiem Wstecz z ekranu wyniku pokazuje aktualną stronę zespołu
-- [x] 3.9 Ekran wyniku w 1440 i 375 px zgadza się z makietą
+- [x] 3.6 Dwie osoby przechodzą cały cykl: runda, oceny, ekran wyniku, setlista na stronie i znacznik na dashboardzie — 01a93fc
+- [x] 3.7 Pominięcie ostatniej osoby przez ownera i „I'm not voting” ostatniej osoby pokazują właściwe pytanie, komunikat i setlistę bez przeładowania, także na 375 px po przewinięciu do ostatniej osoby — 01a93fc
+- [x] 3.8 Powrót przyciskiem Wstecz z ekranu wyniku pokazuje aktualną stronę zespołu — 01a93fc
+- [x] 3.9 Ekran wyniku w 1440 i 375 px zgadza się z makietą — 01a93fc
