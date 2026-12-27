@@ -1,0 +1,24 @@
+---
+import { ExternalLink } from "lucide-react";
+import { siteName } from "@/lib/site-name";
+
+interface Props {
+  title: string;
+  artist: string;
+  url: string;
+}
+
+const { title, artist, url } = Astro.props;
+const linkText = siteName(url) ?? "Open link";
+---
+
+<a
+  href={url}
+  target="_blank"
+  rel="noopener noreferrer"
+  aria-label={`${linkText}: ${title} by ${artist} (opens in a new tab)`}
+  class="inline-flex min-h-11 min-w-0 items-center gap-1 rounded-sm text-sm text-accent-foreground underline underline-offset-4 transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring lg:min-h-0"
+>
+  <span class="min-w-0 truncate">{linkText}</span>
+  <ExternalLink className="size-3 shrink-0" />
+</a>

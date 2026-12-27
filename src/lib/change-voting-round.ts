@@ -2,6 +2,7 @@ import { postInPlace } from "@/lib/post-in-place";
 import { refreshBandPage } from "@/lib/refresh-band-page";
 
 export const VOTING_ROUND_TITLE_ID = "voting-round-title";
+export const SETLIST_TITLE_ID = "setlist-title";
 
 /**
  * Starts or cancels a round without leaving the page. The strip then shows the current state, also after a refusal,

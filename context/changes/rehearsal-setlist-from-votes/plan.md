@@ -305,29 +305,29 @@ Zamknięcie liczy najwyżej 10 utworów razy liczba członków, więc nie wymaga
 
 #### Automated
 
-- [x] 1.1 Migracje przechodzą od zera na lokalnej bazie: `npx supabase db reset`
-- [x] 1.2 Testy danych przechodzą: `npm test`
-- [x] 1.3 Testy HTTP przechodzą na świeżym buildzie: `npm run test:http`
-- [x] 1.4 Lint i typy przechodzą: `npm run lint` i `npx astro check`
+- [x] 1.1 Migracje przechodzą od zera na lokalnej bazie: `npx supabase db reset` — bb13e06
+- [x] 1.2 Testy danych przechodzą: `npm test` — bb13e06
+- [x] 1.3 Testy HTTP przechodzą na świeżym buildzie: `npm run test:http` — bb13e06
+- [x] 1.4 Lint i typy przechodzą: `npm run lint` i `npx astro check` — bb13e06
 
 #### Manual
 
-- [x] 1.5 Runda z kompletem głosów sprzed migracji zostaje zamknięta przez migrację i ma poprawną setlistę
+- [x] 1.5 Runda z kompletem głosów sprzed migracji zostaje zamknięta przez migrację i ma poprawną setlistę — bb13e06
 
 ### Phase 2: Setlista na stronie zespołu i dashboardzie
 
 #### Automated
 
-- [ ] 2.1 Testy danych przechodzą: `npm test`
-- [ ] 2.2 Testy HTTP z nowym plikiem przechodzą: `npm run test:http`
-- [ ] 2.3 Lint, typy i build przechodzą: `npm run lint`, `npx astro check` i `npm run build`
-- [ ] 2.4 Widoki używają tokenów: `node scripts/check-dashboard-tokens.mjs`
+- [x] 2.1 Testy danych przechodzą: `npm test`
+- [x] 2.2 Testy HTTP z nowym plikiem przechodzą: `npm run test:http`
+- [x] 2.3 Lint, typy i build przechodzą: `npm run lint`, `npx astro check` i `npm run build`
+- [x] 2.4 Widoki używają tokenów: `node scripts/check-dashboard-tokens.mjs`
 
 #### Manual
 
-- [ ] 2.5 Strona zespołu i dashboard w 1440 i 375 px zgadzają się z makietą, bez poziomego przewijania
-- [ ] 2.6 Setlista z 10 utworami i długimi tytułami jest czytelna w obu szerokościach
-- [ ] 2.7 Bez setlisty między paskiem rundy a pulą nie ma dodatkowego odstępu
+- [x] 2.5 Strona zespołu i dashboard w 1440 i 375 px zgadzają się z makietą, bez poziomego przewijania
+- [x] 2.6 Setlista z 10 utworami i długimi tytułami jest czytelna w obu szerokościach
+- [x] 2.7 Bez setlisty między paskiem rundy a pulą nie ma dodatkowego odstępu
 
 ### Phase 3: Moment zakończenia rundy
 

@@ -100,7 +100,7 @@ async function roundStrip(jar: Jar, bandId: string): Promise<{ text: string; lin
   const page = await bandPage(jar, bandId);
   expect(page.status).toBe(200);
   expect(page.cacheControl).toBe("no-store");
-  const strip = /<div id="voting-round"[\s\S]*?(?=<ul id="round-members"|<div id="song-pool")/.exec(page.body)?.[0];
+  const strip = /<div id="voting-round"[\s\S]*?(?=<ul id="round-members"|<div id="setlist")/.exec(page.body)?.[0];
   if (strip === undefined) {
     throw new Error("round strip is required");
   }

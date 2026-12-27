@@ -6,6 +6,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import AppLayout from "@/layouts/AppLayout.astro";
 import { listMyBands } from "@/lib/services/bands";
+import { listBandIdsWithSetlist } from "@/lib/services/setlists";
 import { listBandIdsInVoting } from "@/lib/services/voting-rounds";
 import { createClient } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
@@ -15,6 +16,7 @@ const supabase = createClient(Astro.request.headers, Astro.cookies);
 
 let bands: Awaited<ReturnType<typeof listMyBands>> | null = [];
 let votingBandIds = new Set<string>();
+let setlistBandIds = new Set<string>();
 if (supabase) {
   const [list, voting] = await Promise.allSettled([listMyBands(supabase), listBandIdsInVoting(supabase)]);
   if (list.status === "fulfilled") {
@@ -25,14 +27,24 @@ if (supabase) {
     bands = null;
     Astro.response.status = 503;
   }
-  // Without the rounds the list only lacks its "Voting" tags.
+  // Without the rounds or the setlists the list only lacks its tags.
   if (voting.status === "fulfilled") {
     votingBandIds = voting.value;
+    // Read after the rounds. Otherwise a round that ends in between would leave its band without any tag.
+    try {
+      setlistBandIds = await listBandIdsWithSetlist(supabase);
+    } catch (reason) {
+      // eslint-disable-next-line no-console -- the only trace of an unexpected database error
+      console.error("Could not load the setlists", reason);
+    }
   } else {
     // eslint-disable-next-line no-console -- the only trace of an unexpected database error
     console.error("Could not load the voting rounds", voting.reason);
   }
 }
+
+// A copy kept by the browser would show old tags.
+Astro.response.headers.set("Cache-Control", "no-store");
 ---
 
 <AppLayout title="Dashboard" bands={bands}>
@@ -51,7 +63,7 @@ if (supabase) {
       <ul class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-1 lg:gap-4 xl:grid-cols-2">
         {bands.map((band) => (
           <li>
-            <BandCard band={band} voting={votingBandIds.has(band.id)} />
+            <BandCard band={band} voting={votingBandIds.has(band.id)} setlistReady={setlistBandIds.has(band.id)} />
           </li>
         ))}
       </ul>
@@ -64,3 +76,10 @@ if (supabase) {
     </Card>
   </div>
 </AppLayout>
+
+<script>
+  // The Back button can restore this page from memory, with the tags from before a round started or ended.
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) window.location.reload();
+  });
+</script>

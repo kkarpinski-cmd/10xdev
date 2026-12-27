@@ -1,5 +1,5 @@
 /** Always replaced. The setlist size card is replaced only when a round locks or unlocks it, to keep an unsaved size. */
-const REGION_IDS = ["voting-round", "song-pool"];
+const REGION_IDS = ["voting-round", "setlist", "song-pool"];
 const SIZE_CARD_ID = "setlist-size";
 
 /** Parsed scripts do not run, so islands that bring their loader with them would stay dead. A new copy runs. */
@@ -13,8 +13,9 @@ function runScripts(region: HTMLElement): void {
 }
 
 /**
- * Shows the round, the pool, and the setlist lock from `page`, a fresh copy of the band page, and keeps `anchor` at the
- * same height on the screen. The containers stay, so one of them can be the anchor. Returns false when it reloads.
+ * Shows the round, the setlist, the pool, and the size lock from `page`, a fresh copy of the band page, and keeps
+ * `anchor` at the same height on the screen. The containers stay, so one of them can be the anchor. Returns
+ * false when it reloads.
  */
 export function refreshBandPage(page: string, anchor: HTMLElement): boolean {
   const freshPage = new DOMParser().parseFromString(page, "text/html");

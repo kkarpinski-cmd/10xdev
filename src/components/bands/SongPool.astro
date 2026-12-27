@@ -1,9 +1,9 @@
 ---
-import { ExternalLink, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import RemoveSongButton from "@/components/bands/RemoveSongButton";
+import SongLink from "@/components/bands/SongLink.astro";
 import { ServerError } from "@/components/forms/ServerError";
 import { buttonVariants } from "@/components/ui/button";
-import { siteName } from "@/lib/site-name";
 import { cn } from "@/lib/utils";
 import type { Song } from "@/types";
 
@@ -14,10 +14,6 @@ interface Props {
 }
 
 const { bandId, songs, serverError } = Astro.props;
-
-function linkText(url: string): string {
-  return siteName(url) ?? "Open link";
-}
 ---
 
 {/* A row becomes a single line from lg, once the column next to the sidebar is wide enough for it. */}
@@ -51,16 +47,7 @@ function linkText(url: string): string {
           <p class="min-w-0 font-medium wrap-anywhere lg:@xl:flex-3">{song.title}</p>
           <p class="min-w-0 text-sm wrap-anywhere text-muted-foreground lg:@xl:flex-2">{song.artist}</p>
           <div class="flex items-center justify-between gap-3 lg:min-h-8 lg:@xl:w-56 lg:@xl:shrink-0 lg:@2xl:w-64">
-            <a
-              href={song.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${linkText(song.url)}: ${song.title} by ${song.artist} (opens in a new tab)`}
-              class="inline-flex min-h-11 min-w-0 items-center gap-1 rounded-sm text-sm text-accent-foreground underline underline-offset-4 transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring lg:min-h-0"
-            >
-              <span class="min-w-0 truncate">{linkText(song.url)}</span>
-              <ExternalLink className="size-3 shrink-0" />
-            </a>
+            <SongLink title={song.title} artist={song.artist} url={song.url} />
             {song.addedByMe && (
               <RemoveSongButton
                 bandId={bandId}
