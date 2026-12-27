@@ -1,7 +1,7 @@
 ---
 change_id: calm-violet-ui
 title: Calm the UI with one violet surface and one main button per screen
-status: implementing
+status: implemented
 created: 2026-12-27
 updated: 2026-12-27
 archived_at: null

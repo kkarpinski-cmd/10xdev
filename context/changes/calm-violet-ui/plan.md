@@ -339,13 +339,13 @@ Brak zmian w danych. Wycofanie to cofnięcie PR.
 
 #### Automated
 
-- [x] 3.1 Testy danych przechodzą: `npm test`
-- [x] 3.2 Testy HTTP przechodzą na świeżym podglądzie: `npm run test:http`
-- [x] 3.3 Lint i build z kontrolą typów przechodzą: `npm run lint` i `npm run build`
-- [x] 3.4 Cyfry skali i tekst na płaszczyźnie mają w przeglądarce kontrast co najmniej 4,5
+- [x] 3.1 Testy danych przechodzą: `npm test` — f43d8d3
+- [x] 3.2 Testy HTTP przechodzą na świeżym podglądzie: `npm run test:http` — f43d8d3
+- [x] 3.3 Lint i build z kontrolą typów przechodzą: `npm run lint` i `npm run build` — f43d8d3
+- [x] 3.4 Cyfry skali i tekst na płaszczyźnie mają w przeglądarce kontrast co najmniej 4,5 — f43d8d3
 
 #### Manual
 
-- [x] 3.5 Ekran oceniania i ekrany po głosowaniu zgadzają się z makietą na 1440 i 375 px
-- [x] 3.6 Ocenianie działa myszą, klawiaturą i przesunięciem palcem, a fokus widać także na wybranej ocenie
-- [x] 3.7 Pełny cykl dwóch osób, od pustego zespołu do setlisty, ma na każdym ekranie najwyżej jedną płaszczyznę i jeden główny przycisk
+- [x] 3.5 Ekran oceniania i ekrany po głosowaniu zgadzają się z makietą na 1440 i 375 px — f43d8d3
+- [x] 3.6 Ocenianie działa myszą, klawiaturą i przesunięciem palcem, a fokus widać także na wybranej ocenie — f43d8d3
+- [x] 3.7 Pełny cykl dwóch osób, od pustego zespołu do setlisty, ma na każdym ekranie najwyżej jedną płaszczyznę i jeden główny przycisk — f43d8d3
