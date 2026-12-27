@@ -29,14 +29,14 @@ export async function listRoundSongs(supabase: ServerSupabase, roundId: string):
   }));
 }
 
-/** Adds the signed-in user's rating of the song or replaces the earlier one. */
+/** Adds the signed-in user's rating of the song or replaces the earlier one. True when it ended the round. */
 export async function rateSong(
   supabase: ServerSupabase,
   bandId: string,
   roundId: string,
   songId: string,
   score: number,
-): Promise<void> {
+): Promise<boolean> {
   if (!isUuid(bandId)) {
     throw new Error(RATING_MEMBERS_ONLY_ERROR);
   }
@@ -47,7 +47,7 @@ export async function rateSong(
     throw new Error(RATING_SONG_NOT_IN_ROUND_ERROR);
   }
 
-  const { error } = await databaseClient(supabase).rpc("rate_song", {
+  const { data, error } = await databaseClient(supabase).rpc("rate_song", {
     target_band_id: bandId,
     target_round_id: roundId,
     target_song_id: songId,
@@ -56,6 +56,7 @@ export async function rateSong(
   if (error) {
     throw new Error(error.message);
   }
+  return data;
 }
 
 /** The list is extra information on every page, so a failure is only logged and gives an empty one. */

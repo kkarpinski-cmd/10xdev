@@ -295,12 +295,12 @@ describe("song ratings", { timeout: TIMEOUT_MS }, () => {
 
   it("deletes the ratings with a cancelled round and starts the next one without any", async () => {
     const { owner, member, bandId, songIds, roundId } = await setUpRound("Ratings Cancel", 2);
-    for (const user of [owner, member]) {
-      for (const songId of songIds) {
-        await rateSong(user.client, bandId, roundId, songId, 5);
-      }
+    for (const songId of songIds) {
+      await rateSong(owner.client, bandId, roundId, songId, 5);
     }
-    expect(await countVoters(owner.client, roundId)).toBe(2);
+    // The last missing rating would end the round.
+    await rateSong(member.client, bandId, roundId, songIds[0], 5);
+    expect(await countVoters(owner.client, roundId)).toBe(1);
 
     await cancelVotingRound(owner.client, bandId, roundId);
 

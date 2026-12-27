@@ -128,7 +128,7 @@ describe("round members", { timeout: TIMEOUT_MS }, () => {
   });
 
   it("does not skip a person who has finished", async () => {
-    const { owner, members, bandId, songIds, roundId } = await setUpRound("Members Finished", 1);
+    const { owner, members, bandId, songIds, roundId } = await setUpRound("Members Finished", 2);
     const [member] = members;
     await rateAll(member, bandId, roundId, songIds);
 
@@ -137,8 +137,8 @@ describe("round members", { timeout: TIMEOUT_MS }, () => {
     }
     // The one who finished still votes, so the other one can be skipped.
     await skipRoundMember(owner.client, bandId, roundId, owner.id);
-    expect(await statuses(owner, roundId)).toEqual(["skipped", "voted"]);
-    expect(await countVotes(owner.client, roundId)).toEqual({ votedCount: 1, memberCount: 1 });
+    expect(await statuses(owner, roundId)).toEqual(["skipped", "voted", "waiting"]);
+    expect(await countVotes(owner.client, roundId)).toEqual({ votedCount: 1, memberCount: 2 });
   });
 
   it("keeps at least one person voting, also when two people skip at the same time", async () => {
