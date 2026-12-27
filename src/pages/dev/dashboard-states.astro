@@ -8,7 +8,7 @@ import NextStep from "@/components/bands/NextStep.astro";
 import NotVotingInRound from "@/components/bands/NotVotingInRound.astro";
 import NoVotingRound from "@/components/bands/NoVotingRound";
 import PoolHeader from "@/components/bands/PoolHeader.astro";
-import RateSongs from "@/components/bands/RateSongs";
+import RateSongs, { Rating } from "@/components/bands/RateSongs";
 import SetlistCard from "@/components/bands/SetlistCard.astro";
 import SetlistReady from "@/components/bands/SetlistReady";
 import SetlistSizeCard from "@/components/bands/SetlistSizeCard.astro";
@@ -21,12 +21,17 @@ import { SubmitButton } from "@/components/forms/SubmitButton";
 import { Card } from "@/components/ui/card";
 import Layout from "@/layouts/Layout.astro";
 import { NO_ROUND_STATE } from "@/lib/dashboard-bands";
+import { initialRateSongsState } from "@/lib/rate-songs-state";
 import type { Band, BandRole, RoundMember, RoundProgress, RoundSong, Setlist, Song, VotingRound } from "@/types";
 
 const musicIcon = createElement(Music, { className: "size-4" });
 const plusIcon = createElement(Plus, { className: "size-4" });
 
 function noop(_value: string): void {
+  return undefined;
+}
+
+function ignoreAction(): void {
   return undefined;
 }
 
@@ -123,6 +128,12 @@ const setlists: Setlist[] = [
 function roundSongs(ratings: (number | null)[]): RoundSong[] {
   return songs.map(({ id, title, artist, url }, index) => ({ id, title, artist, url, myRating: ratings[index] }));
 }
+
+/** The rating screen opens on a song without a rating, so a rated one needs its own state. */
+const onRatedSong = {
+  ...initialRateSongsState({ songs: roundSongs([null, 4, null]), votedCount: 1, memberCount: 4 }),
+  index: 1,
+};
 ---
 
 <Layout title="Dashboard states">
@@ -353,7 +364,8 @@ function roundSongs(ratings: (number | null)[]): RoundSong[] {
 
       <section class="flex flex-col gap-8">
         <h2 class="text-sm font-medium text-muted-foreground">
-          rating: first song, last song with a long title, all rated, setlist ready, also with unsaved changes, no round
+          rating: song not rated, rated, not rated with a long title, all rated, setlist ready, also with unsaved
+          changes, no round
         </h2>
         <div>
           <RateSongs
@@ -364,6 +376,9 @@ function roundSongs(ratings: (number | null)[]): RoundSong[] {
             votedCount={1}
             memberCount={4}
           />
+        </div>
+        <div>
+          <Rating state={onRatedSong} dispatch={ignoreAction} titleRef={null} />
         </div>
         <div>
           <RateSongs

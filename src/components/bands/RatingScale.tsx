@@ -1,7 +1,14 @@
 import React, { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
-const SCORES = [1, 2, 3, 4, 5];
+const SCORES = [
+  { score: 1, shade: "bg-rating-1 hover:bg-rating-1" },
+  { score: 2, shade: "bg-rating-2 hover:bg-rating-2" },
+  { score: 3, shade: "bg-rating-3 hover:bg-rating-3" },
+  { score: 4, shade: "bg-rating-4 hover:bg-rating-4" },
+  { score: 5, shade: "bg-rating-5 hover:bg-rating-5" },
+];
 const LOWEST_LABEL = "Not this time";
 const HIGHEST_LABEL = "Let's play it";
 
@@ -42,13 +49,20 @@ export default function RatingScale({ label, value, onRate }: Props) {
   return (
     <div>
       <div ref={groupRef} role="radiogroup" aria-label={label} className="grid grid-cols-5 gap-2 lg:gap-3">
-        {SCORES.map((score) => (
+        {SCORES.map(({ score, shade }) => (
           <Button
             key={score}
             type="button"
             role="radio"
-            variant={value === score ? "default" : "outline"}
-            className="h-14 min-w-0 rounded-lg px-0 text-xl font-bold lg:h-16"
+            // The frame is an outline and the focus is a ring under it, so a focused choice shows both: the ring fills the
+            // gap inside the frame and goes around it.
+            className={cn(
+              "focus-visible:ring-ring h-15 min-w-0 rounded-lg px-0 text-2xl font-bold lg:h-19",
+              shade,
+              value === score
+                ? "outline-foreground outline-3 outline-offset-3 outline-solid focus-visible:ring-8"
+                : "hover:outline-foreground/50 focus-visible:ring-offset-accent hover:outline-2 hover:outline-offset-2 hover:outline-solid focus-visible:ring-4 focus-visible:ring-offset-2",
+            )}
             data-score={score}
             aria-checked={value === score}
             aria-label={scoreLabel(score)}
@@ -70,7 +84,10 @@ export default function RatingScale({ label, value, onRate }: Props) {
           </Button>
         ))}
       </div>
-      <div aria-hidden="true" className="text-muted-foreground mt-2 flex justify-between gap-3 text-sm">
+      <div
+        aria-hidden="true"
+        className="text-accent-muted-foreground mt-3 flex justify-between gap-3 text-sm lg:text-base"
+      >
         <span>{LOWEST_LABEL}</span>
         <span>{HIGHEST_LABEL}</span>
       </div>

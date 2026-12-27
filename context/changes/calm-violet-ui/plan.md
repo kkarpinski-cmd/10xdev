@@ -325,27 +325,27 @@ Brak zmian w danych. Wycofanie to cofnięcie PR.
 
 #### Automated
 
-- [x] 2.1 Testy danych przechodzą: `npm test`
-- [x] 2.2 Testy HTTP przechodzą na świeżym podglądzie: `npm run test:http`
-- [x] 2.3 Lint i build z kontrolą typów przechodzą: `npm run lint` i `npm run build`
+- [x] 2.1 Testy danych przechodzą: `npm test` — f703871
+- [x] 2.2 Testy HTTP przechodzą na świeżym podglądzie: `npm run test:http` — f703871
+- [x] 2.3 Lint i build z kontrolą typów przechodzą: `npm run lint` i `npm run build` — f703871
 
 #### Manual
 
-- [x] 2.4 Strona ownera i membera bez setlisty, z setlistą i podczas rundy zgadza się z makietą na 1440 i 375 px
-- [x] 2.5 Dodanie utworu, zmiana wielkości, start, pominięcie i anulowanie działają bez przeładowania, a strona nie skacze i fokus nie ginie
-- [x] 2.6 Długie tytuły, setlista z 10 utworami i pusta pula nie rozpychają strony na 375 px
+- [x] 2.4 Strona ownera i membera bez setlisty, z setlistą i podczas rundy zgadza się z makietą na 1440 i 375 px — f703871
+- [x] 2.5 Dodanie utworu, zmiana wielkości, start, pominięcie i anulowanie działają bez przeładowania, a strona nie skacze i fokus nie ginie — f703871
+- [x] 2.6 Długie tytuły, setlista z 10 utworami i pusta pula nie rozpychają strony na 375 px — f703871
 
 ### Phase 3: Ocenianie
 
 #### Automated
 
-- [ ] 3.1 Testy danych przechodzą: `npm test`
-- [ ] 3.2 Testy HTTP przechodzą na świeżym podglądzie: `npm run test:http`
-- [ ] 3.3 Lint i build z kontrolą typów przechodzą: `npm run lint` i `npm run build`
-- [ ] 3.4 Cyfry skali i tekst na płaszczyźnie mają w przeglądarce kontrast co najmniej 4,5
+- [x] 3.1 Testy danych przechodzą: `npm test`
+- [x] 3.2 Testy HTTP przechodzą na świeżym podglądzie: `npm run test:http`
+- [x] 3.3 Lint i build z kontrolą typów przechodzą: `npm run lint` i `npm run build`
+- [x] 3.4 Cyfry skali i tekst na płaszczyźnie mają w przeglądarce kontrast co najmniej 4,5
 
 #### Manual
 
-- [ ] 3.5 Ekran oceniania i ekrany po głosowaniu zgadzają się z makietą na 1440 i 375 px
-- [ ] 3.6 Ocenianie działa myszą, klawiaturą i przesunięciem palcem, a fokus widać także na wybranej ocenie
-- [ ] 3.7 Pełny cykl dwóch osób, od pustego zespołu do setlisty, ma na każdym ekranie najwyżej jedną płaszczyznę i jeden główny przycisk
+- [x] 3.5 Ekran oceniania i ekrany po głosowaniu zgadzają się z makietą na 1440 i 375 px
+- [x] 3.6 Ocenianie działa myszą, klawiaturą i przesunięciem palcem, a fokus widać także na wybranej ocenie
+- [x] 3.7 Pełny cykl dwóch osób, od pustego zespołu do setlisty, ma na każdym ekranie najwyżej jedną płaszczyznę i jeden główny przycisk
