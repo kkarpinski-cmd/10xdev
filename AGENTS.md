@@ -60,7 +60,8 @@ Archive a finished change before its PR is merged: after the implementation revi
 - Komponenty: `src/components/ui`. Zanim napiszesz nowy, sprawdź ten katalog; brakujący dodaj z rejestru shadcn (`npx shadcn add`).
 - Views use role tokens instead of literal colors or arbitrary values.
 - The app is dark only: `Layout.astro` sets `dark` on `<html>`. Do not set it in views.
-- Use `primary` for fills and `accent-foreground` for links and active items; `text-primary` is too dark for text.
+- One screen has at most one `bg-accent` surface and one `primary` button. Secondary text on that surface is `accent-muted-foreground`.
+- The active menu item, roles, states, and links in lists are neutral. Use `accent-foreground` only for links in text and for focus; `text-primary` is too dark for text.
 - Signed-in pages use `AppLayout`; single-task pages (account, invite) use `FocusLayout`.
 - Shared form controls live in `src/components/forms/`.
 - Every view has a layout from `lg` up and is checked at 1440 and 375 px.

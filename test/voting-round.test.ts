@@ -7,7 +7,7 @@ import {
   cancelVotingRound,
   countBandMembers,
   getVotingRound,
-  listBandIdsInVoting,
+  listRoundsInVoting,
   startVotingRound,
 } from "@/lib/services/voting-rounds";
 import { withJwtSkewRetry } from "./helpers/jwt-skew-retry";
@@ -172,14 +172,28 @@ describe("voting round", { timeout: TIMEOUT_MS }, () => {
 
     for (const client of [owner, member, lateMember]) {
       expect((await getVotingRound(client, bandId))?.id).toBe(roundId);
-      expect([...(await listBandIdsInVoting(client))]).toEqual([bandId]);
+      expect(await listRoundsInVoting(client)).toEqual([
+        { id: roundId, bandId, songCount: 2, startedAt: (await getVotingRound(client, bandId))?.startedAt },
+      ]);
       expect(await countBandMembers(client, bandId)).toBe(3);
     }
     expect(await getVotingRound(owner, quietBandId)).toBeNull();
 
     expect(await withJwtSkewRetry(() => getVotingRound(stranger, bandId))).toBeNull();
-    expect((await listBandIdsInVoting(stranger)).size).toBe(0);
+    expect(await listRoundsInVoting(stranger)).toEqual([]);
     expect(await countBandMembers(stranger, bandId)).toBeNull();
+  });
+
+  it("lists the running rounds from the one that started first", async () => {
+    const { owner, member, bandId } = await setUpBand("Round Started Second", 2);
+    const otherBandId = await createTrackedBand(owner, "Round Started First");
+    expect(await joinBandByInvite(member, await rotateBandInvite(owner, otherBandId))).toBe(otherBandId);
+    await addSongs(owner, otherBandId, 3);
+
+    await startVotingRound(owner, otherBandId);
+    await startVotingRound(owner, bandId);
+
+    expect((await listRoundsInVoting(member)).map((round) => round.bandId)).toEqual([otherBandId, bandId]);
   });
 
   it("shows the drawn songs to a member and ignores direct writes, even from the owner", async () => {

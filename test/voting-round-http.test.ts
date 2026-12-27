@@ -131,7 +131,12 @@ describe("voting round http", { timeout: TIMEOUT_MS }, () => {
     const { owner, member, bandId } = await setUpBand("Round HTTP Start");
     expect(startButton(await bandPage(owner, bandId))).not.toMatch(/\sdisabled=""/);
     expect(visibleText(await bandPage(member, bandId))).not.toContain("Voting round");
-    expect(await dashboardText(member)).not.toContain("Voting");
+    for (const jar of [owner, member]) {
+      const dashboard = await dashboardText(jar);
+      expect(dashboard).toContain("No voting round");
+      expect(dashboard).not.toContain("Voting");
+      expect(dashboard).not.toContain("waiting for");
+    }
 
     expectRedirect(await start(owner, bandId), bandId, []);
 
@@ -143,13 +148,22 @@ describe("voting round http", { timeout: TIMEOUT_MS }, () => {
     }
     expect(visibleText(ownerPage)).toContain("Cancel round");
     expect(visibleText(memberPage)).not.toContain("Cancel round");
-    expect(await dashboardText(owner)).toContain("Voting");
-    expect(await dashboardText(member)).toContain("Voting");
+    for (const jar of [owner, member]) {
+      const dashboard = await dashboardText(jar);
+      expect(dashboard).toContain("Round HTTP Start is waiting for your ratings.");
+      expect(dashboard).toContain("2 songs to rate.");
+      expect(dashboard).not.toContain("already voted");
+      expect(dashboard).not.toContain("No voting round");
+      expect((await request(jar, "/dashboard")).body).toContain(`href="/bands/${bandId}/rate"`);
+    }
 
     expectRedirect(await cancel(owner, bandId, roundIdOnPage(ownerPage) ?? ""), bandId, []);
 
     expect(visibleText(await bandPage(member, bandId))).not.toContain("Voting round");
-    expect(await dashboardText(member)).not.toContain("Voting");
+    const dashboard = await dashboardText(member);
+    expect(dashboard).toContain("No voting round");
+    expect(dashboard).not.toContain("Voting");
+    expect(dashboard).not.toContain("waiting for");
     expect(startButton(await bandPage(owner, bandId))).not.toMatch(/\sdisabled=""/);
   });
 

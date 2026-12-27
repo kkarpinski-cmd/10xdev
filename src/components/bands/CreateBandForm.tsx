@@ -7,9 +7,11 @@ import { BAND_NAME_ERROR } from "@/lib/services/bands";
 
 interface Props {
   serverError?: string | null;
+  /** False when the page already has a main action. */
+  primary?: boolean;
 }
 
-export default function CreateBandForm({ serverError }: Props) {
+export default function CreateBandForm({ serverError, primary = true }: Props) {
   const [name, setName] = useState("");
   const [error, setError] = useState<string | undefined>();
 
@@ -46,7 +48,11 @@ export default function CreateBandForm({ serverError }: Props) {
 
       <ServerError message={serverError} />
 
-      <SubmitButton pendingText="Creating band..." icon={<Plus className="size-4" />}>
+      <SubmitButton
+        pendingText="Creating band..."
+        icon={<Plus className="size-4" />}
+        variant={primary ? "default" : "outline"}
+      >
         Create a band
       </SubmitButton>
     </form>

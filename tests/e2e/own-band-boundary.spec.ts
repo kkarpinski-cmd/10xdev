@@ -33,7 +33,7 @@ test.describe("band membership boundary", () => {
     });
 
     await page.goto("/dashboard");
-    await expect(page.getByRole("heading", { name: "Bands" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Bands", exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: someoneElsesBand.bandName })).toHaveCount(0);
 
     await page.goto(`/bands/${someoneElsesBand.bandId}`);

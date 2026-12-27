@@ -1,7 +1,7 @@
 ---
 import { createElement } from "react";
 import { Music, Plus } from "lucide-react";
-import BandCard from "@/components/bands/BandCard.astro";
+import BandRow from "@/components/bands/BandRow.astro";
 import EmptyBands from "@/components/bands/EmptyBands.astro";
 import NotVotingInRound from "@/components/bands/NotVotingInRound.astro";
 import NoVotingRound from "@/components/bands/NoVotingRound";
@@ -11,11 +11,13 @@ import SetlistReady from "@/components/bands/SetlistReady";
 import SetlistSizeCard from "@/components/bands/SetlistSizeCard.astro";
 import SongPool from "@/components/bands/SongPool.astro";
 import VotingRoundStrip from "@/components/bands/VotingRoundStrip.astro";
+import WaitingRound from "@/components/bands/WaitingRound.astro";
 import { FormField } from "@/components/forms/FormField";
 import { ServerError } from "@/components/forms/ServerError";
 import { SubmitButton } from "@/components/forms/SubmitButton";
 import { Card } from "@/components/ui/card";
 import Layout from "@/layouts/Layout.astro";
+import { NO_ROUND_STATE } from "@/lib/dashboard-bands";
 import type { Band, BandRole, RoundMember, RoundProgress, RoundSong, Setlist, Song, VotingRound } from "@/types";
 
 const musicIcon = createElement(Music, { className: "size-4" });
@@ -52,6 +54,14 @@ function person(id: number, name: string | null, status: RoundMember["status"], 
 }
 
 const longName = "Bartholomew-Maximilian Featherstonehaugh";
+const bandStates = [
+  "Waiting for your ratings",
+  `Voting, waiting for ${longName}`,
+  "Voting",
+  "Setlist ready",
+  NO_ROUND_STATE,
+  null,
+];
 const seenByOwner = [
   person(1, "Anna", "waiting", true),
   person(2, "Kuba", "voted"),
@@ -119,33 +129,39 @@ function roundSongs(ratings: (number | null)[]): RoundSong[] {
 
       <section class="flex max-w-lg flex-col gap-3">
         <h2 class="text-sm font-medium text-muted-foreground">default</h2>
-        <ul class="flex flex-col gap-3">
-          <li>
-            <BandCard band={band} />
-          </li>
-          <li>
-            <BandCard band={memberBand} />
-          </li>
-          <li>
-            <BandCard band={memberBand} voting />
-          </li>
-          <li>
-            <BandCard band={band} setlistReady />
-          </li>
-          <li>
-            <BandCard band={memberBand} setlistReady />
-          </li>
+        <ul class="divide-y border-y">
+          {bandStates.map((state) =>
+            [band, memberBand].map((rowBand) => (
+              <li>
+                <BandRow band={rowBand} state={state} />
+              </li>
+            )),
+          )}
         </ul>
+      </section>
+
+      <section class="flex flex-col gap-3">
+        <h2 class="text-sm font-medium text-muted-foreground">waiting for ratings: short and long names</h2>
+        <WaitingRound
+          bandId={band.id}
+          title={`${band.name} is waiting for your ratings.`}
+          description="6 songs to rate. Kuba has already voted."
+        />
+        <WaitingRound
+          bandId={memberBand.id}
+          title={`${memberBand.name} is waiting for your ratings.`}
+          description={`1 song to rate. ${longName} has already voted.`}
+        />
       </section>
 
       <section class="flex max-w-lg flex-col gap-3">
         <h2 class="text-sm font-medium text-muted-foreground">hover</h2>
-        <BandCard band={band} class="border-accent-foreground/50" />
+        <BandRow band={band} state="Setlist ready" class="bg-muted" />
       </section>
 
       <section class="flex max-w-lg flex-col gap-3">
         <h2 class="text-sm font-medium text-muted-foreground">focus-visible</h2>
-        <BandCard band={band} class="ring-2 ring-ring" />
+        <BandRow band={band} state="Setlist ready" class="ring-2 ring-ring" />
         <Card className="px-6">
           <form
             class="flex flex-col gap-4 [&_button]:border-ring [&_button]:ring-2 [&_button]:ring-ring [&_input]:border-ring [&_input]:ring-2 [&_input]:ring-ring"

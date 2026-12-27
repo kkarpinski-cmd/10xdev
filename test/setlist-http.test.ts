@@ -28,9 +28,9 @@ afterEach(async () => {
   await removeRowsCreatedOverHttp(createdBandIds, createdEmails);
 }, 20_000);
 
-async function signIn(): Promise<Jar> {
+async function signIn(name?: string): Promise<Jar> {
   const jar: Jar = new Map<string, string>();
-  await signInThroughApp(jar, `setlist-http-${randomUUID()}@example.com`, PASSWORD, createdEmails);
+  await signInThroughApp(jar, `setlist-http-${randomUUID()}@example.com`, PASSWORD, createdEmails, name);
   // Local GoTrue can issue JWTs whose `iat` is ahead of Postgres clock by a tick.
   await new Promise((resolve) => setTimeout(resolve, 1_100));
   return jar;
@@ -46,9 +46,9 @@ function found(pattern: RegExp, body: string): string {
   return value;
 }
 
-/** An owner, a member, and a pool of four songs, without a round. The setlist size stays at its default, 3. */
+/** The owner Anna, the member Kuba, and a pool of four songs, without a round. The setlist size stays at its default, 3. */
 async function setUpBand(name: string) {
-  const owner = await signIn();
+  const owner = await signIn("Anna");
   const bandId = bandIdFromLocation((await post(owner, "/api/bands", { name })).location);
   if (!bandId) throw new Error("band id is required");
   createdBandIds.push(bandId);
@@ -56,7 +56,7 @@ async function setUpBand(name: string) {
 
   await post(owner, `/api${bandPath}/invite`);
   const token = found(new RegExp(`/invite/(${UUID})`), (await request(owner, bandPath)).body);
-  const member = await signIn();
+  const member = await signIn("Kuba");
   const joined = await post(member, "/api/invites/join", { token });
   expect(bandIdFromLocation(joined.location)).toBe(bandId);
 
@@ -147,10 +147,12 @@ describe("setlist http", { timeout: TIMEOUT_MS }, () => {
     await rate(member, { Alpha: 3, Bravo: 2, Charlie: 5 });
     for (const jar of [owner, member]) {
       expect(await setlistRegion(jar, bandPath)).toEqual(NO_SETLIST);
-      const dashboard = await dashboardText(jar);
-      expect(dashboard).toContain("Voting");
-      expect(dashboard).not.toContain("Setlist ready");
+      expect(await dashboardText(jar)).not.toContain("Setlist ready");
     }
+    expect(await dashboardText(owner)).toContain("Voting, waiting for Kuba");
+    expect(await dashboardText(member)).toContain(
+      "Band HTTP First is waiting for your ratings. 1 song to rate. Anna has already voted.",
+    );
 
     expect(await rateOne(member, "Delta", 3)).toEqual({
       status: 200,
@@ -163,6 +165,7 @@ describe("setlist http", { timeout: TIMEOUT_MS }, () => {
       const dashboard = await dashboardText(jar);
       expect(dashboard).toContain("Setlist ready");
       expect(dashboard).not.toContain("Voting");
+      expect(dashboard).not.toContain("waiting for");
     }
   });
 
@@ -177,10 +180,12 @@ describe("setlist http", { timeout: TIMEOUT_MS }, () => {
     for (const jar of [owner, member]) {
       expect(await setlistRegion(jar, bandPath)).toEqual(CHARLIE_ALPHA_DELTA);
       expect(text((await request(jar, bandPath)).body)).toContain("Voting round is on");
-      const dashboard = await dashboardText(jar);
-      expect(dashboard).toContain("Voting");
-      expect(dashboard).not.toContain("Setlist ready");
+      expect(await dashboardText(jar)).not.toContain("Setlist ready");
     }
+    expect(await dashboardText(owner)).toContain("Voting, waiting for Kuba");
+    expect(await dashboardText(member)).toContain(
+      "Band HTTP Next is waiting for your ratings. 4 songs to rate. Anna has already voted.",
+    );
 
     const stranger = await signIn();
     const hidden = await request(stranger, bandPath);
@@ -190,5 +195,6 @@ describe("setlist http", { timeout: TIMEOUT_MS }, () => {
     const dashboard = await dashboardText(stranger);
     expect(dashboard).not.toContain("Setlist ready");
     expect(dashboard).not.toContain("Voting");
+    expect(dashboard).not.toContain("waiting for");
   });
 });

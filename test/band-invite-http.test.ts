@@ -335,7 +335,7 @@ describe("join band http", { timeout: TIMEOUT_MS }, () => {
     await expectBandHidden(visitor.jar, bandId);
     const dashboard = await request(visitor.jar, "/dashboard");
     expect(dashboard.status).toBe(200);
-    expect(dashboard.body).toContain("You have no bands yet");
+    expect(dashboard.body).toContain("Create your first band");
   });
 
   it("sends a signed-out join to sign-in, keeps the invite, and joins nothing", async () => {
