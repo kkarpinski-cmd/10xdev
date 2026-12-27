@@ -102,7 +102,7 @@ npx supabase start
 4. Copy the credentials printed by the CLI into your `.env` and `.dev.vars`:
 
 ```
-SUPABASE_URL=http://127.0.0.1:54321
+SUPABASE_URL=http://127.0.0.1:55321
 SUPABASE_KEY=<anon key from CLI output>
 ```
 
@@ -112,7 +112,7 @@ SUPABASE_KEY=<anon key from CLI output>
 npx supabase stop
 ```
 
-The local Studio UI is available at `http://localhost:54323`.
+The local Studio UI is available at `http://localhost:55323`.
 
 Domain tables and RLS live in `supabase/migrations/`, and sign-in still uses Supabase Auth's built-in `auth.users` table.
 
