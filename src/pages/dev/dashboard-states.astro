@@ -326,7 +326,7 @@ function roundSongs(ratings: (number | null)[]): RoundSong[] {
 
       <section class="flex flex-col gap-8">
         <h2 class="text-sm font-medium text-muted-foreground">
-          rating: first song, last song with a long title, all rated, setlist ready, no round
+          rating: first song, last song with a long title, all rated, setlist ready, also with unsaved changes, no round
         </h2>
         <div>
           <RateSongs
@@ -359,6 +359,7 @@ function roundSongs(ratings: (number | null)[]): RoundSong[] {
           />
         </div>
         <SetlistReady bandId={band.id} />
+        <SetlistReady bandId={band.id} unsavedChanges />
         <NoVotingRound title="No voting round right now" bandId={band.id} bandName={band.name} />
       </section>
 

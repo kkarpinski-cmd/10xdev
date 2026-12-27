@@ -212,14 +212,21 @@ describe("setlist", { timeout: TIMEOUT_MS }, () => {
       expect((await databaseClient(signedOutClient()).from(table).select("band_id")).data ?? []).toEqual([]);
     }
 
+    // Without a setlist of its own, so only the access rule can refuse an insert.
+    const emptyBandId = await createBand(owner.client, "Setlist Empty");
+    createdBandIds.push(emptyBandId);
     for (const { client } of [owner, member, stranger]) {
       const row = { band_id: bandId, position: 3, ...song("C") };
       expect((await databaseClient(client).from("setlist_songs").insert(row)).error).not.toBeNull();
       await databaseClient(client).from("setlist_songs").update({ title: "Changed" }).eq("band_id", bandId);
       await databaseClient(client).from("setlist_songs").delete().eq("band_id", bandId);
+      const otherSetlist = { band_id: emptyBandId };
+      expect((await databaseClient(client).from("setlists").insert(otherSetlist)).error).not.toBeNull();
+      await databaseClient(client).from("setlists").update({ created_at: "2020-01-01" }).eq("band_id", bandId);
       await databaseClient(client).from("setlists").delete().eq("band_id", bandId);
     }
     expect(await getSetlist(member.client, bandId)).toEqual(setlist);
+    expect(await getSetlist(owner.client, emptyBandId)).toBeNull();
 
     const nextRoundId = await startVotingRound(owner.client, bandId);
     const inner = await owner.client.rpc("close_finished_round", { target_round_id: nextRoundId });

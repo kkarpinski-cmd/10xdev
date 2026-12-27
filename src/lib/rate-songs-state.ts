@@ -70,8 +70,8 @@ function withoutError(errors: Record<string, string>, songId: string): Record<st
 }
 
 /**
- * Replaces the unsent rating of the same song. A new one goes before the unsent rating of the last missing song, because
- * that one can end the round, and the server refuses everything sent after it.
+ * Replaces the unsent rating of the same song. A new one goes before the unsent ratings of songs without a saved one,
+ * because the last of those can end the round, and the server refuses everything sent after it.
  */
 function enqueue(state: RateSongsState, rating: QueuedRating): QueuedRating[] {
   const [sending, ...unsent] = state.queue;
@@ -79,9 +79,10 @@ function enqueue(state: RateSongsState, rating: QueuedRating): QueuedRating[] {
   if (unsent.some(({ songId }) => songId === rating.songId)) {
     return [sending, ...unsent.map((other) => (other.songId === rating.songId ? rating : other))];
   }
-  const completing = unsent.filter(({ songId }) => songId === state.completingSongId);
-  const others = unsent.filter(({ songId }) => songId !== state.completingSongId);
-  return [sending, ...others, rating, ...completing];
+  const missingIds = state.songs.filter((song) => song.myRating === null).map(({ id }) => id);
+  const missing = unsent.filter(({ songId }) => missingIds.includes(songId));
+  const changes = unsent.filter(({ songId }) => !missingIds.includes(songId));
+  return [sending, ...changes, rating, ...missing];
 }
 
 /** Opens the summary after the last save, unless the person has moved on or something was not saved. */

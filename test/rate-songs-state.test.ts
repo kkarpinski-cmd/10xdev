@@ -78,6 +78,27 @@ describe("the last missing rating", () => {
     ]);
   });
 
+  it("waits for changes also when an earlier song failed and was rated again", () => {
+    const songs = [song("first", null), song("second", null), song("third", 2), song("fourth", 2)];
+    const state = [rate(3), rate(5, "third"), rate(4, "second"), FAILED, rate(3), SAVED, rate(1, "fourth")].reduce(
+      rateSongsReducer,
+      initialRateSongsState({ songs, ...VOTES }),
+    );
+    expect(state.queue).toEqual([
+      { songId: "first", score: 3 },
+      { songId: "fourth", score: 1 },
+      { songId: "second", score: 4 },
+    ]);
+  });
+
+  it("remembers a change that failed before the round ended", () => {
+    expect(afterLast(rate(5), rate(4, "third"), FAILED, SAVED_LAST)).toMatchObject({
+      view: "setlist",
+      uncertain: ["first"],
+    });
+    expect(afterLast(rate(5), rate(4, "third"), SAVED, SAVED_LAST).uncertain).toEqual([]);
+  });
+
   it("stays first when it is already being sent", () => {
     const state = afterLast(rate(4, "third"), rate(1, "third"), rate(5));
     expect(state.queue).toEqual([

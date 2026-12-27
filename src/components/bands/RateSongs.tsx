@@ -116,7 +116,7 @@ export default function RateSongs({ bandId, bandName, roundId, songs, votedCount
     return <NoVotingRound title={VOTING_ROUND_ENDED_ERROR} bandId={bandId} bandName={bandName} titleRef={titleRef} />;
   }
   if (screen === "setlist") {
-    return <SetlistReady bandId={bandId} titleRef={titleRef} />;
+    return <SetlistReady bandId={bandId} unsavedChanges={state.uncertain.length > 0} titleRef={titleRef} />;
   }
   if (screen === "summary") {
     return <Summary state={state} dispatch={dispatch} titleRef={titleRef} bandId={bandId} bandName={bandName} />;

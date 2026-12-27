@@ -36,7 +36,9 @@ export async function changeVotingRound(
 
   if (refreshBandPage(result.page, strip)) {
     // The pressed button is gone, so the keyboard would start again from the top of the page.
-    document.getElementById(VOTING_ROUND_TITLE_ID)?.focus({ preventScroll: true });
+    // A member has no strip without a round, so the setlist is the next best place.
+    const title = document.getElementById(VOTING_ROUND_TITLE_ID) ?? document.getElementById(SETLIST_TITLE_ID);
+    title?.focus({ preventScroll: true });
     if (result.status === "saved") onSaved();
   }
   return null;
