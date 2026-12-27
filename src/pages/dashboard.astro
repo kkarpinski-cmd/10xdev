@@ -1,11 +1,9 @@
 ---
-import { Plus } from "lucide-react";
 import BandRow from "@/components/bands/BandRow.astro";
-import CreateBandForm from "@/components/bands/CreateBandForm";
 import EmptyBands from "@/components/bands/EmptyBands.astro";
+import NewBandRow from "@/components/bands/NewBandRow";
 import WaitingRound from "@/components/bands/WaitingRound.astro";
 import { buttonVariants } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import AppLayout from "@/layouts/AppLayout.astro";
 import { dashboardBands } from "@/lib/dashboard-bands";
 import { listMyBands } from "@/lib/services/bands";
@@ -59,24 +57,16 @@ Astro.response.headers.set("Cache-Control", "no-store");
 
 <AppLayout title="Dashboard" bands={bands}>
   <div class="mx-auto flex max-w-260 flex-col gap-6 lg:gap-8">
-    {/* The button is placed next to the heading, so opening the form below them moves neither. */}
+    {/* The button is placed next to the heading, so opening the row below them moves neither. */}
     <div class="relative">
       <h1 class="flex min-h-11 items-center text-2xl font-bold tracking-tight lg:text-3xl">Bands</h1>
       {bands?.length !== 0 && (
-        <details open={Boolean(error)}>
-          <summary
-            class:list={cn(
-              buttonVariants({ variant: "outline" }),
-              "absolute top-0 right-0 h-11 list-none px-4 has-[>svg]:px-4 [&::-webkit-details-marker]:hidden",
-            )}
-          >
-            <Plus className="size-4" />
-            New band
-          </summary>
-          <Card className="mt-4 p-5 lg:ml-auto lg:max-w-sm">
-            <CreateBandForm serverError={error} primary={waiting === null} client:load />
-          </Card>
-        </details>
+        <NewBandRow
+          serverError={error}
+          primary={waiting === null}
+          joinsList={waiting === null && others.length > 0}
+          client:load
+        />
       )}
     </div>
     {bands === null && (
